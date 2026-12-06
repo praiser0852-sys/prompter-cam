@@ -1,10 +1,24 @@
 {
-  // Cloudflare Workers static assets: serves the built site/ folder worldwide.
+  // Cloudflare Worker: serves the built site/ folder worldwide and runs the payment API under /api/*.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "prompter-cam",
+  "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   "assets": {
     "directory": "./site",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // D1 database for Pro purchases. No database_id: wrangler creates it on first deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "promptercam" }],
+  // Public settings. Secrets (PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET) go in the dashboard, never here.
+  "vars": {
+    "PADDLE_ENV": "sandbox",
+    "PADDLE_CLIENT_TOKEN": "",
+    "PRICE_MONTHLY": "",
+    "PRICE_YEARLY": "",
+    "PRICE_LIFETIME": ""
+  },
+  "observability": { "enabled": true }
 }

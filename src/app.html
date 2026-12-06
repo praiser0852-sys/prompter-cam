@@ -237,6 +237,24 @@ body.is-pro .sw label .pro-tag{display:none}
 #proChip{height:34px;padding:0 12px;border-radius:17px;background:var(--acc);color:#141414;font-weight:800;font-size:13px}
 body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 #sPro{max-height:88vh}
+.plans{display:grid;gap:8px;margin:16px 0 10px}
+.plan{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:12px;background:var(--panel2);border:2px solid transparent;text-align:start}
+.plan.on{border-color:var(--acc);background:rgba(255,210,63,.08)}
+.plan b{font-size:15px}
+.plan small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.plan .pp{margin-inline-start:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
+.plan .badge{font-size:10px;font-weight:800;background:var(--acc);color:#141414;border-radius:5px;padding:2px 5px;margin-inline-start:6px;vertical-align:2px}
+.mine{margin:16px 0 6px;padding:14px;border-radius:12px;background:rgba(52,199,89,.1);border:1px solid rgba(52,199,89,.3)}
+.mine .st{font-weight:700;font-size:15px}
+.mine .st small{display:block;font-weight:500;color:var(--mute);font-size:13px;margin-top:2px}
+.keybox{display:flex;gap:8px;align-items:center;margin-top:12px}
+.keybox code{flex:1;font:600 15px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.03em;background:#0f0f11;border:1px solid var(--line);border-radius:10px;padding:11px 12px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;direction:ltr;text-align:start}
+.restore{margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
+.restore .erow{margin-top:8px}
+#keyIn{flex:1;min-width:0;height:44px;background:#0f0f11;color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:600 16px ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr}
+.legal{font-size:13px;color:var(--mute);margin:16px 0 0;text-align:center;line-height:1.9}
+.legal a{color:inherit;text-decoration:underline;text-underline-offset:2px;margin:0 4px}
+#gate .legal{margin-top:2px}
 .prolead{margin:2px 0 14px;font-size:16px;color:rgba(255,255,255,.85)}
 .cmp{width:100%;border-collapse:collapse;font-size:14px}
 .cmp th{font-size:12px;color:var(--mute);font-weight:700;text-align:center;padding:6px 4px}
@@ -330,6 +348,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <h3 data-t="secKeys">%%t:secKeys%%</h3>
   <p class="hint ka" data-t="keysHint">%%t:keysHint%%</p>
   <button class="btn danger wide" id="resetS" data-t="reset">%%t:reset%%</button>
+  <p class="legal"><a data-legal="terms" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" data-t="legalRefund">%%t:legalRefund%%</a></p>
  </div>
 </section>
 
@@ -339,9 +358,16 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <p class="prolead ka" data-t="proLead">%%t:proLead%%</p>
   <table class="cmp ka"><thead><tr><th></th><th data-t="colFree">%%t:colFree%%</th><th data-t="colPro">%%t:colPro%%</th></tr></thead><tbody id="cmpBody"></tbody></table>
   <p class="hint ka" data-t="proNote">%%t:proNote%%</p>
-  <div class="price" id="proPrice"></div>
+  <div class="mine" id="proMine" hidden></div>
+  <div class="plans" id="proPlans"></div>
   <button class="btn pri wide" id="proBuy" style="margin-top:4px"></button>
   <p class="hint ka" id="proBuyNote"></p>
+  <div class="restore" id="proRestore">
+   <h3 data-t="restoreTitle">%%t:restoreTitle%%</h3>
+   <div class="erow"><input id="keyIn" autocomplete="off" autocapitalize="characters" spellcheck="false" data-tp="keyPh" placeholder="%%t:keyPh%%" data-ta="keyPh" aria-label="%%t:keyPh%%"><button class="btn" id="keyBtn" data-t="restoreBtn">%%t:restoreBtn%%</button></div>
+  </div>
+  <p class="hint ka" data-t="proLegal">%%t:proLegal%%</p>
+  <p class="legal"><a data-legal="terms" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" data-t="legalRefund">%%t:legalRefund%%</a></p>
  </div>
 </section>
 
@@ -396,6 +422,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <button class="btn big" id="gNo" data-t="noCam">%%t:noCam%%</button>
   <p class="warn ka" id="gWarn" hidden></p>
   <p class="fine ka" data-t="privacy">%%t:privacy%%</p>
+  <p class="legal"><a data-legal="terms" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" data-t="legalRefund">%%t:legalRefund%%</a></p>
  </div>
 </div>
 <div id="toast" class="ka" role="status" aria-live="polite"></div>
@@ -448,14 +475,22 @@ const Q={std:.07,high:.12,max:.2};
 /* ---------- 무료 / Pro ---------- */
 const FREE={maxRes:1080,maxFps:30,scripts:3};
 const PRICE={m:'$3.99',y:'$24.99',l:'$39.99'};
-const CHECKOUT_URL=''; // 결제(Paddle 등) 링크가 준비되면 여기에 넣으면 'Pro 시작하기' 버튼이 열립니다
 const PRESET_COLORS=['#FFFFFF','#FFE14D','#9BF07A','#7FD4FF','#FF9EC4','#FFB04D','#111111'];
 let proPreviewJustOn=false;
 try{const q=new URLSearchParams(location.search).get('pro');
  if(q==='preview'){sessionStorage.setItem('pc.proPreview','1');proPreviewJustOn=true}else if(q==='off')sessionStorage.removeItem('pc.proPreview');
  if(q)history.replaceState(null,'',location.pathname+location.hash);
 }catch(e){}
-function isPro(){try{if(sessionStorage.getItem('pc.proPreview')==='1')return true}catch(e){}const p=LS.get('pc.pro',null);return !!(p&&p.active)}
+const DAY=86400000;
+let CFG=null,TOK=LS.get('pc.tok',null),ENT=LS.get('pc.ent',null),previewAllowed=true;
+function isPro(){
+ if(previewAllowed){try{if(sessionStorage.getItem('pc.proPreview')==='1')return true}catch(e){}}
+ if(!TOK||!ENT||!ENT.active)return false;
+ const now=Date.now();
+ if(now-(ENT.checked||0)>7*DAY)return false;          // 7일 넘게 서버 확인을 못 하면 무료로
+ if(ENT.until&&ENT.until+3*DAY<now)return false;      // 구독 기간이 끝났으면 무료로
+ return true;
+}
 function needsPro(k,v){
  switch(k){
   case 'res':return v>FREE.maxRes;
@@ -814,25 +849,117 @@ sSet.addEventListener('click',e=>{const b=e.target.closest('button[data-val]');i
 colorIn.addEventListener('input',()=>set('color',colorIn.value.toUpperCase()));
 $('#colorLbl').addEventListener('click',e=>{if(!isPro()){e.preventDefault();toast(t('tProOnly'));openPro()}},true);
 
-/* ---------- Pro 안내 ---------- */
-let proReturn=null;
+/* ---------- Pro 안내 · 결제 ---------- */
+let proReturn=null,selPlan='yearly',prePrices={},paddleP=null;
+const SITE_ROOT=new URL(root.dataset.root||'./',location.href).pathname;
+const FALLBACK_PRICE={monthly:PRICE.m,yearly:PRICE.y,lifetime:PRICE.l};
+const payReady=()=>!!(CFG&&CFG.ready);
+function fmtDate(ms){try{return new Date(ms).toLocaleDateString(HTML_LANG[LANG],{year:'numeric',month:'short',day:'numeric'})}catch(e){return new Date(ms).toISOString().slice(0,10)}}
+function planName(p){return t({monthly:'planMonthly',yearly:'planYearly',lifetime:'planLifetime'}[p]||'planMonthly')}
+function priceOf(plan){const id=CFG&&CFG.prices&&CFG.prices[plan];return (id&&prePrices[id])||FALLBACK_PRICE[plan]}
 function renderPro(){
  const pro=isPro();
  document.body.classList.toggle('is-pro',pro);
  const rows=[[t('res'),'1080p','4K'],[t('fps'),'30fps','60fps'],[t('quality'),t('qHigh'),t('qMax')],[t('rowExact'),'—','✓'],
   [t('rowScripts'),String(FREE.scripts),t('unlimited')],[t('rowColor'),t('c7'),t('cAll')],[t('mirrorText'),'—','✓'],[t('rowSoon'),'—','✓']];
  $('#cmpBody').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
- $('#proPrice').textContent=t('proPrice',PRICE);
- const pb=$('#proBuy'),note=$('#proBuyNote');
- if(pro){pb.textContent=t('proActive');pb.disabled=true;note.textContent=''}
- else if(CHECKOUT_URL){pb.textContent=t('proBuy');pb.disabled=false;note.textContent=''}
- else{pb.textContent=t('proSoon');pb.disabled=true;note.textContent=t('proSoonNote')}
+ const mine=$('#proMine'),plans=$('#proPlans'),pb=$('#proBuy'),note=$('#proBuyNote');
+ const real=pro&&ENT&&ENT.active&&TOK;
+ mine.hidden=!pro;plans.hidden=pro;pb.hidden=pro;$('#proRestore').hidden=pro;
+ if(pro){
+  note.textContent='';
+  if(real){
+   const sub=ENT.until?(ENT.renews?t('renewsD',{d:fmtDate(ENT.until)}):t('untilD',{d:fmtDate(ENT.until)})):'';
+   mine.innerHTML=`<div class="st">${esc(t('proActive'))} · ${esc(planName(ENT.plan))}${sub?`<small>${esc(sub)}</small>`:''}</div>`+
+    (ENT.key?`<div class="keybox"><code id="myKey">${esc(ENT.key)}</code><button class="btn" id="copyKey">${esc(t('copy'))}</button></div><p class="hint ka">${esc(t('myKey'))} · ${esc(t('keyHint'))}</p>`:'')+
+    (ENT.plan!=='lifetime'?`<button class="btn wide" id="manageSub" style="margin-top:10px">${esc(t('manage'))}</button>`:'');
+  }else mine.innerHTML=`<div class="st">${esc(t('proActive'))}</div><p class="hint ka">${esc(t('proPreviewOn'))}</p>`;
+ }else{
+  plans.innerHTML=['yearly','monthly','lifetime'].map(p=>`<button class="plan${p===selPlan?' on':''}" data-plan="${p}" role="radio" aria-checked="${p===selPlan}">
+    <span><b>${esc(planName(p))}</b>${p==='yearly'?`<span class="badge">${esc(t('best'))}</span>`:''}<small>${esc(p==='lifetime'?t('oneTime'):'')}</small></span>
+    <span class="pp">${esc(priceOf(p))}${p==='monthly'?esc(t('perMonth')):p==='yearly'?esc(t('perYear')):''}</span></button>`).join('');
+  if(payReady()){pb.textContent=t('proBuy');pb.disabled=false;note.textContent=''}
+  else{pb.textContent=t('proSoon');pb.disabled=true;note.textContent=t('proSoonNote')}
+ }
  $('#proChip').textContent=pro?'PRO ✓':'PRO';
 }
-function openPro(){proReturn=openId==='sSet'?'sSet':null;renderPro();openSheet('sPro')}
+function openPro(){proReturn=openId==='sSet'?'sSet':null;renderPro();openSheet('sPro');if(payReady()&&!isPro())loadPrices()}
 function canAddScript(){if(isPro()||lib.length<FREE.scripts)return true;toast(t('tScriptLimit',{n:FREE.scripts}));openPro();return false}
-$('#proBuy').addEventListener('click',()=>{if(CHECKOUT_URL&&!isPro())location.href=CHECKOUT_URL});
 $('#proChip').addEventListener('click',openPro);
+$('#proPlans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;selPlan=b.dataset.plan;renderPro()});
+$('#proBuy').addEventListener('click',()=>{if(payReady()&&!isPro())buy(selPlan)});
+$('#proMine').addEventListener('click',async e=>{
+ if(e.target.id==='copyKey'){try{await navigator.clipboard.writeText(ENT.key);toast(t('copied'))}catch(_){const r=document.createRange();r.selectNodeContents($('#myKey'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}}
+ if(e.target.id==='manageSub'){e.target.disabled=true;try{const r=await api('portal',{method:'POST'});location.href=r.url}catch(_){toast(t('payFail'));e.target.disabled=false}}
+});
+$('#keyBtn').addEventListener('click',async()=>{
+ const k=$('#keyIn').value.trim();if(!k)return;
+ $('#keyBtn').disabled=true;
+ try{saveAccount(await api('restore',{method:'POST',body:{licenseKey:k}}));$('#keyIn').value='';toast(t('restoreOk'))}
+ catch(e){toast(t('restoreFail'))}
+ $('#keyBtn').disabled=false;
+});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-legal]');if(!a)return;e.preventDefault();location.href=`${SITE_ROOT}legal/${a.dataset.legal}/?lang=${LANG}`});
+
+/* ---------- 결제 서버 연결 ---------- */
+async function api(path,opt={}){
+ const h={'content-type':'application/json'};if(TOK)h.authorization='Bearer '+TOK;
+ const r=await fetch('/api/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,cache:'no-store'});
+ let j=null;try{j=await r.json()}catch(_){}
+ if(!r.ok){const er=new Error((j&&j.error)||'http_'+r.status);er.status=r.status;er.data=j;throw er}
+ return j;
+}
+function saveAccount(a){
+ if(a.token){TOK=a.token;LS.set('pc.tok',TOK)}
+ ENT={...(a.entitlement||{}),key:a.licenseKey||(ENT&&ENT.key)||null,email:a.email||null,checked:Date.now()};LS.set('pc.ent',ENT);
+ proChanged();
+}
+function signOut(){TOK=null;ENT=null;LS.set('pc.tok',null);LS.set('pc.ent',null);proChanged()}
+function proChanged(){
+ if(!isPro()){const before=JSON.stringify(S);clampFree();if(JSON.stringify(S)!==before){saveS();applyStyle();relayoutKeep();if(camOn)startCamera()}}
+ syncUI();renderPro();updateInfo();
+}
+async function loadAccount(){
+ try{CFG=await api('config');previewAllowed=CFG.env!=='production'}catch(_){CFG=null}
+ if(TOK){try{saveAccount(await api('me'));return}catch(e){if(e.status===401){signOut();return}}}
+ proChanged();
+}
+const paddleLocale=()=>({zh:'zh-Hans',pt:'pt-BR',id:'en'}[LANG]||LANG);
+function loadPaddle(){
+ if(!payReady())return Promise.reject(new Error('not_ready'));
+ if(paddleP)return paddleP;
+ paddleP=new Promise((res,rej)=>{
+  const sc=document.createElement('script');sc.src='https://cdn.paddle.com/paddle/v2/paddle.js';sc.async=true;
+  sc.onload=()=>{try{if(CFG.env!=='production')Paddle.Environment.set('sandbox');Paddle.Initialize({token:CFG.clientToken,eventCallback:onPaddle});res(window.Paddle)}catch(e){paddleP=null;rej(e)}};
+  sc.onerror=()=>{paddleP=null;rej(new Error('paddle_load'))};
+  document.head.appendChild(sc);
+ });
+ return paddleP;
+}
+async function loadPrices(){
+ try{
+  const P=await loadPaddle(),ids=['monthly','yearly','lifetime'].map(k=>CFG.prices[k]);
+  const r=await P.PricePreview({items:ids.map(id=>({priceId:id,quantity:1}))});
+  for(const li of (r&&r.data&&r.data.details&&r.data.details.lineItems)||[]){const id=li.price&&li.price.id,v=li.formattedTotals&&li.formattedTotals.total;if(id&&v)prePrices[id]=v}
+  if(openId==='sPro')renderPro();
+ }catch(_){}
+}
+function onPaddle(ev){if(ev&&ev.name==='checkout.completed'&&ev.data&&ev.data.transaction_id)claimTxn(ev.data.transaction_id)}
+async function claimTxn(id){
+ toast(t('claimWait'),8000);
+ for(let i=0;i<10;i++){
+  try{saveAccount(await api('claim',{method:'POST',body:{transactionId:id}}));toast(t('thanks'),4500);return}
+  catch(e){if(e.status&&e.status<500&&e.status!==409)break}
+  await new Promise(r=>setTimeout(r,2000+i*1000));
+ }
+ toast(t('claimFail'),7000);
+}
+async function buy(plan){
+ try{
+  const P=await loadPaddle();
+  P.Checkout.open({items:[{priceId:CFG.prices[plan],quantity:1}],settings:{displayMode:'overlay',theme:'dark',locale:paddleLocale()},customData:{app:'promptercam',lang:LANG}});
+ }catch(_){toast(t('payFail'))}
+}
 
 /* ---------- 대본 편집 ---------- */
 function fillEditor(){
@@ -1037,6 +1164,7 @@ $('#gNo').addEventListener('click',()=>{gate.hidden=true;if(!isSecureContext)sho
 $$('link[href]').forEach(l=>{try{l.href=l.href}catch(e){}}); // 언어 경로로 주소가 바뀌어도 아이콘·매니페스트 경로 유지
 fillLangSelects();applyLang();applyStyle();syncUI();layout();setPlay(false);
 if(proPreviewJustOn)setTimeout(()=>toast(t('proPreviewOn')),700);
+loadAccount();
 if(document.fonts)document.fonts.ready.then(relayoutKeep);
 requestAnimationFrame(tick);
 }

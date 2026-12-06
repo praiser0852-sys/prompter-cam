@@ -1,0 +1,13 @@
+{
+  "_comment": "사업자 정보를 채우면 약관·개인정보처리방침·환불정책에 자동으로 들어갑니다. 비어 있으면 '[입력 필요]'로 표시됩니다.",
+  "operator": "",
+  "representative": "",
+  "address": "",
+  "email": "",
+  "phone": "",
+  "bizRegNo": "",
+  "mailOrderNo": "",
+  "privacyOfficer": "",
+  "effectiveDate": "2026-12-07",
+  "siteUrl": "https://prompter-cam.praiser0852.workers.dev"
+}

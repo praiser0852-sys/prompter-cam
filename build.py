@@ -135,6 +135,124 @@ def og_image(path):
     im.save(path, optimize=True)
 
 
+# ---------- 약관 · 개인정보처리방침 · 환불정책 ----------
+LEGAL_DOCS = ['terms', 'privacy', 'refund']
+LEGAL_TITLE = {'terms': ('이용약관', 'Terms of Service'), 'privacy': ('개인정보처리방침', 'Privacy Policy'),
+               'refund': ('환불정책', 'Refund Policy')}
+SELLER_ROWS = [('operator', '상호(운영자)', 'Operator'), ('representative', '대표자', 'Representative'),
+               ('address', '주소', 'Address'), ('email', '이메일', 'Email'), ('phone', '전화', 'Phone'),
+               ('bizRegNo', '사업자등록번호', 'Business registration no.'),
+               ('mailOrderNo', '통신판매업 신고번호', 'Mail-order business reg. no.')]
+
+
+def legal_html(doc, lang, seller):
+    from html import escape
+    missing = '[입력 필요]' if lang == 'ko' else '[to be provided]'
+    def val(k):
+        v = (seller.get(k) or '').strip()
+        if not v:
+            return f'<mark>{missing}</mark>'
+        if k == 'email':
+            return f'<a href="mailto:{escape(v)}">{escape(v)}</a>'
+        if k == 'siteUrl':
+            return f'<a href="{escape(v)}">{escape(v)}</a>'
+        return escape(v)
+    rows = ''.join(f'<tr><th>{ko if lang == "ko" else en}</th><td>{val(k)}</td></tr>' for k, ko, en in SELLER_ROWS)
+    body = open(os.path.join(SRC, 'legal', f'{doc}.{lang}.html'), encoding='utf-8').read()
+    body = body.replace('{{sellerTable}}', f'<table class="seller">{rows}</table>')
+    for k in list(seller) + ['operator', 'email', 'privacyOfficer', 'siteUrl', 'effectiveDate']:
+        if not k.startswith('_'):
+            body = body.replace('{{' + k + '}}', val(k))
+    assert '{{' not in body, (doc, lang, body[body.index('{{'):][:40])
+    return body
+
+
+LEGAL_CSS = """:root{color-scheme:dark;--bg:#0b0b0d;--fg:#ececf0;--mute:#9a9aa6;--line:#2a2a31;--acc:#FFD23F}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,'Segoe UI',Roboto,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 20px 64px}
+nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0 18px;border-bottom:1px solid var(--line)}
+nav .home{color:var(--fg);text-decoration:none;font-weight:700;margin-inline-end:auto;display:flex;align-items:center;gap:8px}
+nav .home img{width:26px;height:26px;border-radius:7px}
+nav .docs{display:flex;gap:16px;flex-wrap:wrap;width:100%;padding-top:6px}nav a.doc{color:var(--mute);text-decoration:none;font-size:14px}nav a.doc[aria-current]{color:var(--fg);font-weight:600}
+.lang{display:flex;gap:4px;margin-inline-start:6px}
+.lang button{background:#1b1b20;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.lang button[aria-pressed=true]{color:#141414;background:var(--acc);border-color:var(--acc);font-weight:700}
+h1{font-size:28px;line-height:1.3;margin:28px 0 4px}h2{font-size:18px;margin:30px 0 6px}
+.meta{color:var(--mute);margin:0 0 18px;font-size:14px}
+p,li{word-break:keep-all;overflow-wrap:anywhere}ul,ol{padding-inline-start:22px}
+a{color:#8fc8ff}mark{background:rgba(255,210,63,.18);color:var(--acc);border-radius:4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;line-height:1.55}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+th{background:#16161a;font-weight:600}table.seller th{width:38%}
+.js [data-l]{display:none}.js[data-show=ko] section[data-l=ko],.js[data-show=en] section[data-l=en]{display:block}
+.js[data-show=ko] span[data-l=ko],.js[data-show=en] span[data-l=en]{display:inline}
+html:not(.js) section[data-l=en]{border-top:1px solid var(--line);margin-top:40px}
+footer{margin-top:44px;color:var(--mute);font-size:13px}"""
+
+
+def legal_page(doc, seller):
+    from html import escape
+    ko_t, en_t = LEGAL_TITLE[doc]
+    canon = f'<link rel="canonical" href="{BASE}legal/{doc}/">' if BASE else ''
+    navdocs = ''.join(
+        f'<a class="doc" href="../{d}/"{" aria-current=page" if d == doc else ""}><span data-l="ko">{LEGAL_TITLE[d][0]}</span><span data-l="en">{LEGAL_TITLE[d][1]}</span></a>'
+        for d in LEGAL_DOCS)
+    langs = json.dumps(LANGS)
+    return f"""<!DOCTYPE html>
+<html lang="en" data-show="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{en_t} · {ko_t} — PrompterCam</title>
+<meta name="description" content="PrompterCam {en_t} / {ko_t}">
+<meta name="theme-color" content="#000000">
+{canon}
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<script>(function(){{var d=document.documentElement;d.classList.add('js');var q=new URLSearchParams(location.search).get('lang');
+var l=q||(function(){{try{{return localStorage.getItem('pc.lang')}}catch(e){{return null}}}})()||(navigator.language||'en').slice(0,2);
+d.dataset.app=({langs}).indexOf(q)>=0?q:'';d.dataset.show=l==='ko'?'ko':'en';d.lang=d.dataset.show}})()</script>
+<style>{LEGAL_CSS}</style>
+</head>
+<body>
+<main>
+<nav>
+<a class="home" id="home" href="../../"><img src="../../icon-192.png" alt="">PrompterCam</a>
+<div class="lang" role="group" aria-label="Language"><button type="button" data-set="ko">한국어</button><button type="button" data-set="en">English</button></div>
+<div class="docs">{navdocs}</div>
+</nav>
+<section data-l="ko" lang="ko">
+{legal_html(doc, 'ko', seller)}
+</section>
+<section data-l="en" lang="en">
+{legal_html(doc, 'en', seller)}
+</section>
+<footer><span data-l="ko">한국어와 영어 내용이 다를 때는 이용자에게 더 유리한 쪽을 따릅니다.</span><span data-l="en">If the Korean and English versions differ, the one more favourable to you applies.</span></footer>
+</main>
+<script>(function(){{var d=document.documentElement;
+function show(l){{d.dataset.show=l;d.lang=l;document.querySelectorAll('.lang button').forEach(function(b){{b.setAttribute('aria-pressed',b.dataset.set===l)}})}}
+show(d.dataset.show);
+document.querySelectorAll('.lang button').forEach(function(b){{b.onclick=function(){{show(b.dataset.set)}}}});
+var a=d.dataset.app;if(a){{document.getElementById('home').href='../../'+a+'/';document.querySelectorAll('a.doc').forEach(function(x){{x.href+='?lang='+a}})}}
+}})()</script>
+</body>
+</html>
+"""
+
+
+def build_legal():
+    seller = json.load(open(os.path.join(SRC, 'legal', 'seller.json'), encoding='utf-8'))
+    if BASE and not (seller.get('siteUrl') or '').strip():
+        seller['siteUrl'] = BASE.rstrip('/')
+    for doc in LEGAL_DOCS:
+        os.makedirs(os.path.join(OUT, 'legal', doc))
+        open(os.path.join(OUT, 'legal', doc, 'index.html'), 'w', encoding='utf-8').write(legal_page(doc, seller))
+    blanks = [k for k, _, _ in SELLER_ROWS if not (seller.get(k) or '').strip()] + \
+             (['privacyOfficer'] if not (seller.get('privacyOfficer') or '').strip() else [])
+    if blanks:
+        print('legal: seller fields still blank ->', ', '.join(blanks))
+
+
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
@@ -149,6 +267,7 @@ def main():
     icon(180, rounded=False).convert('RGB').save(os.path.join(OUT, 'apple-touch-icon.png'), optimize=True)
     icon(32).save(os.path.join(OUT, 'favicon-32.png'), optimize=True)
     og_image(os.path.join(OUT, 'og.png'))
+    build_legal()
     manifest = {
         "name": "PrompterCam — Selfie Teleprompter", "short_name": "PrompterCam",
         "description": I18N['en']['metaDesc'], "start_url": "./", "scope": "./", "display": "standalone",
@@ -167,6 +286,7 @@ def main():
     if BASE:
         alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{HREFLANG[l]}" href="{BASE}{l}/"/>' for l in LANGS) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}"/>'
         urls = ''.join(f'<url><loc>{BASE}{p}</loc>{alts}</url>' for p in [''] + [l + '/' for l in LANGS])
+        urls += ''.join(f'<url><loc>{BASE}legal/{d}/</loc></url>' for d in LEGAL_DOCS)
         open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + urls + '</urlset>\n')
         from urllib.parse import urlparse
