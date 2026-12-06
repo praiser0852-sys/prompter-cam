@@ -1,6 +1,6 @@
 # PrompterCam
 
-A teleprompter that runs in the browser. The script scrolls over the live selfie camera so you can read naturally and record in one take. 8 languages, installable as an app (PWA), hosted on Cloudflare.
+A teleprompter that runs in the browser. The script scrolls over the live selfie camera so you can read naturally and record in one take. 10 languages, installable as an app (PWA), hosted on Cloudflare.
 
 셀카 화면 위로 대본이 흐르는 웹 텔레프롬프터입니다. 설치 없이 브라우저에서 읽고 바로 녹화합니다.
 
@@ -31,11 +31,11 @@ Planned pricing: $3.99/month · $24.99/year · $39.99 lifetime.
 
 ```
 src/app.html      app template (UI, styles, logic)
-src/i18n.json     all text in 8 languages: en, zh, es, ar (RTL), id, pt, fr, ko
+src/i18n.json     all text in 10 languages: en, zh, es, ar (RTL), id, pt, fr, ja, ru, ko
 build.py          builds site/  →  python3 build.py https://prompter-cam.praiser0852.workers.dev/
 site/             deployable output (committed)
   index.html        auto-detects the visitor's language
-  en/ zh/ es/ ar/ id/ pt/ fr/ ko/   one page per language (SEO, hreflang)
+  en/ zh/ es/ ar/ id/ pt/ fr/ ja/ ru/ ko/   one page per language (SEO, hreflang)
   manifest.webmanifest, icon-*.png, og.png, robots.txt, sitemap.xml, _headers
 ```
 

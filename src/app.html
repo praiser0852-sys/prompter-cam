@@ -33,6 +33,9 @@ button:disabled{opacity:.35;cursor:default}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 :lang(ko) .ka{word-break:keep-all}
+:lang(ja) .ka{word-break:auto-phrase}
+:root:lang(ja){--ui:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans JP",-apple-system,"Segoe UI",Roboto,sans-serif}
+:root:lang(zh){--ui:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",Roboto,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -401,9 +404,9 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 <script>
 {
 const I18N=%%I18N%%;
-const LANGS=[['en','English'],['zh','简体中文'],['es','Español'],['ar','العربية'],['id','Bahasa Indonesia'],['pt','Português'],['fr','Français'],['ko','한국어']];
-const HTML_LANG={ko:'ko',en:'en',zh:'zh-CN',es:'es',ar:'ar',id:'id',pt:'pt-BR',fr:'fr'};
-const RATE={ko:['c',350],zh:['c',250],en:['w',150],es:['w',160],ar:['w',130],id:['w',140],pt:['w',150],fr:['w',150]};
+const LANGS=[['en','English'],['zh','简体中文'],['es','Español'],['ar','العربية'],['id','Bahasa Indonesia'],['pt','Português'],['fr','Français'],['ja','日本語'],['ru','Русский'],['ko','한국어']];
+const HTML_LANG={ko:'ko',en:'en',zh:'zh-CN',es:'es',ar:'ar',id:'id',pt:'pt-BR',fr:'fr',ja:'ja',ru:'ru'};
+const RATE={ko:['c',350],zh:['c',250],ja:['c',300],en:['w',150],es:['w',160],ar:['w',130],id:['w',140],pt:['w',150],fr:['w',150],ru:['w',120]};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -434,8 +437,9 @@ DEF.fs=clamp(Math.round(Math.min(innerWidth,innerHeight*1.2)/11/2)*2,28,64);
 let S=Object.assign({},DEF,LS.get('pc.settings',{}));
 if(S.align==='left')S.align='start';
 const saveS=()=>LS.set('pc.settings',S);
-const FONTS={sans:'var(--ui)',serif:'"Noto Serif KR","Noto Serif SC","Songti SC","Noto Naskh Arabic","Times New Roman",Georgia,serif',system:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'};
-const FONTS_CANVAS={sans:'"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans Arabic","Malgun Gothic",Roboto,sans-serif',serif:FONTS.serif,system:FONTS.system};
+const SERIF={ko:'"Noto Serif KR","AppleMyungjo",Batang,serif',ja:'"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif',zh:'"Songti SC",SimSun,"Noto Serif SC",serif',ar:'"Noto Naskh Arabic","Times New Roman",serif',_:'Georgia,"Times New Roman","Noto Serif",serif'};
+const FONTS={sans:'var(--ui)',get serif(){return SERIF[LANG]||SERIF._},system:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'};
+const FONTS_CANVAS={get sans(){return getComputedStyle(root).getPropertyValue('--ui').trim()||'sans-serif'},get serif(){return FONTS.serif},get system(){return FONTS.system}};
 const FMT={fs:v=>v+'px',lh:v=>(+v).toFixed(2),width:v=>v+'%',speed:v=>(+v).toFixed(1),guide:v=>v+'%',dim:v=>v+'%'};
 const RESTART=['res','fps','camId','micId','mic'],LOCK=[...RESTART,'aspect','mode','quality','burnText','mirrorOut'];
 const RELAYOUT=['fs','lh','font','weight','width','guide','align'];
@@ -471,7 +475,7 @@ function clampFree(){
 }
 clampFree();
 let serifLoaded=false;
-function loadSerif(){if(serifLoaded)return;serifLoaded=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap';l.onload=()=>relayoutKeep();document.head.appendChild(l)}
+function loadSerif(){if(serifLoaded||LANG!=='ko')return;serifLoaded=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap';l.onload=()=>relayoutKeep();document.head.appendChild(l)}
 
 /* ---------- 대본 ---------- */
 let lib=LS.get('pc.scripts',null);
@@ -866,7 +870,7 @@ async function decodeTxt(f){
  if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u.subarray(2));
  if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder('utf-16be').decode(u.subarray(2));
  try{return new TextDecoder('utf-8',{fatal:true}).decode(u).replace(/^﻿/,'')}
- catch(e){const fb={ko:'euc-kr',zh:'gb18030',ar:'windows-1256'}[LANG]||'windows-1252';try{return new TextDecoder(fb).decode(u)}catch(e2){return new TextDecoder().decode(u)}}
+ catch(e){const fb={ko:'euc-kr',zh:'gb18030',ja:'shift_jis',ru:'windows-1251',ar:'windows-1256'}[LANG]||'windows-1252';try{return new TextDecoder(fb).decode(u)}catch(e2){return new TextDecoder().decode(u)}}
 }
 async function importFile(f){
  if(!/\.txt$/i.test(f.name)&&f.type&&!f.type.startsWith('text/')){toast(t('tTxtOnly'));return}
@@ -906,6 +910,7 @@ function applyLang(){
  if(openId==='sEdit')fillEditor();
  if(curTake&&openId==='sRes')showTake(curTake);
  renderPro();
+ applyStyle();
  relayoutKeep();
 }
 function setLang(l){

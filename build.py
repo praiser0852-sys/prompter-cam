@@ -15,10 +15,10 @@ if BASE and not BASE.endswith('/'):
 
 I18N = json.load(open(os.path.join(SRC, 'i18n.json'), encoding='utf-8'))
 TPL = open(os.path.join(SRC, 'app.html'), encoding='utf-8').read()
-LANGS = ['en', 'zh', 'es', 'ar', 'id', 'pt', 'fr', 'ko']
-HTML_LANG = {'ko': 'ko', 'en': 'en', 'zh': 'zh-CN', 'es': 'es', 'ar': 'ar', 'id': 'id', 'pt': 'pt-BR', 'fr': 'fr'}
-HREFLANG = {'ko': 'ko', 'en': 'en', 'zh': 'zh-Hans', 'es': 'es', 'ar': 'ar', 'id': 'id', 'pt': 'pt', 'fr': 'fr'}
-OG_LOCALE = {'ko': 'ko_KR', 'en': 'en_US', 'zh': 'zh_CN', 'es': 'es_ES', 'ar': 'ar_AR', 'id': 'id_ID', 'pt': 'pt_BR', 'fr': 'fr_FR'}
+LANGS = ['en', 'zh', 'es', 'ar', 'id', 'pt', 'fr', 'ja', 'ru', 'ko']
+HTML_LANG = {'ko': 'ko', 'en': 'en', 'zh': 'zh-CN', 'es': 'es', 'ar': 'ar', 'id': 'id', 'pt': 'pt-BR', 'fr': 'fr', 'ja': 'ja', 'ru': 'ru'}
+HREFLANG = {'ko': 'ko', 'en': 'en', 'zh': 'zh-Hans', 'es': 'es', 'ar': 'ar', 'id': 'id', 'pt': 'pt', 'fr': 'fr', 'ja': 'ja', 'ru': 'ru'}
+OG_LOCALE = {'ko': 'ko_KR', 'en': 'en_US', 'zh': 'zh_CN', 'es': 'es_ES', 'ar': 'ar_AR', 'id': 'id_ID', 'pt': 'pt_BR', 'fr': 'fr_FR', 'ja': 'ja_JP', 'ru': 'ru_RU'}
 A = lambda s: html.escape(s, quote=True)
 
 
@@ -110,7 +110,7 @@ def og_image(path):
     d = ImageDraw.Draw(im, 'RGBA')
     d.text((80, 170), 'PrompterCam', font=font(96, 'Bold'), fill=(255, 255, 255))
     d.text((84, 292), 'Free selfie teleprompter & recorder', font=font(40, 'Medium'), fill=(235, 235, 235))
-    d.text((84, 350), 'Runs in your browser · no install · 8 languages', font=font(30, 'Regular'), fill=(255, 210, 63))
+    d.text((84, 350), 'Runs in your browser · no install · 10 languages', font=font(30, 'Regular'), fill=(255, 210, 63))
     # phone
     px, py, pw, ph = 840, 70, 280, 500
     scr = Image.new('RGB', (pw, ph), (36, 34, 31))
