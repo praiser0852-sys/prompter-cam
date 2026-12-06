@@ -145,19 +145,26 @@ SELLER_ROWS = [('operator', '상호(운영자)', 'Operator'), ('representative',
                ('mailOrderNo', '통신판매업 신고번호', 'Mail-order business reg. no.')]
 
 
+# Fields that must be present: the seller name and a contact address (Paddle review requirement).
+REQUIRED_SELLER = [('operator', '상호(운영자)', 'Operator'), ('email', '이메일', 'Email')]
+
+
 def legal_html(doc, lang, seller):
     from html import escape
-    missing = '[입력 필요]' if lang == 'ko' else '[to be provided]'
+    seller = dict(seller)
+    if not (seller.get('privacyOfficer') or '').strip():
+        seller['privacyOfficer'] = (seller.get('operator') or '').strip()
     def val(k):
         v = (seller.get(k) or '').strip()
         if not v:
-            return f'<mark>{missing}</mark>'
+            return ''  # optional field left empty: the row is dropped below
         if k == 'email':
             return f'<a href="mailto:{escape(v)}">{escape(v)}</a>'
         if k == 'siteUrl':
             return f'<a href="{escape(v)}">{escape(v)}</a>'
         return escape(v)
-    rows = ''.join(f'<tr><th>{ko if lang == "ko" else en}</th><td>{val(k)}</td></tr>' for k, ko, en in SELLER_ROWS)
+    rows = ''.join(f'<tr><th>{ko if lang == "ko" else en}</th><td>{val(k)}</td></tr>'
+                   for k, ko, en in SELLER_ROWS if (seller.get(k) or '').strip())
     body = open(os.path.join(SRC, 'legal', f'{doc}.{lang}.html'), encoding='utf-8').read()
     body = body.replace('{{sellerTable}}', f'<table class="seller">{rows}</table>')
     for k in list(seller) + ['operator', 'email', 'privacyOfficer', 'siteUrl', 'effectiveDate']:
@@ -247,10 +254,14 @@ def build_legal():
     for doc in LEGAL_DOCS:
         os.makedirs(os.path.join(OUT, 'legal', doc))
         open(os.path.join(OUT, 'legal', doc, 'index.html'), 'w', encoding='utf-8').write(legal_page(doc, seller))
-    blanks = [k for k, _, _ in SELLER_ROWS if not (seller.get(k) or '').strip()] + \
-             (['privacyOfficer'] if not (seller.get('privacyOfficer') or '').strip() else [])
+    missing_required = [ko for k, ko, en in REQUIRED_SELLER if not (seller.get(k) or '').strip()]
+    if not (seller.get('effectiveDate') or '').strip():
+        missing_required.append('시행일')
+    if missing_required:
+        raise SystemExit('legal: required seller fields are blank -> ' + ', '.join(missing_required))
+    blanks = [k for k, _, _ in SELLER_ROWS if not (seller.get(k) or '').strip()]
     if blanks:
-        print('legal: seller fields still blank ->', ', '.join(blanks))
+        print('legal: optional seller fields omitted ->', ', '.join(blanks))
 
 
 def main():

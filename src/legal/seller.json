@@ -1,13 +1,18 @@
 {
-  "_comment": "사업자 정보를 채우면 약관·개인정보처리방침·환불정책에 자동으로 들어갑니다. 비어 있으면 '[입력 필요]'로 표시됩니다.",
-  "operator": "",
+  "_comment": "A) 개인(미사업자) 상태로 Paddle 샌드박스 테스트·심사 준비용. 공개 저장소에 올려도 안전한 값만 채웠습니다. 주소·전화·사업자등록번호·통신판매업 신고번호는 비워 두었고, 비어 있는 행은 build.py 패치 후 페이지에서 자동으로 빠집니다.",
+  "_todo": [
+    "전화: Paddle 셀러 핸드북은 구매자 지원 연락처로 이메일과 전화번호를 함께 게시하라고 요구합니다. 개인 휴대폰(TODO: seller phone)을 공개하지 않으려면 070 인터넷 전화 등 별도 지원 번호를 만든 뒤 phone에 넣으세요. 비워 두면 전화 행이 빠지고 이메일만 남습니다.",
+    "주소: 전자상거래법상 사업장 소재지 표시와 Paddle 개인정보처리방침의 '등록 주소' 요구가 있습니다. 집 주소를 공개하지 않으려면 사업자 등록 시 별도 사업장 주소(공유오피스 등)를 쓰는 편이 안전합니다.",
+    "사업자등록·통신판매업 신고 전까지는 샌드박스 결제 테스트만 하고, 실계정(live) 심사는 B안 값이 준비된 뒤 신청하는 것을 권장합니다."
+  ],
+  "operator": "구현범 (Hyun Bum Koo)",
   "representative": "",
   "address": "",
-  "email": "",
+  "email": "praiser0852@gmail.com",
   "phone": "",
   "bizRegNo": "",
   "mailOrderNo": "",
-  "privacyOfficer": "",
+  "privacyOfficer": "구현범",
   "effectiveDate": "2026-12-07",
   "siteUrl": "https://prompter-cam.praiser0852.workers.dev"
 }
