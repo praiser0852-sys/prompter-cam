@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-preset="fr" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>PrompterCam — Prompteur gratuit avec caméra selfie et enregistrement</title>
+<meta name="description" content="Un prompteur gratuit qui fonctionne dans le navigateur. Votre texte défile sur la caméra frontale pour lire naturellement et enregistrer tout de suite, sans installation.">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PrompterCam">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PrompterCam">
+<meta property="og:title" content="PrompterCam — Prompteur gratuit avec caméra selfie et enregistrement">
+<meta property="og:description" content="Un prompteur gratuit qui fonctionne dans le navigateur. Votre texte défile sur la caméra frontale pour lire naturellement et enregistrer tout de suite, sans installation.">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://promptercam.pages.dev/fr/">
+<link rel="alternate" hreflang="en" href="https://promptercam.pages.dev/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://promptercam.pages.dev/zh/">
+<link rel="alternate" hreflang="es" href="https://promptercam.pages.dev/es/">
+<link rel="alternate" hreflang="ar" href="https://promptercam.pages.dev/ar/">
+<link rel="alternate" hreflang="id" href="https://promptercam.pages.dev/id/">
+<link rel="alternate" hreflang="pt" href="https://promptercam.pages.dev/pt/">
+<link rel="alternate" hreflang="fr" href="https://promptercam.pages.dev/fr/">
+<link rel="alternate" hreflang="ko" href="https://promptercam.pages.dev/ko/">
+<link rel="alternate" hreflang="x-default" href="https://promptercam.pages.dev/">
+<meta property="og:url" content="https://promptercam.pages.dev/fr/">
+<meta property="og:image" content="https://promptercam.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://promptercam.pages.dev/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PrompterCam", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "Requires a camera and a modern browser", "description": "Un prompteur gratuit qui fonctionne dans le navigateur. Votre texte défile sur la caméra frontale pour lire naturellement et enregistrer tout de suite, sans installation.", "inLanguage": "fr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://promptercam.pages.dev/fr/"}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: 촬영 현장 도구 — 조용하고 또렷하게. IDEA: 방송용 프롬프터 + 휴대폰 카메라 앱.
+   PICTURE: 셀카 화면 자체가 그림, 그 위로 흐르는 대본과 노란 읽기 띠.
+   COLOUR/TYPE: 검정 유리 패널, 신호 노랑(가이드), 녹화 빨강. Pretendard + 언어별 시스템 글꼴.
+   LAYOUT: 전체 화면 카메라, 위 상태 바, 아래 카메라 앱식 독, 설정·대본은 아래에서 올라오는 시트. */
+:root{--acc:#FFD23F;--rec:#FF3B30;--panel:#151518;--panel2:#222227;--line:rgba(255,255,255,.09);--mute:rgba(255,255,255,.6);--glass:rgba(16,16,18,.55);
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);color-scheme:dark;
+--ui:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans Arabic","Malgun Gothic",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none;font:15px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
+body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+:lang(ko) .ka{word-break:keep-all}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-start" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M18 6.5v11a.7.7 0 0 1-1.1.6L9.6 12.6a.7.7 0 0 1 0-1.2l7.3-5.5a.7.7 0 0 1 1.1.6z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 13.7-5.6"/><path d="M18 3.5v4h-4"/><path d="M20 11a8 8 0 0 1-13.7 5.6"/><path d="M6 20.5v-4h4"/></symbol>
+ <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v5h16v-5"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v5h16v-5"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
+</svg>
+
+<style>
+#stage{position:fixed;inset:0;overflow:hidden;background:#000;touch-action:none}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#nocam{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,#25242a,#0b0b0d 70%)}
+#nocam .btn{position:absolute;left:50%;top:calc(var(--sat) + 62px);transform:translateX(-50%);z-index:8}
+#camMsg{position:absolute;left:50%;top:calc(var(--sat) + 116px);transform:translateX(-50%);width:min(88vw,420px);margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,69,58,.18);color:#FFC9C3;font-size:14px;line-height:1.5;text-align:center;z-index:8;user-select:text;-webkit-user-select:text}
+#dim{position:absolute;inset:0;background:#000;pointer-events:none}
+#grid{position:absolute;inset:0;pointer-events:none}
+#grid::before,#grid::after{content:"";position:absolute;border:0 solid rgba(255,255,255,.3)}
+#grid::before{top:0;bottom:0;left:33.333%;right:33.333%;border-width:0 1px}
+#grid::after{left:0;right:0;top:33.333%;bottom:33.333%;border-width:1px 0}
+#vp{position:absolute;inset:0;overflow:hidden;cursor:grab}
+#vp.drag{cursor:grabbing}
+#scroller{position:absolute;left:0;right:0;top:0;padding:0 max(14px,var(--sar)) 0 max(14px,var(--sal));will-change:transform}
+#txt{margin:0 auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#txt.empty{color:rgba(255,255,255,.6)!important;font-size:22px!important;font-weight:500!important}
+#guide{position:absolute;left:0;right:0;pointer-events:none;background:rgba(255,210,63,.08);border-block:1px solid rgba(255,210,63,.3)}
+#guide i{position:absolute;top:50%;margin-top:-9px;border-top:9px solid transparent;border-bottom:9px solid transparent}
+#guide i:first-child{left:max(2px,var(--sal));border-left:12px solid var(--acc)}
+#guide i:last-child{right:max(2px,var(--sar));border-right:12px solid var(--acc)}
+#cd{position:absolute;inset:0;display:grid;place-items:center;font-size:min(42vw,42vh);font-weight:800;line-height:1;text-shadow:0 8px 50px rgba(0,0,0,.6);pointer-events:none;font-variant-numeric:tabular-nums}
+#cd.pop{animation:pop .95s ease-out both}
+@keyframes pop{from{transform:scale(1.4);opacity:0}25%{opacity:1}to{transform:scale(.92);opacity:.9}}
+</style>
+<main id="stage">
+ <video id="cam" autoplay muted playsinline></video>
+ <div id="nocam"><button class="btn pri" id="camRetry" data-t="camOn">Activer la caméra</button><p id="camMsg" class="ka" hidden></p></div>
+ <div id="dim"></div>
+ <div id="grid" hidden></div>
+ <div id="vp"><div id="scroller"><div id="txt" class="ka"></div></div></div>
+ <div id="guide"><i></i><i></i></div>
+ <div id="cd" hidden></div>
+</main>
+
+<style>
+#prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:10;background:rgba(255,255,255,.12)}
+#prog i{display:block;height:100%;background:var(--acc);transform-origin:0 50%;transform:scaleX(0)}
+[dir=rtl] #prog i{transform-origin:100% 50%}
+#top{position:fixed;z-index:10;top:calc(var(--sat) + 10px);left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);display:flex;align-items:center;gap:8px}
+#top .tr{margin-inline-start:auto;display:flex;gap:6px;align-items:center;flex:none}
+#top .tr>*{flex:none}
+.pill{height:36px;padding:0 12px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill svg{width:18px;height:18px}
+.pill.icon{width:36px;padding:0;justify-content:center}
+.langp{position:relative;cursor:pointer;padding:0 10px}
+.langp .lc{font-size:12px;letter-spacing:.02em}
+.langp select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0}
+#ttl{max-width:min(40vw,320px);flex:0 1 auto}
+#ttl span{overflow:hidden;text-overflow:ellipsis}
+#badge{font-variant-numeric:tabular-nums;color:rgba(255,255,255,.88)}
+#meter{position:relative}
+#meter i{position:absolute;left:9px;right:9px;bottom:6px;height:3px;border-radius:2px;background:#34C759;transform-origin:0 50%;transform:scaleX(0)}
+#recPill{position:fixed;z-index:10;top:calc(var(--sat) + 56px);left:50%;transform:translateX(-50%);height:30px;padding:0 12px;border-radius:15px;background:rgba(255,59,48,.92);display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+#recPill i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink .8s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.25}}
+@media (max-width:480px){#top{gap:6px}#top .pill{padding:0 9px}#top .pill.icon{padding:0}#badge{font-size:12px}}
+</style>
+<div id="prog"><i></i></div>
+<header id="top">
+ <button id="ttl" class="pill" data-ta="openScript" aria-label="Ouvrir le texte"><svg><use href="#i-doc"/></svg><span id="ttlTxt"></span></button>
+ <div class="tr">
+  <button id="takesBtn" class="pill" data-ta="takes" aria-label="Enregistrements" hidden><svg><use href="#i-film"/></svg><b id="takesN">0</b></button>
+  <span id="meter" class="pill icon" data-tt="micLevel" title="Niveau du micro" hidden><svg><use href="#i-mic"/></svg><i></i></span>
+  <span id="badge" class="pill" data-t="camOff">Caméra coupée</span>
+  <label class="pill langp" data-tt="language" title="Langue"><svg><use href="#i-globe"/></svg><span class="lc"></span><select class="langSel" data-ta="language" aria-label="Langue"></select></label>
+  <button id="fsBtn" class="pill icon" data-ta="fullscreen" aria-label="Plein écran"><svg><use href="#i-full"/></svg></button>
+ </div>
+</header>
+<div id="recPill" hidden><i></i><span id="recTime">00:00</span></div>
+
+<style>
+#dock{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:26px calc(14px + var(--sar)) calc(var(--sab) + 14px) calc(14px + var(--sal));background:linear-gradient(180deg,transparent,rgba(0,0,0,.5) 45%,rgba(0,0,0,.7));display:flex;flex-direction:column;align-items:center;gap:12px}
+.spdbar{display:flex;align-items:center;gap:2px;height:46px;padding:0 4px;border-radius:23px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12)}
+.spdbar button{width:42px;height:42px;border-radius:21px;display:grid;place-items:center}
+.spdbar button:active{background:rgba(255,255,255,.12)}
+.spd{display:flex;align-items:baseline;gap:5px;min-width:70px;justify-content:center}
+.spd small{font-size:12px;color:var(--mute)}
+.spd b{font-size:18px;font-variant-numeric:tabular-nums}
+.spdbar .bar{width:1px;height:20px;background:rgba(255,255,255,.18);margin:0 6px}
+#remain{font-size:13px;color:rgba(255,255,255,.82);font-variant-numeric:tabular-nums;min-width:70px;text-align:center;white-space:nowrap}
+.btns{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:18px;width:min(100%,440px)}
+.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;min-width:52px;min-height:52px;justify-self:center;text-shadow:0 1px 3px rgba(0,0,0,.7);text-align:center;line-height:1.15}
+.side svg{width:25px;height:25px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.mid{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14)}
+.mid svg{width:25px;height:25px}
+.rec{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+.rec i{display:block;width:60px;height:60px;border-radius:30px;background:var(--rec);transition:width .25s,height .25s,border-radius .25s}
+body.rec .rec i{width:28px;height:28px;border-radius:7px}
+.rec.cd i{animation:blink .45s ease-in-out infinite alternate}
+@media (max-height:520px) and (orientation:landscape){
+ #dock{flex-direction:row;justify-content:center;gap:18px;padding-top:18px;padding-bottom:calc(var(--sab) + 10px)}
+ .btns{width:auto;gap:14px}.rec{width:64px;height:64px}.rec i{width:48px;height:48px}.mid{width:48px;height:48px}
+}
+</style>
+<footer id="dock">
+ <div class="spdbar">
+  <button id="spdDn" data-ta="slower" aria-label="Plus lent"><svg><use href="#i-minus"/></svg></button>
+  <div class="spd"><small data-t="speed">Vitesse</small><b id="spdVal">4.0</b></div>
+  <button id="spdUp" data-ta="faster" aria-label="Plus rapide"><svg><use href="#i-plus"/></svg></button>
+  <span class="bar"></span>
+  <span id="remain"></span>
+  <button id="toStart" data-ta="toStart" aria-label="Revenir au début"><svg><use href="#i-start"/></svg></button>
+ </div>
+ <div class="btns">
+  <button id="bScript" class="side"><svg><use href="#i-doc"/></svg><span data-t="script">Texte</span></button>
+  <button id="bPlay" class="mid" aria-label="Lecture"><svg><use id="playUse" href="#i-play"/></svg></button>
+  <button id="bRec" class="rec" aria-label="Enregistrer"><i></i></button>
+  <button id="bFlip" class="mid" data-ta="flip" aria-label="Changer de caméra"><svg><use href="#i-flip"/></svg></button>
+  <button id="bSet" class="side"><svg><use href="#i-set"/></svg><span data-t="settings">Réglages</span></button>
+ </div>
+</footer>
+
+<style>
+#scrim{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.45)}
+#scrim.clear{background:transparent}
+.sheet{position:fixed;z-index:30;left:0;right:0;bottom:0;max-height:62vh;display:flex;flex-direction:column;background:var(--panel);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;padding-bottom:var(--sab);user-select:text;-webkit-user-select:text}
+.sheet.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet>header{display:flex;align-items:center;gap:8px;padding:10px 10px 4px 18px;flex:none}
+[dir=rtl] .sheet>header{padding:10px 18px 4px 10px}
+.sheet>header h2{margin:0;font-size:18px;font-weight:700;flex:1}
+.x{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+.x:hover{background:rgba(255,255,255,.07)}
+.body{overflow-y:auto;padding:0 18px 24px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.body h3{font-size:13px;font-weight:700;color:var(--acc);margin:20px 0 2px}
+.body h3:first-child{margin-top:6px}
+.row{display:flex;align-items:center;gap:10px 12px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row>span:first-child{flex:1 1 auto;font-size:15px}
+.row small{display:block;font-size:12px;color:var(--mute)}
+.row output{width:50px;text-align:end;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+input[type=range]{flex:1 1 130px;max-width:220px;accent-color:var(--acc);height:32px;margin:0}
+.seg{display:flex;background:var(--panel2);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{min-height:36px;padding:0 11px;border-radius:8px;font-size:14px;color:rgba(255,255,255,.68);font-weight:600}
+.seg button.on{background:#3d3d45;color:#fff}
+.tg{cursor:pointer}
+.tg input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#3a3a40;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg input:checked{background:#34C759}
+.tg input:checked::after{transform:translateX(20px)}
+[dir=rtl] .tg input::after{left:auto;right:3px}
+[dir=rtl] .tg input:checked::after{transform:translateX(-20px)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;padding:2px 0}
+.sw>*{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.sw>.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--acc)}
+.sw label{background:conic-gradient(#f44,#fd3,#5e5,#3cf,#55f,#e4e,#f44);position:relative;overflow:hidden;cursor:pointer}
+.sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+select{height:42px;max-width:62%;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 2px;line-height:1.55}
+.locked{opacity:.4;pointer-events:none}
+.btn{min-height:44px;padding:0 15px;border-radius:12px;background:var(--panel2);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.btn svg{width:19px;height:19px}
+.btn.pri{background:var(--acc);color:#141414}
+.btn.danger{color:#FF7A70}
+.btn.armed{background:#5a1f1c;color:#fff}
+.btn.wide{width:100%;margin-top:18px}
+#sEdit{height:92vh;height:92dvh;max-height:none}
+.ed{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.erow{display:flex;gap:8px}
+.erow select{flex:1;max-width:none}
+#eTitle{height:46px;background:#0f0f11;color:#fff;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:17px;font-weight:600}
+#eText{flex:1;min-height:180px;resize:none;background:#0f0f11;color:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;font-size:16px;line-height:1.7}
+.ebtns{display:flex;gap:8px;flex-wrap:wrap}
+#sEdit .ebtns .pri{margin-inline-start:auto}
+#sRes{max-height:88vh}
+#rVid{width:100%;max-height:48vh;background:#000;border-radius:12px;display:block}
+.meta{font-size:14px;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums;margin:10px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{height:34px;padding:0 12px;border-radius:17px;background:var(--panel2);font-size:13px;font-weight:600}
+.chip.on{background:var(--acc);color:#141414}
+.pro-tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1;padding:3px 5px;border-radius:5px;background:var(--acc);color:#141414;vertical-align:middle;margin-inline-start:6px}
+body:not(.is-pro) .seg button.pro::after{content:"PRO";font-size:8.5px;font-weight:800;letter-spacing:.03em;padding:2px 4px;border-radius:4px;background:var(--acc);color:#141414;margin-inline-start:5px;vertical-align:2px}
+body.is-pro .pro-tag.lock{display:none}
+.sw label .pro-tag{position:absolute;top:-6px;inset-inline-end:-10px;margin:0;font-size:8px;padding:2px 3px}
+.sw label{overflow:visible}
+body.is-pro .sw label .pro-tag{display:none}
+#proChip{height:34px;padding:0 12px;border-radius:17px;background:var(--acc);color:#141414;font-weight:800;font-size:13px}
+body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
+#sPro{max-height:88vh}
+.prolead{margin:2px 0 14px;font-size:16px;color:rgba(255,255,255,.85)}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}
+.cmp th{font-size:12px;color:var(--mute);font-weight:700;text-align:center;padding:6px 4px}
+.cmp th:last-child{color:var(--acc)}
+.cmp td{padding:11px 4px;border-top:1px solid var(--line);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp td:first-child{text-align:start;white-space:normal;padding-inline-end:10px;line-height:1.4}
+.cmp td:nth-child(2){color:var(--mute)}
+.cmp td:last-child{color:#fff;font-weight:700}
+.price{margin:16px 0 10px;padding:12px 14px;border-radius:12px;background:rgba(255,210,63,.1);color:var(--acc);font-weight:700;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+@media (min-width:900px){
+ #sPro{left:calc(50% - 300px);right:auto;width:600px;bottom:16px;border-radius:18px}
+ #sSet{left:auto;right:16px;top:16px;bottom:16px;width:390px;max-height:none;border-radius:18px;transform:translateX(calc(100% + 30px))}
+ [dir=rtl] #sSet{right:auto;left:16px;transform:translateX(calc(-100% - 30px))}
+ #sSet.open{transform:none}
+ #sEdit,#sRes{left:calc(50% - 370px);right:auto;width:740px;bottom:16px;border-radius:18px}
+ #sEdit{height:min(86vh,820px)}
+}
+</style>
+<div id="scrim" hidden></div>
+
+<section id="sEdit" class="sheet" aria-label="Texte">
+ <header><h2 data-t="script">Texte</h2><button class="btn" id="eNew"><svg><use href="#i-plus"/></svg><span data-t="newScript">Nouveau texte</span></button><button class="x" data-close data-ta="close" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></header>
+ <div class="body ed">
+  <div class="erow"><select id="eSel" data-ta="savedScripts" aria-label="Textes enregistrés"></select><button class="btn danger" id="eDel" data-ta="delScript" aria-label="Supprimer ce texte"><svg><use href="#i-trash"/></svg></button></div>
+  <input id="eTitle" maxlength="80" data-tp="titlePh" placeholder="Titre" data-ta="titlePh" aria-label="Titre">
+  <textarea id="eText" spellcheck="false" data-tp="textPh" placeholder="Saisissez ou collez votre texte ici. Les retours à la ligne apparaissent aussi à l’écran." data-ta="script" aria-label="Texte"></textarea>
+  <p class="hint" id="eStat"></p>
+  <div class="ebtns">
+   <button class="btn" id="eImp"><svg><use href="#i-up"/></svg><span data-t="import">Ouvrir un TXT</span></button>
+   <button class="btn" id="eExp"><svg><use href="#i-down"/></svg><span data-t="export">Enregistrer en TXT</span></button>
+   <button class="btn pri" id="eDone" data-t="apply">Utiliser dans le prompteur</button>
+  </div>
+ </div>
+</section>
+
+<section id="sSet" class="sheet" aria-label="Réglages">
+ <header><h2 data-t="settings">Réglages</h2><button id="proChip">PRO</button><button class="x" data-close data-ta="close" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></header>
+ <div class="body">
+  <h3 data-t="language">Langue</h3>
+  <div class="row"><span><svg style="width:18px;height:18px;vertical-align:-3px"><use href="#i-globe"/></svg></span><select class="langSel" data-ta="language" aria-label="Langue"></select></div>
+
+  <h3 data-t="secText">Texte</h3>
+  <div class="row"><span data-t="size">Taille</span><input type="range" data-k="fs" min="20" max="140" step="2" data-ta="size" aria-label="Taille"><output data-o="fs"></output></div>
+  <div class="row"><span data-t="color">Couleur</span>
+   <div class="sw" data-k="color">
+    <button data-val="#FFFFFF" style="--c:#FFFFFF" data-ta="cW" aria-label="Blanc"></button>
+    <button data-val="#FFE14D" style="--c:#FFE14D" data-ta="cY" aria-label="Jaune"></button>
+    <button data-val="#9BF07A" style="--c:#9BF07A" data-ta="cG" aria-label="Vert"></button>
+    <button data-val="#7FD4FF" style="--c:#7FD4FF" data-ta="cB" aria-label="Bleu ciel"></button>
+    <button data-val="#FF9EC4" style="--c:#FF9EC4" data-ta="cP" aria-label="Rose"></button>
+    <button data-val="#FFB04D" style="--c:#FFB04D" data-ta="cO" aria-label="Orange"></button>
+    <button data-val="#111111" style="--c:#111111" data-ta="cK" aria-label="Noir"></button>
+    <label id="colorLbl" data-tt="custom" title="Choisir une couleur"><input type="color" id="colorIn" data-ta="custom" aria-label="Choisir une couleur"><span class="pro-tag">PRO</span></label>
+   </div></div>
+  <div class="row"><span data-t="font">Police</span><div class="seg" data-k="font"><button data-val="sans" data-t="fSans">Sans</button><button data-val="serif" data-t="fSerif">Serif</button><button data-val="system" data-t="fSys">Système</button></div></div>
+  <div class="row"><span data-t="weight">Graisse</span><div class="seg" data-k="weight"><button data-val="500" data-t="wNormal">Normal</button><button data-val="800" data-t="wBold">Gras</button></div></div>
+  <div class="row"><span data-t="lh">Interligne</span><input type="range" data-k="lh" min="1.1" max="2.4" step="0.05" data-ta="lh" aria-label="Interligne"><output data-o="lh"></output></div>
+  <div class="row"><span data-t="align">Alignement</span><div class="seg" data-k="align"><button data-val="start" data-t="aStart">Gauche</button><button data-val="center" data-t="aCenter">Centré</button></div></div>
+  <div class="row"><span data-t="width">Largeur du texte</span><input type="range" data-k="width" min="50" max="100" step="2" data-ta="width" aria-label="Largeur du texte"><output data-o="width"></output></div>
+  <label class="row tg"><span data-t="shadow">Ombre du texte</span><input type="checkbox" data-k="shadow"></label>
+  <label class="row tg"><span><span data-t="mirrorText">Texte en miroir</span><span class="pro-tag lock">PRO</span><small data-t="mirrorTextSub">Pour les prompteurs à vitre semi-réfléchissante</small></span><input type="checkbox" data-k="mirrorText"></label>
+
+  <h3 data-t="secScroll">Défilement</h3>
+  <div class="row"><span data-t="speed">Vitesse</span><input type="range" data-k="speed" min="0.5" max="20" step="0.5" data-ta="speed" aria-label="Vitesse"><output data-o="speed"></output></div>
+  <div class="row"><span data-t="dim">Assombrir le fond</span><input type="range" data-k="dim" min="0" max="90" step="5" data-ta="dim" aria-label="Assombrir le fond"><output data-o="dim"></output></div>
+  <label class="row tg"><span data-t="guideShow">Repère de lecture</span><input type="checkbox" data-k="showGuide"></label>
+  <div class="row"><span data-t="guidePos">Position du repère</span><input type="range" data-k="guide" min="10" max="70" step="1" data-ta="guidePos" aria-label="Position du repère"><output data-o="guide"></output></div>
+  <p class="hint ka" data-t="guideHint">Placez le repère près de l’objectif (haut de l’écran) pour un regard naturel.</p>
+
+  <h3 data-t="secRec">Enregistrement</h3>
+  <div class="row camk"><span data-t="res">Résolution</span><div class="seg" data-k="res"><button data-val="720">720p</button><button data-val="1080">1080p</button><button data-val="1440" class="pro">1440p</button><button data-val="2160" class="pro">4K</button></div></div>
+  <div class="row camk"><span data-t="fps">Images/s</span><div class="seg" data-k="fps"><button data-val="24">24</button><button data-val="30">30</button><button data-val="60" class="pro">60</button></div></div>
+  <div class="row camk"><span data-t="quality">Qualité</span><div class="seg" data-k="quality"><button data-val="std" data-t="qStd">Standard</button><button data-val="high" data-t="qHigh">Haute</button><button data-val="max" class="pro" data-t="qMax">Max</button></div></div>
+  <div class="row camk"><span data-t="mode">Mode d’enregistrement</span><div class="seg" data-k="mode"><button data-val="direct" data-t="mDirect">Caméra d’origine</button><button data-val="canvas" class="pro" data-t="mCanvas">Taille exacte</button></div></div>
+  <div class="row camk cvonly"><span data-t="aspect">Format</span><div class="seg" data-k="aspect"><button data-val="auto" data-t="aAuto">Auto</button><button data-val="9:16">9:16</button><button data-val="16:9">16:9</button><button data-val="1:1">1:1</button></div></div>
+  <label class="row tg camk cvonly"><span data-t="burn">Incruster le texte dans la vidéo</span><input type="checkbox" data-k="burnText"></label>
+  <label class="row tg camk cvonly"><span data-t="mirrorOut">Vidéo en miroir</span><input type="checkbox" data-k="mirrorOut"></label>
+  <p class="hint ka" id="modeHint"></p>
+  <p class="hint ka" id="recInfo"></p>
+  <div class="row"><span data-t="countdown">Compte à rebours</span><div class="seg" data-k="countdown"><button data-val="0" data-t="cdNone">Aucun</button><button data-val="3" class="cdn"></button><button data-val="5" class="cdn"></button><button data-val="10" class="cdn"></button></div></div>
+  <label class="row tg"><span data-t="autoScroll">Défiler au début de l’enregistrement</span><input type="checkbox" data-k="autoScroll"></label>
+  <label class="row tg"><span data-t="autoStop">Arrêter à la fin du texte</span><input type="checkbox" data-k="autoStop"></label>
+
+  <h3 data-t="secCam">Caméra et micro</h3>
+  <div class="row camk"><span data-t="camera">Caméra</span><select data-k="camId" id="selCam" data-ta="camera" aria-label="Caméra"><option value=""></option></select></div>
+  <label class="row tg"><span data-t="mirrorCam">Aperçu en miroir</span><input type="checkbox" data-k="mirrorCam"></label>
+  <label class="row tg"><span data-t="grid">Grille des tiers</span><input type="checkbox" data-k="grid"></label>
+  <label class="row tg camk"><span data-t="mic">Enregistrer le son</span><input type="checkbox" data-k="mic"></label>
+  <div class="row camk"><span data-t="micSel">Micro</span><select data-k="micId" id="selMic" data-ta="micSel" aria-label="Micro"><option value=""></option></select></div>
+
+  <h3 data-t="secKeys">Clavier et télécommande</h3>
+  <p class="hint ka" data-t="keysHint">Espace lecture/pause · ↑↓ vitesse · ←→ une ligne · PgUp/PgDn trois lignes · Début revenir au début · R enregistrer · Échap fermer. Les télécommandes de présentation Bluetooth qui envoient PgUp/PgDn fonctionnent aussi.</p>
+  <button class="btn danger wide" id="resetS" data-t="reset">Réinitialiser les réglages</button>
+ </div>
+</section>
+
+<section id="sPro" class="sheet" aria-label="PrompterCam Pro">
+ <header><h2>PrompterCam <span class="pro-tag" style="font-size:13px;padding:4px 7px">PRO</span></h2><button class="x" data-close data-ta="close" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></header>
+ <div class="body">
+  <p class="prolead ka" data-t="proLead">Filmez en meilleure qualité avec des outils pro.</p>
+  <table class="cmp ka"><thead><tr><th></th><th data-t="colFree">Gratuit</th><th data-t="colPro">Pro</th></tr></thead><tbody id="cmpBody"></tbody></table>
+  <p class="hint ka" data-t="proNote">La version gratuite enregistre aussi sans filigrane.</p>
+  <div class="price" id="proPrice"></div>
+  <button class="btn pri wide" id="proBuy" style="margin-top:4px"></button>
+  <p class="hint ka" id="proBuyNote"></p>
+ </div>
+</section>
+
+<section id="sRes" class="sheet" aria-label="Enregistrements">
+ <header><h2 data-t="takes">Enregistrements</h2><button class="x" data-close data-ta="close" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></header>
+ <div class="body">
+  <video id="rVid" controls playsinline></video>
+  <p class="meta" id="rMeta"></p>
+  <div class="ebtns">
+   <button class="btn pri" id="rSave"><svg><use href="#i-down"/></svg><span data-t="save">Enregistrer sur l’appareil</span></button>
+   <button class="btn" id="rShare" hidden><svg><use href="#i-share"/></svg><span data-t="share">Partager · Photos</span></button>
+   <button class="btn danger" id="rDel"><svg><use href="#i-trash"/></svg><span data-t="del">Supprimer</span></button>
+  </div>
+  <div class="chips" id="rList"></div>
+  <p class="hint ka" data-t="resHint">Les enregistrements ne sont que dans la mémoire de cet appareil. Sauvegardez-les avant de fermer la page. Sur iPhone, touchez Partager → Enregistrer la vidéo pour l’ajouter à Photos.</p>
+ </div>
+</section>
+
+<style>
+#gate{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 70% at 50% 0%,#2b2820 0%,#0b0b0d 62%);display:grid;place-items:center;padding:calc(var(--sat) + 60px) 24px calc(var(--sab) + 24px);overflow:auto}
+#gate .langp{position:absolute;top:calc(var(--sat) + 14px);inset-inline-end:calc(var(--sar) + 14px);height:40px;border-radius:20px}
+#gate .langp .lc{font-size:14px}
+.gwrap{width:min(100%,380px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.demo{width:156px;height:228px;border-radius:28px;border:2px solid rgba(255,255,255,.2);background:linear-gradient(160deg,#3b3833,#17171b);position:relative;overflow:hidden;margin-bottom:8px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.demo::before{content:"";position:absolute;left:50%;bottom:-36px;width:124px;height:96px;margin-left:-62px;border-radius:62px 62px 0 0;background:rgba(255,255,255,.08)}
+.demo::after{content:"";position:absolute;left:50%;bottom:58px;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:rgba(255,255,255,.08)}
+.demo .cam{position:absolute;top:11px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#0a0a0a;box-shadow:0 0 0 2px rgba(255,255,255,.16);z-index:2}
+.demo .band{position:absolute;left:0;right:0;top:54px;height:18px;background:rgba(255,210,63,.16);border-block:1px solid rgba(255,210,63,.55);z-index:2}
+.demo .lines{position:absolute;left:18px;right:18px;top:100%;display:flex;flex-direction:column;align-items:center;gap:10px;animation:roll 10s linear infinite;z-index:1}
+.demo .lines i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.88)}
+.demo .rb{position:absolute;bottom:12px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:2px solid #fff;z-index:2}
+.demo .rb::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--rec)}
+@keyframes roll{to{transform:translateY(calc(-100% - 232px))}}
+#gate h1{font-size:36px;line-height:1.05;font-weight:800;margin:4px 0 0;letter-spacing:-.02em}
+#gate .lead{margin:0 0 10px;color:rgba(255,255,255,.78);font-size:16px;text-wrap:balance}
+#gate .big{width:100%;min-height:54px;font-size:17px;border-radius:14px;white-space:normal}
+#gate .fine{font-size:13px;color:var(--mute);margin:6px 0 0;text-wrap:pretty}
+#gate .warn{font-size:14px;color:#FFC2BB;background:rgba(255,69,58,.14);border-radius:12px;padding:10px 12px;margin:2px 0 0;text-wrap:pretty}
+#toast{position:fixed;z-index:50;left:50%;bottom:calc(var(--sab) + 196px);transform:translate(-50%,12px);max-width:min(92vw,460px);padding:11px 16px;border-radius:14px;background:rgba(30,30,34,.95);border:1px solid rgba(255,255,255,.12);font-size:14px;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.rc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+</style>
+<div id="gate">
+ <label class="pill langp" data-tt="language" title="Langue"><svg><use href="#i-globe"/></svg><span class="lc"></span><select class="langSel" data-ta="language" aria-label="Langue"></select></label>
+ <div class="gwrap">
+  <div class="demo" aria-hidden="true"><span class="cam"></span><span class="band"></span>
+   <div class="lines"><i style="width:82%"></i><i style="width:64%"></i><i style="width:90%"></i><i style="width:58%"></i><i style="width:76%"></i><i style="width:86%"></i><i style="width:50%"></i><i style="width:80%"></i><i style="width:68%"></i><i style="width:88%"></i><i style="width:60%"></i><i style="width:74%"></i></div>
+   <span class="rb"></span></div>
+  <h1 data-t="appName">PrompterCam</h1>
+  <p class="lead ka" data-t="lead">Lisez votre texte naturellement en vous voyant à l’écran, et enregistrez-le en une seule prise.</p>
+  <button class="btn pri big" id="gCam" data-t="start">Activer la caméra</button>
+  <button class="btn big" id="gNo" data-t="noCam">Utiliser sans caméra</button>
+  <p class="warn ka" id="gWarn" hidden></p>
+  <p class="fine ka" data-t="privacy">Autorisez une fois l’accès à la caméra et au micro. Votre vidéo et votre texte restent sur cet appareil et ne sont jamais envoyés.</p>
+ </div>
+</div>
+<div id="toast" class="ka" role="status" aria-live="polite"></div>
+<input type="file" id="fileIn" accept=".txt,text/plain" hidden>
+
+<script>
+{
+const I18N={"ko":{"appName":"프롬프터캠","metaTitle":"프롬프터캠 — 셀카 텔레프롬프터 & 녹화 (무료)","metaDesc":"설치 없이 브라우저에서 쓰는 무료 텔레프롬프터. 셀카 화면 위로 대본이 흐르고, 해상도·프레임을 정해 바로 녹화할 수 있어요.","lead":"셀카 화면을 보면서 대본을 자연스럽게 읽고, 그대로 녹화하세요.","start":"카메라 켜고 시작","starting":"카메라 켜는 중…","noCam":"카메라 없이 대본만 보기","privacy":"처음 한 번 카메라·마이크 사용을 허용해 주세요. 영상과 대본은 이 기기 안에서만 처리되고 어디로도 전송되지 않아요.","warnHttps":"지금 주소는 https가 아니라서 카메라를 켤 수 없어요. 대본 보기는 그대로 쓸 수 있어요.","warnNoApi":"이 브라우저는 카메라를 지원하지 않아요. 최신 Chrome이나 Safari로 열어 주세요.","warnInApp":"메신저·SNS 앱 안의 브라우저에서는 카메라가 막힐 수 있어요. 메뉴에서 ‘다른 브라우저로 열기’를 눌러 주세요.","openScript":"대본 열기","takes":"촬영본","micLevel":"마이크 입력","camOff":"카메라 꺼짐","fullscreen":"전체 화면","language":"언어","slower":"느리게","faster":"빠르게","speed":"속도","left":"남은 {t}","toStart":"처음으로","script":"대본","settings":"설정","play":"재생","pause":"일시정지","rec":"녹화","recStop":"녹화 멈춤","flip":"카메라 전환","camOn":"카메라 켜기","close":"닫기","newScript":"새 대본","savedScripts":"저장된 대본","delScript":"이 대본 삭제","titlePh":"제목","textPh":"여기에 대본을 쓰거나 붙여넣으세요. 줄을 바꾸면 화면에서도 줄이 바뀝니다.","import":"TXT 불러오기","export":"TXT로 저장","apply":"프롬프터에 적용","untitled":"제목 없음","importedTitle":"불러온 대본","stats":"공백 제외 {n}자 · 보통 말 빠르기(분당 약 {r}자)로 {d}","durM":"{m}분","durS":"{s}초","emptyScript":"대본이 비어 있어요.\n아래 ‘대본’ 버튼을 눌러 내용을 쓰거나 TXT 파일을 불러오세요.","secText":"글자","size":"크기","color":"색상","custom":"직접 고르기","cW":"흰색","cY":"노랑","cG":"연두","cB":"하늘","cP":"분홍","cO":"주황","cK":"검정","font":"글꼴","fSans":"고딕","fSerif":"명조","fSys":"기본","weight":"굵기","wNormal":"보통","wBold":"굵게","lh":"줄 간격","align":"정렬","aStart":"왼쪽","aCenter":"가운데","width":"글자 폭","shadow":"글자 그림자","mirrorText":"글자 좌우 반전","mirrorTextSub":"반사 유리 거치대에 쓸 때","secScroll":"스크롤","dim":"배경 어둡게","guideShow":"읽기 가이드 줄","guidePos":"가이드 위치","guideHint":"가이드를 렌즈 가까이(화면 위쪽)에 둘수록 시선이 자연스러워요.","secRec":"녹화","res":"해상도","fps":"프레임","quality":"화질","qStd":"표준","qHigh":"고화질","qMax":"최고","mode":"녹화 방식","mDirect":"카메라 원본","mCanvas":"크기 맞춤","aspect":"화면 비율","aAuto":"자동","burn":"프롬프터 글자도 영상에 넣기","mirrorOut":"녹화 영상 좌우 반전","hintCanvas":"크기 맞춤: 고른 해상도·비율·프레임으로 정확히 저장해요. 휴대폰 성능을 더 써요.","hintDirect":"카메라 원본: 가장 가볍고 화질 손실이 없어요. 해상도·프레임은 카메라가 지원하는 가장 가까운 값으로 저장돼요.","countdown":"카운트다운","cdNone":"없음","secN":"{n}초","autoScroll":"녹화하면 스크롤 시작","autoStop":"대본이 끝나면 녹화 종료","infoNoCam":"카메라를 켜면 실제로 저장될 크기가 여기에 표시돼요.","infoLine":"카메라 {cam} → 저장 {out} · {fmt} · 약 {mbps}Mbps","infoUpscale":"카메라 해상도가 낮아 확대 저장돼요","infoFpsCap":"이 카메라는 {f}fps까지만 지원해요","infoNoCanvas":"이 브라우저는 크기 맞춤을 못 해 원본으로 저장돼요","noRecSupport":"녹화 미지원","secCam":"카메라 · 마이크","camera":"카메라","camAuto":"자동 (전환 버튼 사용)","camN":"카메라 {n}","mirrorCam":"미리보기 거울 모드","grid":"3분할 격자","mic":"마이크 녹음","micSel":"마이크","micDefault":"기본 마이크","micN":"마이크 {n}","secKeys":"키보드 · 리모컨","keysHint":"Space 재생/멈춤 · ↑↓ 속도 · ←→ 한 줄 이동 · PgUp/PgDn 세 줄 이동 · Home 처음으로 · R 녹화 · Esc 닫기. PgUp/PgDn을 보내는 블루투스 발표 리모컨으로도 조작할 수 있어요.","reset":"설정 초기화","save":"기기에 저장","share":"공유 · 사진 앱","del":"삭제","take":"테이크 {n}","resHint":"촬영본은 이 기기 메모리에만 있어요. 페이지를 닫기 전에 꼭 저장하세요. iPhone은 ‘공유’ → ‘비디오 저장’을 누르면 사진 앱에 들어가요.","tEmpty":"대본이 비어 있어요","tEnd":"대본 끝","tNoMic":"마이크를 쓸 수 없어 영상만 녹화돼요","tCamLost":"카메라 연결이 끊겼어요","tNoRec":"이 브라우저는 녹화를 지원하지 않아요. 최신 Chrome이나 Safari로 열어 주세요.","tCamOffRec":"카메라가 꺼져 있어요","tRecFail":"녹화를 시작하지 못했어요","tRecErr":"녹화 중 문제가 생겼어요","tNoData":"녹화된 내용이 없어요","tLocked":"녹화 중에는 바꿀 수 없어요","tSaving":"저장을 시작했어요","tShareFail":"공유하지 못했어요","tDelScript":"한 번 더 누르면 이 대본을 삭제해요","tDeleted":"삭제했어요","tDelTake":"한 번 더 누르면 이 촬영본을 삭제해요","tReset":"한 번 더 누르면 모든 설정을 처음 값으로 되돌려요","tResetDone":"설정을 초기화했어요","tTxtOnly":"TXT 파일만 불러올 수 있어요","tImported":"‘{t}’ 불러왔어요","tReadFail":"파일을 읽지 못했어요","tHidden":"화면을 벗어난 동안에는 녹화 영상이 멈췄을 수 있어요","tNoFs":"전체 화면을 쓸 수 없어요","eHttps":"지금 주소({p})는 https가 아니라서 브라우저가 카메라를 막아요. https 주소에서 열어 주세요.","eDenied":"카메라 권한이 막혀 있어요. 주소창의 사이트 설정에서 카메라·마이크를 허용해 주세요.","eNotFound":"사용할 수 있는 카메라를 찾지 못했어요.","eBusy":"다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 시도해 주세요.","eOther":"카메라를 켜지 못했어요","sampleTitle":"예시 대본 · 사용법","sample":"안녕하세요. 프롬프터캠입니다.\n\n지금 보시는 글은 예시 대본이에요.\n아래 ‘대본’ 버튼을 누르면 직접 쓰거나 TXT 파일을 불러올 수 있어요.\n\n재생 버튼을 누르면 글자가 아래에서 위로 천천히 올라옵니다.\n노란 띠에 걸린 문장을 읽으면 돼요.\n\n속도는 아래 마이너스, 플러스 버튼으로 조절하세요.\n화면을 한 번 탭하면 멈추고, 위아래로 끌면 원하는 곳으로 옮겨집니다.\n\n가이드 띠를 카메라 렌즈 가까이 두면 시선이 훨씬 자연스러워 보여요.\n\n빨간 버튼을 누르면 카운트다운 뒤에 녹화가 시작되고, 글자도 함께 움직입니다.\n해상도와 프레임, 글자 크기와 색은 ‘설정’에서 미리 정해 두세요.\n\n녹화가 끝나면 영상을 바로 돌려 보고 기기에 저장하거나 공유할 수 있어요.\n\n자, 이제 당신의 이야기를 들려주세요.\n감사합니다.","proLead":"더 높은 화질과 전문가용 기능으로 촬영하세요.","colFree":"무료","colPro":"Pro","rowExact":"크기 맞춤 녹화 (비율·글자 넣기·좌우 반전)","rowScripts":"저장할 수 있는 대본","rowColor":"글자 색","rowSoon":"목소리 따라 스크롤 · 휴대폰 리모컨 · 대본 동기화 (곧 추가)","unlimited":"무제한","c7":"7가지","cAll":"모든 색","proNote":"무료 버전도 워터마크 없이 녹화돼요.","proPrice":"출시 예정 가격 · 월 {m} · 연 {y} · 평생 {l}","proSoon":"결제 준비 중","proSoonNote":"결제가 열리면 이 화면에서 바로 업그레이드할 수 있어요.","proBuy":"Pro 시작하기","proActive":"Pro 사용 중","tProOnly":"Pro 기능이에요","tScriptLimit":"무료 버전은 대본을 {n}개까지 저장할 수 있어요","proPreviewOn":"Pro 미리보기를 켰어요 (이 탭에서만)"},"en":{"appName":"PrompterCam","metaTitle":"PrompterCam — Free Selfie Teleprompter & Video Recorder","metaDesc":"A free teleprompter that runs in your browser. Your script scrolls over your selfie camera so you can read naturally and record right away — no install, no sign-up.","lead":"Read your script naturally while you watch yourself on camera — and record it in one take.","start":"Turn on camera","starting":"Starting camera…","noCam":"Use without camera","privacy":"Allow camera and microphone access once. Your video and script stay on this device and are never uploaded.","warnHttps":"This address isn't https, so the camera can't turn on. You can still use the prompter.","warnNoApi":"This browser doesn't support the camera. Please open the page in the latest Chrome or Safari.","warnInApp":"Browsers inside messaging or social apps may block the camera. Use the menu to open this page in your regular browser.","openScript":"Open script","takes":"Recordings","micLevel":"Microphone level","camOff":"Camera off","fullscreen":"Full screen","language":"Language","slower":"Slower","faster":"Faster","speed":"Speed","left":"{t} left","toStart":"Back to start","script":"Script","settings":"Settings","play":"Play","pause":"Pause","rec":"Record","recStop":"Stop recording","flip":"Switch camera","camOn":"Turn on camera","close":"Close","newScript":"New script","savedScripts":"Saved scripts","delScript":"Delete this script","titlePh":"Title","textPh":"Type or paste your script here. Line breaks show on screen too.","import":"Open TXT","export":"Save as TXT","apply":"Use in prompter","untitled":"Untitled","importedTitle":"Imported script","stats":"{n} words · about {d} at a normal pace ({r} words/min)","durM":"{m} min","durS":"{s} sec","emptyScript":"Your script is empty.\nTap “Script” below to write one or open a TXT file.","secText":"Text","size":"Size","color":"Color","custom":"Pick a color","cW":"White","cY":"Yellow","cG":"Green","cB":"Sky blue","cP":"Pink","cO":"Orange","cK":"Black","font":"Font","fSans":"Sans","fSerif":"Serif","fSys":"System","weight":"Weight","wNormal":"Regular","wBold":"Bold","lh":"Line spacing","align":"Alignment","aStart":"Left","aCenter":"Center","width":"Text width","shadow":"Text shadow","mirrorText":"Mirror text","mirrorTextSub":"For beam-splitter glass rigs","secScroll":"Scrolling","dim":"Darken background","guideShow":"Reading guide","guidePos":"Guide position","guideHint":"Keep the guide near the lens (top of the screen) for a natural eye line.","secRec":"Recording","res":"Resolution","fps":"Frame rate","quality":"Quality","qStd":"Standard","qHigh":"High","qMax":"Max","mode":"Recording mode","mDirect":"Camera original","mCanvas":"Exact size","aspect":"Aspect ratio","aAuto":"Auto","burn":"Burn prompter text into video","mirrorOut":"Mirror recorded video","hintCanvas":"Exact size: saves at exactly the resolution, ratio and frame rate you pick. Uses more phone power.","hintDirect":"Camera original: lightest, with no quality loss. Saves at the closest resolution and frame rate your camera supports.","countdown":"Countdown","cdNone":"Off","secN":"{n}s","autoScroll":"Start scrolling when recording","autoStop":"Stop recording at end of script","infoNoCam":"Turn on the camera to see the actual output size here.","infoLine":"Camera {cam} → saved {out} · {fmt} · about {mbps} Mbps","infoUpscale":"camera resolution is lower, so the video is upscaled","infoFpsCap":"this camera supports up to {f} fps","infoNoCanvas":"this browser can't do exact size, so the original is saved","noRecSupport":"recording not supported","secCam":"Camera & mic","camera":"Camera","camAuto":"Auto (use switch button)","camN":"Camera {n}","mirrorCam":"Mirror preview","grid":"Rule-of-thirds grid","mic":"Record audio","micSel":"Microphone","micDefault":"Default microphone","micN":"Microphone {n}","secKeys":"Keyboard & remote","keysHint":"Space play/pause · ↑↓ speed · ←→ one line · PgUp/PgDn three lines · Home back to start · R record · Esc close. Bluetooth presentation clickers that send PgUp/PgDn work too.","reset":"Reset settings","save":"Save to device","share":"Share · Photos","del":"Delete","take":"Take {n}","resHint":"Recordings live only in this device's memory. Save them before closing the page. On iPhone, tap Share → Save Video to add it to Photos.","tEmpty":"Your script is empty","tEnd":"End of script","tNoMic":"Microphone unavailable — recording video only","tCamLost":"Camera disconnected","tNoRec":"This browser can't record video. Please use the latest Chrome or Safari.","tCamOffRec":"The camera is off","tRecFail":"Couldn't start recording","tRecErr":"Something went wrong while recording","tNoData":"Nothing was recorded","tLocked":"Can't change this while recording","tSaving":"Saving…","tShareFail":"Couldn't share","tDelScript":"Tap again to delete this script","tDeleted":"Deleted","tDelTake":"Tap again to delete this recording","tReset":"Tap again to reset all settings","tResetDone":"Settings reset","tTxtOnly":"Only TXT files can be opened","tImported":"Opened “{t}”","tReadFail":"Couldn't read the file","tHidden":"The video may have paused while you were away from this screen","tNoFs":"Full screen isn't available","eHttps":"This address ({p}) isn't https, so the browser blocks the camera. Please open the page from an https address.","eDenied":"Camera access is blocked. Allow the camera and microphone in the site settings next to the address bar.","eNotFound":"No camera was found.","eBusy":"Another app is using the camera. Close it and try again.","eOther":"Couldn't turn on the camera","sampleTitle":"Sample script · How to use","sample":"Hello, and welcome to PrompterCam.\n\nThis is a sample script.\nTap “Script” below to write your own or open a TXT file.\n\nPress play and the text rolls slowly from the bottom to the top.\nJust read the line inside the yellow band.\n\nUse the minus and plus buttons to change the speed.\nTap the screen once to pause, or drag up and down to move around.\n\nPlace the guide close to your camera lens and your eye line will look much more natural.\n\nPress the red button and recording starts after a countdown, with the text scrolling along.\nSet the resolution, frame rate, text size and color in Settings beforehand.\n\nWhen you're done, play the video back right away, then save or share it.\n\nNow, tell your story.\nThank you.","proLead":"Shoot in higher quality with pro tools.","colFree":"Free","colPro":"Pro","rowExact":"Exact-size recording (ratio, burned-in text, mirror)","rowScripts":"Saved scripts","rowColor":"Text colors","rowSoon":"Voice-follow scrolling · phone remote · script sync (coming soon)","unlimited":"Unlimited","c7":"7","cAll":"Any color","proNote":"The free version records without a watermark.","proPrice":"Planned pricing · {m}/month · {y}/year · {l} lifetime","proSoon":"Checkout coming soon","proSoonNote":"Once payments open, you can upgrade right here.","proBuy":"Get Pro","proActive":"Pro active","tProOnly":"This is a Pro feature","tScriptLimit":"The free version saves up to {n} scripts","proPreviewOn":"Pro preview on (this tab only)"},"zh":{"appName":"PrompterCam","metaTitle":"PrompterCam — 免费自拍提词器与录像工具","metaDesc":"无需安装、在浏览器中使用的免费提词器。台词在自拍画面上滚动，边看镜头边自然朗读，并可直接录制视频。","lead":"一边看着自拍画面，一边自然地朗读台词，并直接录下来。","start":"打开摄像头开始","starting":"正在打开摄像头…","noCam":"不用摄像头，只看台词","privacy":"首次使用时请允许访问摄像头和麦克风。视频和台词只在本设备上处理，不会上传到任何地方。","warnHttps":"当前地址不是 https，无法打开摄像头。提词功能仍可使用。","warnNoApi":"此浏览器不支持摄像头。请用最新版 Chrome 或 Safari 打开。","warnInApp":"聊天或社交应用的内置浏览器可能会屏蔽摄像头。请在菜单中选择“在浏览器中打开”。","openScript":"打开台词","takes":"录像","micLevel":"麦克风音量","camOff":"摄像头已关闭","fullscreen":"全屏","language":"语言","slower":"减速","faster":"加速","speed":"速度","left":"剩余 {t}","toStart":"回到开头","script":"台词","settings":"设置","play":"播放","pause":"暂停","rec":"录制","recStop":"停止录制","flip":"切换摄像头","camOn":"打开摄像头","close":"关闭","newScript":"新建台词","savedScripts":"已保存的台词","delScript":"删除此台词","titlePh":"标题","textPh":"在此输入或粘贴台词。换行也会显示在屏幕上。","import":"打开 TXT","export":"保存为 TXT","apply":"用于提词","untitled":"无标题","importedTitle":"导入的台词","stats":"不含空格 {n} 字 · 按正常语速（每分钟约 {r} 字）约 {d}","durM":"{m} 分","durS":"{s} 秒","emptyScript":"台词为空。\n点击下方“台词”按钮输入内容或打开 TXT 文件。","secText":"文字","size":"字号","color":"颜色","custom":"自定义颜色","cW":"白色","cY":"黄色","cG":"绿色","cB":"天蓝","cP":"粉色","cO":"橙色","cK":"黑色","font":"字体","fSans":"黑体","fSerif":"宋体","fSys":"系统","weight":"粗细","wNormal":"常规","wBold":"加粗","lh":"行距","align":"对齐","aStart":"左对齐","aCenter":"居中","width":"文字宽度","shadow":"文字阴影","mirrorText":"文字镜像","mirrorTextSub":"用于分光玻璃提词支架","secScroll":"滚动","dim":"背景变暗","guideShow":"阅读引导线","guidePos":"引导线位置","guideHint":"引导线越靠近镜头（屏幕上方），视线越自然。","secRec":"录制","res":"分辨率","fps":"帧率","quality":"画质","qStd":"标准","qHigh":"高画质","qMax":"最高","mode":"录制方式","mDirect":"摄像头原画","mCanvas":"精确尺寸","aspect":"画面比例","aAuto":"自动","burn":"把提词文字录进视频","mirrorOut":"录制视频左右镜像","hintCanvas":"精确尺寸：严格按所选分辨率、比例和帧率保存，更耗手机性能。","hintDirect":"摄像头原画：最轻快且无画质损失，以摄像头支持的最接近分辨率和帧率保存。","countdown":"倒计时","cdNone":"无","secN":"{n} 秒","autoScroll":"开始录制时自动滚动","autoStop":"台词结束时停止录制","infoNoCam":"打开摄像头后，这里会显示实际保存的尺寸。","infoLine":"摄像头 {cam} → 保存 {out} · {fmt} · 约 {mbps} Mbps","infoUpscale":"摄像头分辨率较低，将放大保存","infoFpsCap":"此摄像头最高支持 {f} fps","infoNoCanvas":"此浏览器不支持精确尺寸，将保存原画","noRecSupport":"不支持录制","secCam":"摄像头 · 麦克风","camera":"摄像头","camAuto":"自动（使用切换按钮）","camN":"摄像头 {n}","mirrorCam":"预览镜像","grid":"九宫格","mic":"录制声音","micSel":"麦克风","micDefault":"默认麦克风","micN":"麦克风 {n}","secKeys":"键盘 · 遥控器","keysHint":"Space 播放/暂停 · ↑↓ 速度 · ←→ 移动一行 · PgUp/PgDn 移动三行 · Home 回到开头 · R 录制 · Esc 关闭。也可使用发送 PgUp/PgDn 的蓝牙翻页笔。","reset":"恢复默认设置","save":"保存到设备","share":"分享 · 相册","del":"删除","take":"第 {n} 条","resHint":"录像只保存在本设备内存中，关闭页面前请务必保存。iPhone 上点“分享”→“存储视频”即可存入相册。","tEmpty":"台词为空","tEnd":"台词结束","tNoMic":"无法使用麦克风，仅录制画面","tCamLost":"摄像头已断开","tNoRec":"此浏览器无法录制视频。请使用最新版 Chrome 或 Safari。","tCamOffRec":"摄像头已关闭","tRecFail":"无法开始录制","tRecErr":"录制时出现问题","tNoData":"没有录到内容","tLocked":"录制时无法更改","tSaving":"开始保存","tShareFail":"无法分享","tDelScript":"再点一次即删除此台词","tDeleted":"已删除","tDelTake":"再点一次即删除此录像","tReset":"再点一次即恢复所有默认设置","tResetDone":"已恢复默认设置","tTxtOnly":"只能打开 TXT 文件","tImported":"已打开“{t}”","tReadFail":"无法读取文件","tHidden":"离开此画面期间，录像可能已暂停","tNoFs":"无法使用全屏","eHttps":"当前地址（{p}）不是 https，浏览器会阻止摄像头。请通过 https 地址打开。","eDenied":"摄像头权限被阻止。请在地址栏旁的网站设置中允许摄像头和麦克风。","eNotFound":"未找到可用的摄像头。","eBusy":"其他应用正在使用摄像头。请关闭后重试。","eOther":"无法打开摄像头","sampleTitle":"示例台词 · 使用方法","sample":"你好，欢迎使用 PrompterCam。\n\n这是一段示例台词。\n点击下方的“台词”按钮，可以自己输入，或打开 TXT 文件。\n\n按下播放，文字会从下往上缓缓滚动。\n只要读黄色条带里的那一行就可以了。\n\n用减号和加号按钮调节速度。\n轻点屏幕可暂停，上下拖动可移到任意位置。\n\n把引导线放在靠近镜头的位置，视线会自然很多。\n\n按下红色按钮，倒计时后开始录制，文字也会一起滚动。\n分辨率、帧率、字号和颜色可以先在“设置”中调好。\n\n录完后可以立即回放，并保存或分享。\n\n现在，开始讲述你的故事吧。\n谢谢。","proLead":"用更高画质和专业功能来拍摄。","colFree":"免费","colPro":"Pro","rowExact":"精确尺寸录制（比例·文字录入·镜像）","rowScripts":"可保存的台词","rowColor":"文字颜色","rowSoon":"跟随语音滚动 · 手机遥控 · 台词同步（即将推出）","unlimited":"不限","c7":"7 种","cAll":"任意颜色","proNote":"免费版录制也没有水印。","proPrice":"预计价格 · 每月 {m} · 每年 {y} · 永久 {l}","proSoon":"支付即将开放","proSoonNote":"支付开放后，可直接在此升级。","proBuy":"开通 Pro","proActive":"Pro 已开通","tProOnly":"这是 Pro 功能","tScriptLimit":"免费版最多保存 {n} 份台词","proPreviewOn":"已开启 Pro 预览（仅此标签页）"},"es":{"appName":"PrompterCam","metaTitle":"PrompterCam — Teleprompter gratis con cámara selfie y grabación","metaDesc":"Teleprompter gratuito que funciona en el navegador. Tu guion se desplaza sobre la cámara frontal para que leas con naturalidad y grabes al instante, sin instalar nada.","lead":"Lee tu guion con naturalidad mientras te ves en cámara, y grábalo en una sola toma.","start":"Activar cámara","starting":"Activando cámara…","noCam":"Usar sin cámara","privacy":"Permite el acceso a la cámara y al micrófono una vez. Tu video y tu guion se quedan en este dispositivo y nunca se suben.","warnHttps":"Esta dirección no es https, así que la cámara no puede activarse. Aun así puedes usar el teleprompter.","warnNoApi":"Este navegador no admite la cámara. Ábrelo en la última versión de Chrome o Safari.","warnInApp":"Los navegadores integrados en apps de mensajería o redes sociales pueden bloquear la cámara. Usa el menú para abrir la página en tu navegador.","openScript":"Abrir guion","takes":"Grabaciones","micLevel":"Nivel del micrófono","camOff":"Cámara apagada","fullscreen":"Pantalla completa","language":"Idioma","slower":"Más lento","faster":"Más rápido","speed":"Velocidad","left":"Quedan {t}","toStart":"Volver al inicio","script":"Guion","settings":"Ajustes","play":"Reproducir","pause":"Pausa","rec":"Grabar","recStop":"Detener grabación","flip":"Cambiar cámara","camOn":"Activar cámara","close":"Cerrar","newScript":"Nuevo guion","savedScripts":"Guiones guardados","delScript":"Eliminar este guion","titlePh":"Título","textPh":"Escribe o pega tu guion aquí. Los saltos de línea también se ven en pantalla.","import":"Abrir TXT","export":"Guardar como TXT","apply":"Usar en el teleprompter","untitled":"Sin título","importedTitle":"Guion importado","stats":"{n} palabras · unos {d} a ritmo normal ({r} palabras/min)","durM":"{m} min","durS":"{s} s","emptyScript":"Tu guion está vacío.\nToca «Guion» abajo para escribirlo o abrir un archivo TXT.","secText":"Texto","size":"Tamaño","color":"Color","custom":"Elegir color","cW":"Blanco","cY":"Amarillo","cG":"Verde","cB":"Celeste","cP":"Rosa","cO":"Naranja","cK":"Negro","font":"Fuente","fSans":"Sans","fSerif":"Serif","fSys":"Sistema","weight":"Grosor","wNormal":"Normal","wBold":"Negrita","lh":"Interlineado","align":"Alineación","aStart":"Izquierda","aCenter":"Centro","width":"Ancho del texto","shadow":"Sombra del texto","mirrorText":"Texto en espejo","mirrorTextSub":"Para soportes con cristal divisor","secScroll":"Desplazamiento","dim":"Oscurecer fondo","guideShow":"Guía de lectura","guidePos":"Posición de la guía","guideHint":"Coloca la guía cerca del lente (parte superior de la pantalla) para una mirada natural.","secRec":"Grabación","res":"Resolución","fps":"Fotogramas","quality":"Calidad","qStd":"Estándar","qHigh":"Alta","qMax":"Máxima","mode":"Modo de grabación","mDirect":"Original","mCanvas":"Tamaño exacto","aspect":"Proporción","aAuto":"Auto","burn":"Incluir el texto en el video","mirrorOut":"Video en espejo","hintCanvas":"Tamaño exacto: guarda con la resolución, proporción y fotogramas que elijas. Consume más recursos del teléfono.","hintDirect":"Original: lo más ligero y sin pérdida de calidad. Guarda con la resolución y los fotogramas más cercanos que admita tu cámara.","countdown":"Cuenta atrás","cdNone":"No","secN":"{n} s","autoScroll":"Desplazar al empezar a grabar","autoStop":"Detener al terminar el guion","infoNoCam":"Activa la cámara para ver aquí el tamaño real del video.","infoLine":"Cámara {cam} → se guarda {out} · {fmt} · aprox. {mbps} Mbps","infoUpscale":"la cámara tiene menos resolución, el video se amplía","infoFpsCap":"esta cámara admite hasta {f} fps","infoNoCanvas":"este navegador no admite tamaño exacto; se guarda el original","noRecSupport":"grabación no compatible","secCam":"Cámara y micrófono","camera":"Cámara","camAuto":"Auto (botón de cambio)","camN":"Cámara {n}","mirrorCam":"Vista previa en espejo","grid":"Cuadrícula de tercios","mic":"Grabar audio","micSel":"Micrófono","micDefault":"Micrófono predeterminado","micN":"Micrófono {n}","secKeys":"Teclado y control remoto","keysHint":"Espacio reproducir/pausa · ↑↓ velocidad · ←→ una línea · RePág/AvPág tres líneas · Inicio volver al principio · R grabar · Esc cerrar. También funcionan los presentadores Bluetooth que envían RePág/AvPág.","reset":"Restablecer ajustes","save":"Guardar en el dispositivo","share":"Compartir · Fotos","del":"Eliminar","take":"Toma {n}","resHint":"Las grabaciones solo están en la memoria de este dispositivo. Guárdalas antes de cerrar la página. En iPhone, toca Compartir → Guardar video para añadirlo a Fotos.","tEmpty":"Tu guion está vacío","tEnd":"Fin del guion","tNoMic":"Micrófono no disponible: se graba solo video","tCamLost":"Se desconectó la cámara","tNoRec":"Este navegador no puede grabar video. Usa la última versión de Chrome o Safari.","tCamOffRec":"La cámara está apagada","tRecFail":"No se pudo empezar a grabar","tRecErr":"Hubo un problema al grabar","tNoData":"No se grabó nada","tLocked":"No se puede cambiar mientras grabas","tSaving":"Guardando…","tShareFail":"No se pudo compartir","tDelScript":"Toca otra vez para eliminar este guion","tDeleted":"Eliminado","tDelTake":"Toca otra vez para eliminar esta grabación","tReset":"Toca otra vez para restablecer todos los ajustes","tResetDone":"Ajustes restablecidos","tTxtOnly":"Solo se pueden abrir archivos TXT","tImported":"Se abrió «{t}»","tReadFail":"No se pudo leer el archivo","tHidden":"Es posible que el video se pausara mientras estabas fuera de esta pantalla","tNoFs":"La pantalla completa no está disponible","eHttps":"Esta dirección ({p}) no es https, así que el navegador bloquea la cámara. Abre la página desde una dirección https.","eDenied":"El acceso a la cámara está bloqueado. Permite la cámara y el micrófono en la configuración del sitio, junto a la barra de direcciones.","eNotFound":"No se encontró ninguna cámara.","eBusy":"Otra app está usando la cámara. Ciérrala e inténtalo de nuevo.","eOther":"No se pudo activar la cámara","sampleTitle":"Guion de ejemplo · Cómo usarlo","sample":"Hola, te damos la bienvenida a PrompterCam.\n\nEste es un guion de ejemplo.\nToca «Guion» abajo para escribir el tuyo o abrir un archivo TXT.\n\nPulsa reproducir y el texto subirá despacio de abajo hacia arriba.\nSolo tienes que leer la línea dentro de la franja amarilla.\n\nCambia la velocidad con los botones de menos y más.\nToca la pantalla una vez para pausar, o arrastra arriba y abajo para moverte.\n\nSi colocas la guía cerca del lente, tu mirada se verá mucho más natural.\n\nPulsa el botón rojo y la grabación empezará tras una cuenta atrás, con el texto en movimiento.\nAntes, ajusta la resolución, los fotogramas, el tamaño y el color del texto en Ajustes.\n\nAl terminar, reproduce el video al instante y guárdalo o compártelo.\n\nAhora, cuenta tu historia.\nGracias.","proLead":"Graba con más calidad y herramientas profesionales.","colFree":"Gratis","colPro":"Pro","rowExact":"Grabación a tamaño exacto (proporción, texto en el video, espejo)","rowScripts":"Guiones guardados","rowColor":"Colores de texto","rowSoon":"Desplazamiento por voz · control desde el móvil · sincronización (próximamente)","unlimited":"Ilimitados","c7":"7","cAll":"Cualquier color","proNote":"La versión gratuita graba sin marca de agua.","proPrice":"Precio previsto · {m}/mes · {y}/año · {l} de por vida","proSoon":"Pago disponible pronto","proSoonNote":"Cuando se habiliten los pagos, podrás mejorar aquí mismo.","proBuy":"Obtener Pro","proActive":"Pro activo","tProOnly":"Esta es una función Pro","tScriptLimit":"La versión gratuita guarda hasta {n} guiones","proPreviewOn":"Vista previa de Pro activada (solo en esta pestaña)"},"ar":{"appName":"PrompterCam","metaTitle":"PrompterCam — ملقّن مجاني بالكاميرا الأمامية وتسجيل الفيديو","metaDesc":"ملقّن نصوص مجاني يعمل في المتصفح. يمرّ نصك فوق صورة الكاميرا الأمامية لتقرأ بشكل طبيعي وتسجّل فورًا، دون تثبيت أو إنشاء حساب.","lead":"اقرأ نصك بشكل طبيعي وأنت ترى نفسك على الكاميرا، وسجّله في لقطة واحدة.","start":"تشغيل الكاميرا","starting":"جارٍ تشغيل الكاميرا…","noCam":"الاستخدام بدون كاميرا","privacy":"اسمح بالوصول إلى الكاميرا والميكروفون مرة واحدة. يبقى الفيديو والنص على هذا الجهاز ولا يُرفعان إلى أي مكان.","warnHttps":"هذا العنوان ليس https، لذلك لا يمكن تشغيل الكاميرا. لا يزال بإمكانك استخدام الملقّن.","warnNoApi":"هذا المتصفح لا يدعم الكاميرا. افتح الصفحة في أحدث إصدار من Chrome أو Safari.","warnInApp":"قد تحظر المتصفحات المدمجة في تطبيقات المراسلة والتواصل الكاميرا. استخدم القائمة لفتح الصفحة في متصفحك.","openScript":"فتح النص","takes":"التسجيلات","micLevel":"مستوى الميكروفون","camOff":"الكاميرا متوقفة","fullscreen":"ملء الشاشة","language":"اللغة","slower":"أبطأ","faster":"أسرع","speed":"السرعة","left":"المتبقي {t}","toStart":"العودة إلى البداية","script":"النص","settings":"الإعدادات","play":"تشغيل","pause":"إيقاف مؤقت","rec":"تسجيل","recStop":"إيقاف التسجيل","flip":"تبديل الكاميرا","camOn":"تشغيل الكاميرا","close":"إغلاق","newScript":"نص جديد","savedScripts":"النصوص المحفوظة","delScript":"حذف هذا النص","titlePh":"العنوان","textPh":"اكتب نصك أو الصقه هنا. تظهر الأسطر الجديدة على الشاشة أيضًا.","import":"فتح ملف TXT","export":"حفظ كملف TXT","apply":"استخدام في الملقّن","untitled":"بلا عنوان","importedTitle":"نص مستورد","stats":"{n} كلمة · نحو {d} بالسرعة العادية ({r} كلمة في الدقيقة)","durM":"{m} د","durS":"{s} ث","emptyScript":"النص فارغ.\nاضغط «النص» في الأسفل لكتابته أو لفتح ملف TXT.","secText":"النص","size":"الحجم","color":"اللون","custom":"اختيار لون","cW":"أبيض","cY":"أصفر","cG":"أخضر","cB":"سماوي","cP":"وردي","cO":"برتقالي","cK":"أسود","font":"الخط","fSans":"بسيط","fSerif":"مزخرف","fSys":"خط النظام","weight":"السماكة","wNormal":"عادي","wBold":"عريض","lh":"تباعد الأسطر","align":"المحاذاة","aStart":"يمين","aCenter":"وسط","width":"عرض النص","shadow":"ظل النص","mirrorText":"عكس النص","mirrorTextSub":"لحوامل الزجاج العاكس","secScroll":"التمرير","dim":"تعتيم الخلفية","guideShow":"خط القراءة","guidePos":"موضع الخط","guideHint":"ضع خط القراءة قرب العدسة (أعلى الشاشة) لتبدو نظرتك طبيعية.","secRec":"التسجيل","res":"الدقة","fps":"الإطارات","quality":"الجودة","qStd":"عادية","qHigh":"عالية","qMax":"قصوى","mode":"طريقة التسجيل","mDirect":"أصل الكاميرا","mCanvas":"حجم مطابق","aspect":"نسبة العرض","aAuto":"تلقائي","burn":"إظهار النص داخل الفيديو","mirrorOut":"عكس الفيديو المسجّل","hintCanvas":"حجم مطابق: يحفظ بالدقة والنسبة ومعدل الإطارات التي تختارها تمامًا، ويستهلك موارد أكثر من الهاتف.","hintDirect":"أصل الكاميرا: الأخف ودون فقدان في الجودة، ويحفظ بأقرب دقة ومعدل إطارات تدعمهما الكاميرا.","countdown":"العد التنازلي","cdNone":"بدون","secN":"{n} ث","autoScroll":"بدء التمرير مع التسجيل","autoStop":"إيقاف التسجيل عند نهاية النص","infoNoCam":"شغّل الكاميرا لترى هنا الحجم الفعلي للفيديو.","infoLine":"الكاميرا {cam} ← الحفظ {out} · {fmt} · نحو {mbps} Mbps","infoUpscale":"دقة الكاميرا أقل، لذا سيُكبَّر الفيديو","infoFpsCap":"هذه الكاميرا تدعم حتى {f} إطارًا في الثانية","infoNoCanvas":"هذا المتصفح لا يدعم الحجم المطابق، فيُحفظ الأصل","noRecSupport":"التسجيل غير مدعوم","secCam":"الكاميرا والميكروفون","camera":"الكاميرا","camAuto":"تلقائي (زر التبديل)","camN":"الكاميرا {n}","mirrorCam":"معاينة معكوسة","grid":"شبكة الأثلاث","mic":"تسجيل الصوت","micSel":"الميكروفون","micDefault":"الميكروفون الافتراضي","micN":"الميكروفون {n}","secKeys":"لوحة المفاتيح وجهاز التحكم","keysHint":"Space تشغيل/إيقاف · ↑↓ السرعة · ←→ سطر واحد · PgUp/PgDn ثلاثة أسطر · Home العودة للبداية · R تسجيل · Esc إغلاق. تعمل أيضًا أجهزة التحكم بالعروض عبر البلوتوث التي ترسل PgUp/PgDn.","reset":"إعادة ضبط الإعدادات","save":"حفظ على الجهاز","share":"مشاركة · الصور","del":"حذف","take":"اللقطة {n}","resHint":"التسجيلات موجودة في ذاكرة هذا الجهاز فقط. احفظها قبل إغلاق الصفحة. على iPhone اضغط مشاركة ← حفظ الفيديو لإضافته إلى الصور.","tEmpty":"النص فارغ","tEnd":"نهاية النص","tNoMic":"الميكروفون غير متاح، سيُسجَّل الفيديو فقط","tCamLost":"انقطع اتصال الكاميرا","tNoRec":"هذا المتصفح لا يستطيع تسجيل الفيديو. استخدم أحدث إصدار من Chrome أو Safari.","tCamOffRec":"الكاميرا متوقفة","tRecFail":"تعذّر بدء التسجيل","tRecErr":"حدثت مشكلة أثناء التسجيل","tNoData":"لم يُسجَّل شيء","tLocked":"لا يمكن التغيير أثناء التسجيل","tSaving":"جارٍ الحفظ…","tShareFail":"تعذّرت المشاركة","tDelScript":"اضغط مرة أخرى لحذف هذا النص","tDeleted":"تم الحذف","tDelTake":"اضغط مرة أخرى لحذف هذا التسجيل","tReset":"اضغط مرة أخرى لإعادة كل الإعدادات","tResetDone":"تمت إعادة ضبط الإعدادات","tTxtOnly":"يمكن فتح ملفات TXT فقط","tImported":"تم فتح «{t}»","tReadFail":"تعذّرت قراءة الملف","tHidden":"ربما توقف الفيديو مؤقتًا أثناء ابتعادك عن هذه الشاشة","tNoFs":"وضع ملء الشاشة غير متاح","eHttps":"هذا العنوان ({p}) ليس https، لذلك يحظر المتصفح الكاميرا. افتح الصفحة من عنوان https.","eDenied":"الوصول إلى الكاميرا محظور. اسمح بالكاميرا والميكروفون من إعدادات الموقع بجوار شريط العنوان.","eNotFound":"لم يتم العثور على كاميرا.","eBusy":"تطبيق آخر يستخدم الكاميرا. أغلقه وحاول مرة أخرى.","eOther":"تعذّر تشغيل الكاميرا","sampleTitle":"نص تجريبي · طريقة الاستخدام","sample":"مرحبًا، أهلًا بك في PrompterCam.\n\nهذا نص تجريبي.\nاضغط «النص» في الأسفل لتكتب نصك أو تفتح ملف TXT.\n\nاضغط تشغيل وسيصعد النص ببطء من الأسفل إلى الأعلى.\nاقرأ فقط السطر الموجود داخل الشريط الأصفر.\n\nغيّر السرعة بزرّي الناقص والزائد.\nاضغط على الشاشة مرة للإيقاف المؤقت، أو اسحب لأعلى ولأسفل للتنقل.\n\nضع خط القراءة قرب عدسة الكاميرا لتبدو نظرتك أكثر طبيعية.\n\nاضغط الزر الأحمر ليبدأ التسجيل بعد العد التنازلي، مع تمرير النص.\nاضبط الدقة ومعدل الإطارات وحجم النص ولونه من الإعدادات مسبقًا.\n\nعند الانتهاء، شاهد الفيديو فورًا ثم احفظه أو شاركه.\n\nوالآن، احكِ قصتك.\nشكرًا لك.","proLead":"صوّر بجودة أعلى وبأدوات احترافية.","colFree":"مجاني","colPro":"Pro","rowExact":"تسجيل بحجم مطابق (النسبة، النص داخل الفيديو، العكس)","rowScripts":"النصوص المحفوظة","rowColor":"ألوان النص","rowSoon":"تمرير يتبع الصوت · تحكم من الهاتف · مزامنة النصوص (قريبًا)","unlimited":"غير محدود","c7":"7","cAll":"أي لون","proNote":"النسخة المجانية تسجّل أيضًا دون علامة مائية.","proPrice":"السعر المتوقع · {m} شهريًا · {y} سنويًا · {l} مدى الحياة","proSoon":"الدفع متاح قريبًا","proSoonNote":"عند فتح الدفع يمكنك الترقية من هنا مباشرة.","proBuy":"احصل على Pro","proActive":"Pro مفعّل","tProOnly":"هذه ميزة Pro","tScriptLimit":"النسخة المجانية تحفظ حتى {n} نصوص","proPreviewOn":"تم تشغيل معاينة Pro (في هذا التبويب فقط)"},"id":{"appName":"PrompterCam","metaTitle":"PrompterCam — Teleprompter Gratis dengan Kamera Selfie & Perekam Video","metaDesc":"Teleprompter gratis yang berjalan di browser. Naskah bergulir di atas kamera depan agar kamu bisa membaca dengan natural dan langsung merekam, tanpa instal.","lead":"Baca naskahmu dengan natural sambil melihat diri sendiri di kamera, lalu rekam dalam sekali ambil.","start":"Nyalakan kamera","starting":"Menyalakan kamera…","noCam":"Pakai tanpa kamera","privacy":"Izinkan akses kamera dan mikrofon sekali. Video dan naskahmu tetap di perangkat ini dan tidak pernah diunggah.","warnHttps":"Alamat ini bukan https, jadi kamera tidak bisa dinyalakan. Teleprompter tetap bisa dipakai.","warnNoApi":"Browser ini tidak mendukung kamera. Buka di Chrome atau Safari versi terbaru.","warnInApp":"Browser bawaan aplikasi chat atau media sosial bisa memblokir kamera. Gunakan menu untuk membuka halaman ini di browser.","openScript":"Buka naskah","takes":"Rekaman","micLevel":"Level mikrofon","camOff":"Kamera mati","fullscreen":"Layar penuh","language":"Bahasa","slower":"Lebih lambat","faster":"Lebih cepat","speed":"Kecepatan","left":"Sisa {t}","toStart":"Kembali ke awal","script":"Naskah","settings":"Pengaturan","play":"Putar","pause":"Jeda","rec":"Rekam","recStop":"Hentikan rekaman","flip":"Ganti kamera","camOn":"Nyalakan kamera","close":"Tutup","newScript":"Naskah baru","savedScripts":"Naskah tersimpan","delScript":"Hapus naskah ini","titlePh":"Judul","textPh":"Ketik atau tempel naskahmu di sini. Baris baru juga tampil di layar.","import":"Buka TXT","export":"Simpan sebagai TXT","apply":"Pakai di teleprompter","untitled":"Tanpa judul","importedTitle":"Naskah impor","stats":"{n} kata · sekitar {d} dengan tempo normal ({r} kata/menit)","durM":"{m} mnt","durS":"{s} dtk","emptyScript":"Naskahmu kosong.\nKetuk “Naskah” di bawah untuk menulis atau membuka file TXT.","secText":"Teks","size":"Ukuran","color":"Warna","custom":"Pilih warna","cW":"Putih","cY":"Kuning","cG":"Hijau","cB":"Biru muda","cP":"Merah muda","cO":"Oranye","cK":"Hitam","font":"Huruf","fSans":"Sans","fSerif":"Serif","fSys":"Sistem","weight":"Ketebalan","wNormal":"Normal","wBold":"Tebal","lh":"Jarak baris","align":"Perataan","aStart":"Kiri","aCenter":"Tengah","width":"Lebar teks","shadow":"Bayangan teks","mirrorText":"Cerminkan teks","mirrorTextSub":"Untuk rig kaca pemantul","secScroll":"Gulir","dim":"Gelapkan latar","guideShow":"Garis panduan baca","guidePos":"Posisi panduan","guideHint":"Letakkan panduan dekat lensa (bagian atas layar) agar arah pandangan terlihat natural.","secRec":"Rekaman","res":"Resolusi","fps":"Frame rate","quality":"Kualitas","qStd":"Standar","qHigh":"Tinggi","qMax":"Maks","mode":"Mode rekam","mDirect":"Asli kamera","mCanvas":"Ukuran pas","aspect":"Rasio","aAuto":"Otomatis","burn":"Masukkan teks ke video","mirrorOut":"Cerminkan video rekaman","hintCanvas":"Ukuran pas: menyimpan tepat sesuai resolusi, rasio, dan frame rate pilihanmu. Lebih berat untuk ponsel.","hintDirect":"Asli kamera: paling ringan tanpa penurunan kualitas. Disimpan dengan resolusi dan frame rate terdekat yang didukung kamera.","countdown":"Hitung mundur","cdNone":"Mati","secN":"{n} dtk","autoScroll":"Mulai gulir saat merekam","autoStop":"Berhenti merekam di akhir naskah","infoNoCam":"Nyalakan kamera untuk melihat ukuran video sebenarnya di sini.","infoLine":"Kamera {cam} → disimpan {out} · {fmt} · sekitar {mbps} Mbps","infoUpscale":"resolusi kamera lebih rendah, video diperbesar","infoFpsCap":"kamera ini mendukung hingga {f} fps","infoNoCanvas":"browser ini tidak mendukung ukuran pas, jadi disimpan versi asli","noRecSupport":"rekaman tidak didukung","secCam":"Kamera & mikrofon","camera":"Kamera","camAuto":"Otomatis (tombol ganti)","camN":"Kamera {n}","mirrorCam":"Pratinjau cermin","grid":"Grid sepertiga","mic":"Rekam suara","micSel":"Mikrofon","micDefault":"Mikrofon bawaan","micN":"Mikrofon {n}","secKeys":"Keyboard & remote","keysHint":"Spasi putar/jeda · ↑↓ kecepatan · ←→ satu baris · PgUp/PgDn tiga baris · Home kembali ke awal · R rekam · Esc tutup. Clicker presentasi Bluetooth yang mengirim PgUp/PgDn juga bisa dipakai.","reset":"Atur ulang pengaturan","save":"Simpan ke perangkat","share":"Bagikan · Foto","del":"Hapus","take":"Take {n}","resHint":"Rekaman hanya ada di memori perangkat ini. Simpan sebelum menutup halaman. Di iPhone, ketuk Bagikan → Simpan Video untuk menambahkannya ke Foto.","tEmpty":"Naskahmu kosong","tEnd":"Akhir naskah","tNoMic":"Mikrofon tidak tersedia, hanya merekam video","tCamLost":"Kamera terputus","tNoRec":"Browser ini tidak bisa merekam video. Gunakan Chrome atau Safari versi terbaru.","tCamOffRec":"Kamera mati","tRecFail":"Gagal mulai merekam","tRecErr":"Terjadi masalah saat merekam","tNoData":"Tidak ada yang terekam","tLocked":"Tidak bisa diubah saat merekam","tSaving":"Menyimpan…","tShareFail":"Gagal membagikan","tDelScript":"Ketuk lagi untuk menghapus naskah ini","tDeleted":"Dihapus","tDelTake":"Ketuk lagi untuk menghapus rekaman ini","tReset":"Ketuk lagi untuk mengatur ulang semua pengaturan","tResetDone":"Pengaturan diatur ulang","tTxtOnly":"Hanya file TXT yang bisa dibuka","tImported":"“{t}” dibuka","tReadFail":"Gagal membaca file","tHidden":"Video mungkin terjeda saat kamu meninggalkan layar ini","tNoFs":"Layar penuh tidak tersedia","eHttps":"Alamat ini ({p}) bukan https, jadi browser memblokir kamera. Buka halaman dari alamat https.","eDenied":"Akses kamera diblokir. Izinkan kamera dan mikrofon di pengaturan situs di samping bilah alamat.","eNotFound":"Kamera tidak ditemukan.","eBusy":"Aplikasi lain sedang memakai kamera. Tutup aplikasi itu lalu coba lagi.","eOther":"Gagal menyalakan kamera","sampleTitle":"Contoh naskah · Cara pakai","sample":"Halo, selamat datang di PrompterCam.\n\nIni adalah contoh naskah.\nKetuk “Naskah” di bawah untuk menulis naskahmu sendiri atau membuka file TXT.\n\nTekan putar dan teks akan naik perlahan dari bawah ke atas.\nCukup baca baris di dalam pita kuning.\n\nUbah kecepatan dengan tombol minus dan plus.\nKetuk layar sekali untuk jeda, atau geser ke atas dan ke bawah untuk berpindah.\n\nLetakkan panduan dekat lensa kamera agar arah pandanganmu terlihat jauh lebih natural.\n\nTekan tombol merah, rekaman dimulai setelah hitung mundur dan teks ikut bergulir.\nAtur resolusi, frame rate, ukuran, dan warna teks di Pengaturan lebih dulu.\n\nSetelah selesai, putar ulang videonya, lalu simpan atau bagikan.\n\nSekarang, ceritakan kisahmu.\nTerima kasih.","proLead":"Rekam dengan kualitas lebih tinggi dan fitur profesional.","colFree":"Gratis","colPro":"Pro","rowExact":"Rekam ukuran pas (rasio, teks di video, cermin)","rowScripts":"Naskah tersimpan","rowColor":"Warna teks","rowSoon":"Gulir ikut suara · remote dari ponsel · sinkron naskah (segera)","unlimited":"Tanpa batas","c7":"7","cAll":"Semua warna","proNote":"Versi gratis juga merekam tanpa watermark.","proPrice":"Rencana harga · {m}/bulan · {y}/tahun · {l} seumur hidup","proSoon":"Pembayaran segera hadir","proSoonNote":"Setelah pembayaran dibuka, kamu bisa upgrade langsung di sini.","proBuy":"Dapatkan Pro","proActive":"Pro aktif","tProOnly":"Ini fitur Pro","tScriptLimit":"Versi gratis menyimpan hingga {n} naskah","proPreviewOn":"Pratinjau Pro aktif (hanya di tab ini)"},"pt":{"appName":"PrompterCam","metaTitle":"PrompterCam — Teleprompter grátis com câmera selfie e gravação","metaDesc":"Teleprompter gratuito que funciona no navegador. Seu roteiro rola sobre a câmera frontal para você ler com naturalidade e gravar na hora, sem instalar nada.","lead":"Leia seu roteiro com naturalidade enquanto se vê na câmera — e grave tudo em uma só tomada.","start":"Ligar câmera","starting":"Ligando a câmera…","noCam":"Usar sem câmera","privacy":"Permita o acesso à câmera e ao microfone uma vez. Seu vídeo e seu roteiro ficam neste aparelho e nunca são enviados.","warnHttps":"Este endereço não é https, então a câmera não pode ser ligada. Você ainda pode usar o teleprompter.","warnNoApi":"Este navegador não é compatível com a câmera. Abra no Chrome ou Safari mais recente.","warnInApp":"Navegadores dentro de apps de mensagem ou redes sociais podem bloquear a câmera. Use o menu para abrir a página no seu navegador.","openScript":"Abrir roteiro","takes":"Gravações","micLevel":"Nível do microfone","camOff":"Câmera desligada","fullscreen":"Tela cheia","language":"Idioma","slower":"Mais devagar","faster":"Mais rápido","speed":"Velocidade","left":"Faltam {t}","toStart":"Voltar ao início","script":"Roteiro","settings":"Ajustes","play":"Reproduzir","pause":"Pausar","rec":"Gravar","recStop":"Parar gravação","flip":"Trocar câmera","camOn":"Ligar câmera","close":"Fechar","newScript":"Novo roteiro","savedScripts":"Roteiros salvos","delScript":"Excluir este roteiro","titlePh":"Título","textPh":"Digite ou cole seu roteiro aqui. As quebras de linha também aparecem na tela.","import":"Abrir TXT","export":"Salvar como TXT","apply":"Usar no teleprompter","untitled":"Sem título","importedTitle":"Roteiro importado","stats":"{n} palavras · cerca de {d} em ritmo normal ({r} palavras/min)","durM":"{m} min","durS":"{s} s","emptyScript":"Seu roteiro está vazio.\nToque em “Roteiro” abaixo para escrever ou abrir um arquivo TXT.","secText":"Texto","size":"Tamanho","color":"Cor","custom":"Escolher cor","cW":"Branco","cY":"Amarelo","cG":"Verde","cB":"Azul-claro","cP":"Rosa","cO":"Laranja","cK":"Preto","font":"Fonte","fSans":"Sem serifa","fSerif":"Serifa","fSys":"Sistema","weight":"Peso","wNormal":"Normal","wBold":"Negrito","lh":"Entrelinha","align":"Alinhamento","aStart":"Esquerda","aCenter":"Centro","width":"Largura do texto","shadow":"Sombra no texto","mirrorText":"Espelhar texto","mirrorTextSub":"Para suportes com vidro refletor","secScroll":"Rolagem","dim":"Escurecer fundo","guideShow":"Guia de leitura","guidePos":"Posição da guia","guideHint":"Deixe a guia perto da lente (parte de cima da tela) para um olhar natural.","secRec":"Gravação","res":"Resolução","fps":"Quadros","quality":"Qualidade","qStd":"Padrão","qHigh":"Alta","qMax":"Máxima","mode":"Modo de gravação","mDirect":"Original","mCanvas":"Tamanho exato","aspect":"Proporção","aAuto":"Auto","burn":"Gravar o texto no vídeo","mirrorOut":"Espelhar vídeo gravado","hintCanvas":"Tamanho exato: salva exatamente na resolução, proporção e quadros escolhidos. Exige mais do celular.","hintDirect":"Original: o mais leve, sem perda de qualidade. Salva na resolução e nos quadros mais próximos que a câmera suporta.","countdown":"Contagem regressiva","cdNone":"Não","secN":"{n} s","autoScroll":"Rolar ao começar a gravar","autoStop":"Parar no fim do roteiro","infoNoCam":"Ligue a câmera para ver aqui o tamanho real do vídeo.","infoLine":"Câmera {cam} → salvo {out} · {fmt} · cerca de {mbps} Mbps","infoUpscale":"a câmera tem resolução menor, o vídeo será ampliado","infoFpsCap":"esta câmera suporta até {f} fps","infoNoCanvas":"este navegador não suporta tamanho exato; o original será salvo","noRecSupport":"gravação não suportada","secCam":"Câmera e microfone","camera":"Câmera","camAuto":"Auto (botão de troca)","camN":"Câmera {n}","mirrorCam":"Prévia espelhada","grid":"Grade de terços","mic":"Gravar áudio","micSel":"Microfone","micDefault":"Microfone padrão","micN":"Microfone {n}","secKeys":"Teclado e controle","keysHint":"Espaço reproduzir/pausar · ↑↓ velocidade · ←→ uma linha · PgUp/PgDn três linhas · Home voltar ao início · R gravar · Esc fechar. Passadores de slides Bluetooth que enviam PgUp/PgDn também funcionam.","reset":"Redefinir ajustes","save":"Salvar no aparelho","share":"Compartilhar · Fotos","del":"Excluir","take":"Take {n}","resHint":"As gravações ficam só na memória deste aparelho. Salve antes de fechar a página. No iPhone, toque em Compartilhar → Salvar Vídeo para enviar ao app Fotos.","tEmpty":"Seu roteiro está vazio","tEnd":"Fim do roteiro","tNoMic":"Microfone indisponível — gravando só o vídeo","tCamLost":"A câmera foi desconectada","tNoRec":"Este navegador não grava vídeo. Use o Chrome ou Safari mais recente.","tCamOffRec":"A câmera está desligada","tRecFail":"Não foi possível começar a gravar","tRecErr":"Houve um problema na gravação","tNoData":"Nada foi gravado","tLocked":"Não é possível mudar durante a gravação","tSaving":"Salvando…","tShareFail":"Não foi possível compartilhar","tDelScript":"Toque de novo para excluir este roteiro","tDeleted":"Excluído","tDelTake":"Toque de novo para excluir esta gravação","tReset":"Toque de novo para redefinir todos os ajustes","tResetDone":"Ajustes redefinidos","tTxtOnly":"Só é possível abrir arquivos TXT","tImported":"“{t}” aberto","tReadFail":"Não foi possível ler o arquivo","tHidden":"O vídeo pode ter pausado enquanto você estava fora desta tela","tNoFs":"Tela cheia indisponível","eHttps":"Este endereço ({p}) não é https, então o navegador bloqueia a câmera. Abra a página a partir de um endereço https.","eDenied":"O acesso à câmera está bloqueado. Permita câmera e microfone nas configurações do site, ao lado da barra de endereço.","eNotFound":"Nenhuma câmera foi encontrada.","eBusy":"Outro app está usando a câmera. Feche-o e tente de novo.","eOther":"Não foi possível ligar a câmera","sampleTitle":"Roteiro de exemplo · Como usar","sample":"Olá, boas-vindas ao PrompterCam.\n\nEste é um roteiro de exemplo.\nToque em “Roteiro” abaixo para escrever o seu ou abrir um arquivo TXT.\n\nAperte reproduzir e o texto sobe devagar, de baixo para cima.\nÉ só ler a linha dentro da faixa amarela.\n\nMude a velocidade com os botões de menos e mais.\nToque na tela uma vez para pausar, ou arraste para cima e para baixo para se mover.\n\nDeixe a guia perto da lente da câmera e seu olhar vai parecer muito mais natural.\n\nAperte o botão vermelho e a gravação começa após a contagem, com o texto rolando junto.\nAntes, ajuste resolução, quadros, tamanho e cor do texto em Ajustes.\n\nQuando terminar, assista ao vídeo na hora e salve ou compartilhe.\n\nAgora, conte a sua história.\nObrigado.","proLead":"Grave com mais qualidade e ferramentas profissionais.","colFree":"Grátis","colPro":"Pro","rowExact":"Gravação em tamanho exato (proporção, texto no vídeo, espelho)","rowScripts":"Roteiros salvos","rowColor":"Cores do texto","rowSoon":"Rolagem por voz · controle pelo celular · sincronização (em breve)","unlimited":"Ilimitados","c7":"7","cAll":"Qualquer cor","proNote":"A versão grátis também grava sem marca d’água.","proPrice":"Preço previsto · {m}/mês · {y}/ano · {l} vitalício","proSoon":"Pagamento em breve","proSoonNote":"Quando os pagamentos abrirem, você poderá fazer o upgrade aqui mesmo.","proBuy":"Assinar Pro","proActive":"Pro ativo","tProOnly":"Este é um recurso Pro","tScriptLimit":"A versão grátis salva até {n} roteiros","proPreviewOn":"Prévia do Pro ativada (só nesta aba)"},"fr":{"appName":"PrompterCam","metaTitle":"PrompterCam — Prompteur gratuit avec caméra selfie et enregistrement","metaDesc":"Un prompteur gratuit qui fonctionne dans le navigateur. Votre texte défile sur la caméra frontale pour lire naturellement et enregistrer tout de suite, sans installation.","lead":"Lisez votre texte naturellement en vous voyant à l’écran, et enregistrez-le en une seule prise.","start":"Activer la caméra","starting":"Activation de la caméra…","noCam":"Utiliser sans caméra","privacy":"Autorisez une fois l’accès à la caméra et au micro. Votre vidéo et votre texte restent sur cet appareil et ne sont jamais envoyés.","warnHttps":"Cette adresse n’est pas en https : la caméra ne peut pas s’activer. Le prompteur reste utilisable.","warnNoApi":"Ce navigateur ne prend pas en charge la caméra. Ouvrez la page dans la dernière version de Chrome ou Safari.","warnInApp":"Les navigateurs intégrés aux messageries et réseaux sociaux peuvent bloquer la caméra. Utilisez le menu pour ouvrir la page dans votre navigateur.","openScript":"Ouvrir le texte","takes":"Enregistrements","micLevel":"Niveau du micro","camOff":"Caméra coupée","fullscreen":"Plein écran","language":"Langue","slower":"Plus lent","faster":"Plus rapide","speed":"Vitesse","left":"Reste {t}","toStart":"Revenir au début","script":"Texte","settings":"Réglages","play":"Lecture","pause":"Pause","rec":"Enregistrer","recStop":"Arrêter l’enregistrement","flip":"Changer de caméra","camOn":"Activer la caméra","close":"Fermer","newScript":"Nouveau texte","savedScripts":"Textes enregistrés","delScript":"Supprimer ce texte","titlePh":"Titre","textPh":"Saisissez ou collez votre texte ici. Les retours à la ligne apparaissent aussi à l’écran.","import":"Ouvrir un TXT","export":"Enregistrer en TXT","apply":"Utiliser dans le prompteur","untitled":"Sans titre","importedTitle":"Texte importé","stats":"{n} mots · environ {d} à un rythme normal ({r} mots/min)","durM":"{m} min","durS":"{s} s","emptyScript":"Votre texte est vide.\nTouchez « Texte » en bas pour l’écrire ou ouvrir un fichier TXT.","secText":"Texte","size":"Taille","color":"Couleur","custom":"Choisir une couleur","cW":"Blanc","cY":"Jaune","cG":"Vert","cB":"Bleu ciel","cP":"Rose","cO":"Orange","cK":"Noir","font":"Police","fSans":"Sans","fSerif":"Serif","fSys":"Système","weight":"Graisse","wNormal":"Normal","wBold":"Gras","lh":"Interligne","align":"Alignement","aStart":"Gauche","aCenter":"Centré","width":"Largeur du texte","shadow":"Ombre du texte","mirrorText":"Texte en miroir","mirrorTextSub":"Pour les prompteurs à vitre semi-réfléchissante","secScroll":"Défilement","dim":"Assombrir le fond","guideShow":"Repère de lecture","guidePos":"Position du repère","guideHint":"Placez le repère près de l’objectif (haut de l’écran) pour un regard naturel.","secRec":"Enregistrement","res":"Résolution","fps":"Images/s","quality":"Qualité","qStd":"Standard","qHigh":"Haute","qMax":"Max","mode":"Mode d’enregistrement","mDirect":"Caméra d’origine","mCanvas":"Taille exacte","aspect":"Format","aAuto":"Auto","burn":"Incruster le texte dans la vidéo","mirrorOut":"Vidéo en miroir","hintCanvas":"Taille exacte : enregistre exactement avec la résolution, le format et la cadence choisis. Plus gourmand pour le téléphone.","hintDirect":"Caméra d’origine : le plus léger, sans perte de qualité. Enregistre à la résolution et à la cadence les plus proches prises en charge par la caméra.","countdown":"Compte à rebours","cdNone":"Aucun","secN":"{n} s","autoScroll":"Défiler au début de l’enregistrement","autoStop":"Arrêter à la fin du texte","infoNoCam":"Activez la caméra pour voir ici la taille réelle de la vidéo.","infoLine":"Caméra {cam} → enregistré {out} · {fmt} · environ {mbps} Mbit/s","infoUpscale":"la caméra a une résolution plus faible, la vidéo sera agrandie","infoFpsCap":"cette caméra va jusqu’à {f} i/s","infoNoCanvas":"ce navigateur ne gère pas la taille exacte ; l’original est enregistré","noRecSupport":"enregistrement non pris en charge","secCam":"Caméra et micro","camera":"Caméra","camAuto":"Auto (bouton de bascule)","camN":"Caméra {n}","mirrorCam":"Aperçu en miroir","grid":"Grille des tiers","mic":"Enregistrer le son","micSel":"Micro","micDefault":"Micro par défaut","micN":"Micro {n}","secKeys":"Clavier et télécommande","keysHint":"Espace lecture/pause · ↑↓ vitesse · ←→ une ligne · PgUp/PgDn trois lignes · Début revenir au début · R enregistrer · Échap fermer. Les télécommandes de présentation Bluetooth qui envoient PgUp/PgDn fonctionnent aussi.","reset":"Réinitialiser les réglages","save":"Enregistrer sur l’appareil","share":"Partager · Photos","del":"Supprimer","take":"Prise {n}","resHint":"Les enregistrements ne sont que dans la mémoire de cet appareil. Sauvegardez-les avant de fermer la page. Sur iPhone, touchez Partager → Enregistrer la vidéo pour l’ajouter à Photos.","tEmpty":"Votre texte est vide","tEnd":"Fin du texte","tNoMic":"Micro indisponible : vidéo seule","tCamLost":"Caméra déconnectée","tNoRec":"Ce navigateur ne peut pas enregistrer de vidéo. Utilisez la dernière version de Chrome ou Safari.","tCamOffRec":"La caméra est coupée","tRecFail":"Impossible de démarrer l’enregistrement","tRecErr":"Un problème est survenu pendant l’enregistrement","tNoData":"Rien n’a été enregistré","tLocked":"Impossible de modifier pendant l’enregistrement","tSaving":"Enregistrement…","tShareFail":"Partage impossible","tDelScript":"Touchez encore pour supprimer ce texte","tDeleted":"Supprimé","tDelTake":"Touchez encore pour supprimer cet enregistrement","tReset":"Touchez encore pour réinitialiser tous les réglages","tResetDone":"Réglages réinitialisés","tTxtOnly":"Seuls les fichiers TXT peuvent être ouverts","tImported":"« {t} » ouvert","tReadFail":"Impossible de lire le fichier","tHidden":"La vidéo s’est peut-être mise en pause pendant que vous avez quitté cet écran","tNoFs":"Plein écran indisponible","eHttps":"Cette adresse ({p}) n’est pas en https : le navigateur bloque la caméra. Ouvrez la page depuis une adresse https.","eDenied":"L’accès à la caméra est bloqué. Autorisez la caméra et le micro dans les paramètres du site, à côté de la barre d’adresse.","eNotFound":"Aucune caméra trouvée.","eBusy":"Une autre application utilise la caméra. Fermez-la et réessayez.","eOther":"Impossible d’activer la caméra","sampleTitle":"Texte d’exemple · Mode d’emploi","sample":"Bonjour et bienvenue dans PrompterCam.\n\nCeci est un texte d’exemple.\nTouchez « Texte » en bas pour écrire le vôtre ou ouvrir un fichier TXT.\n\nAppuyez sur lecture et le texte monte doucement du bas vers le haut.\nIl suffit de lire la ligne dans la bande jaune.\n\nRéglez la vitesse avec les boutons moins et plus.\nTouchez l’écran une fois pour faire pause, ou faites glisser vers le haut et le bas pour vous déplacer.\n\nPlacez le repère près de l’objectif et votre regard paraîtra bien plus naturel.\n\nAppuyez sur le bouton rouge : l’enregistrement démarre après un compte à rebours, et le texte défile en même temps.\nRéglez d’abord la résolution, la cadence, la taille et la couleur du texte dans Réglages.\n\nUne fois terminé, revoyez la vidéo tout de suite, puis enregistrez-la ou partagez-la.\n\nÀ vous maintenant : racontez votre histoire.\nMerci.","proLead":"Filmez en meilleure qualité avec des outils pro.","colFree":"Gratuit","colPro":"Pro","rowExact":"Enregistrement à taille exacte (format, texte incrusté, miroir)","rowScripts":"Textes enregistrés","rowColor":"Couleurs du texte","rowSoon":"Défilement à la voix · télécommande sur téléphone · synchronisation (bientôt)","unlimited":"Illimités","c7":"7","cAll":"Toutes les couleurs","proNote":"La version gratuite enregistre aussi sans filigrane.","proPrice":"Prix prévu · {m}/mois · {y}/an · {l} à vie","proSoon":"Paiement bientôt disponible","proSoonNote":"Dès l’ouverture des paiements, vous pourrez passer à Pro ici.","proBuy":"Passer à Pro","proActive":"Pro actif","tProOnly":"C’est une fonction Pro","tScriptLimit":"La version gratuite enregistre jusqu’à {n} textes","proPreviewOn":"Aperçu Pro activé (dans cet onglet seulement)"}};
+const LANGS=[['en','English'],['zh','简体中文'],['es','Español'],['ar','العربية'],['id','Bahasa Indonesia'],['pt','Português'],['fr','Français'],['ko','한국어']];
+const HTML_LANG={ko:'ko',en:'en',zh:'zh-CN',es:'es',ar:'ar',id:'id',pt:'pt-BR',fr:'fr'};
+const RATE={ko:['c',350],zh:['c',250],en:['w',150],es:['w',160],ar:['w',130],id:['w',140],pt:['w',150],fr:['w',150]};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const clock=s=>{s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`};
+
+/* ---------- 언어 ---------- */
+const root=document.documentElement;
+function detectLang(){
+ const pre=root.dataset.preset;if(pre&&I18N[pre])return pre;
+ const saved=LS.get('pc.lang',null);if(saved&&I18N[saved])return saved;
+ for(const l of (navigator.languages||[navigator.language||'en'])){const c=String(l).toLowerCase().split('-')[0];if(c==='ms')return 'id';if(I18N[c])return c}
+ return 'en';
+}
+let LANG=detectLang();
+const t=(k,v)=>{let s=(I18N[LANG]&&I18N[LANG][k])??I18N.en[k]??k;if(v)s=s.replace(/\{(\w+)\}/g,(m,n)=>v[n]??m);return s};
+const kDur=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s=sec%60;return [m?t('durM',{m}):'',(s||!m)?t('durS',{s}):''].filter(Boolean).join(' ')};
+
+/* ---------- 설정 ---------- */
+const DEF={speed:4,fs:48,lh:1.5,color:'#FFFFFF',font:'sans',weight:800,align:'center',width:88,shadow:true,mirrorText:false,
+ dim:35,showGuide:true,guide:28,grid:false,mirrorCam:true,
+ res:1080,fps:30,quality:'high',mode:'direct',aspect:'auto',burnText:false,mirrorOut:false,countdown:3,autoScroll:true,autoStop:false,
+ mic:true,micId:'',camId:'',facing:'user'};
+DEF.fs=clamp(Math.round(Math.min(innerWidth,innerHeight*1.2)/11/2)*2,28,64);
+let S=Object.assign({},DEF,LS.get('pc.settings',{}));
+if(S.align==='left')S.align='start';
+const saveS=()=>LS.set('pc.settings',S);
+const FONTS={sans:'var(--ui)',serif:'"Noto Serif KR","Noto Serif SC","Songti SC","Noto Naskh Arabic","Times New Roman",Georgia,serif',system:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'};
+const FONTS_CANVAS={sans:'"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans Arabic","Malgun Gothic",Roboto,sans-serif',serif:FONTS.serif,system:FONTS.system};
+const FMT={fs:v=>v+'px',lh:v=>(+v).toFixed(2),width:v=>v+'%',speed:v=>(+v).toFixed(1),guide:v=>v+'%',dim:v=>v+'%'};
+const RESTART=['res','fps','camId','micId','mic'],LOCK=[...RESTART,'aspect','mode','quality','burnText','mirrorOut'];
+const RELAYOUT=['fs','lh','font','weight','width','guide','align'];
+const Q={std:.07,high:.12,max:.2};
+
+/* ---------- 무료 / Pro ---------- */
+const FREE={maxRes:1080,maxFps:30,scripts:3};
+const PRICE={m:'$3.99',y:'$24.99',l:'$39.99'};
+const CHECKOUT_URL=''; // 결제(Paddle 등) 링크가 준비되면 여기에 넣으면 'Pro 시작하기' 버튼이 열립니다
+const PRESET_COLORS=['#FFFFFF','#FFE14D','#9BF07A','#7FD4FF','#FF9EC4','#FFB04D','#111111'];
+let proPreviewJustOn=false;
+try{const q=new URLSearchParams(location.search).get('pro');
+ if(q==='preview'){sessionStorage.setItem('pc.proPreview','1');proPreviewJustOn=true}else if(q==='off')sessionStorage.removeItem('pc.proPreview');
+ if(q)history.replaceState(null,'',location.pathname+location.hash);
+}catch(e){}
+function isPro(){try{if(sessionStorage.getItem('pc.proPreview')==='1')return true}catch(e){}const p=LS.get('pc.pro',null);return !!(p&&p.active)}
+function needsPro(k,v){
+ switch(k){
+  case 'res':return v>FREE.maxRes;
+  case 'fps':return v>FREE.maxFps;
+  case 'quality':return v==='max';
+  case 'mode':return v==='canvas';
+  case 'mirrorText':case 'burnText':case 'mirrorOut':return v===true;
+  case 'aspect':return v!=='auto';
+  case 'color':return !PRESET_COLORS.includes(String(v).toUpperCase());
+ }
+ return false;
+}
+function clampFree(){
+ if(isPro())return;
+ for(const k of ['res','fps','quality','mode','mirrorText','burnText','mirrorOut','aspect','color'])
+  if(needsPro(k,S[k]))S[k]=k==='res'?FREE.maxRes:k==='fps'?FREE.maxFps:DEF[k];
+}
+clampFree();
+let serifLoaded=false;
+function loadSerif(){if(serifLoaded)return;serifLoaded=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap';l.onload=()=>relayoutKeep();document.head.appendChild(l)}
+
+/* ---------- 대본 ---------- */
+let lib=LS.get('pc.scripts',null);
+if(!Array.isArray(lib)||!lib.length) lib=[{id:'sample',sample:true}];
+let curId=LS.get('pc.current',lib[0].id);
+const cur=()=>lib.find(s=>s.id===curId)||lib[0];
+const titleOf=s=>s.sample?t('sampleTitle'):(s.title||'');
+const textOf=s=>s.sample?t('sample'):(s.text||'');
+function own(s){if(s.sample){s.title=t('sampleTitle');s.text=t('sample');delete s.sample}}
+let libT=0;
+const saveLib=()=>{clearTimeout(libT);LS.set('pc.scripts',lib);LS.set('pc.current',cur().id)};
+const saveLibSoon=()=>{clearTimeout(libT);libT=setTimeout(saveLib,400)};
+
+/* ---------- 요소 ---------- */
+const cam=$('#cam'),vp=$('#vp'),scroller=$('#scroller'),txt=$('#txt'),guide=$('#guide'),dimEl=$('#dim'),gridEl=$('#grid'),nocam=$('#nocam'),cd=$('#cd');
+const progI=$('#prog i'),dock=$('#dock'),toastEl=$('#toast'),badge=$('#badge'),meter=$('#meter'),meterI=$('#meter i'),remain=$('#remain'),spdVal=$('#spdVal');
+const bPlay=$('#bPlay'),playUse=$('#playUse'),bRec=$('#bRec'),bFlip=$('#bFlip'),recPill=$('#recPill'),recTime=$('#recTime'),ttlTxt=$('#ttlTxt');
+const sSet=$('#sSet'),colorIn=$('#colorIn'),selCam=$('#selCam'),selMic=$('#selMic'),recInfo=$('#recInfo'),modeHint=$('#modeHint');
+const eSel=$('#eSel'),eTitle=$('#eTitle'),eText=$('#eText'),eStat=$('#eStat'),fileIn=$('#fileIn');
+const rVid=$('#rVid'),rMeta=$('#rMeta'),rShare=$('#rShare'),rList=$('#rList'),takesBtn=$('#takesBtn'),takesN=$('#takesN'),scrim=$('#scrim'),gate=$('#gate'),gWarn=$('#gWarn'),gCam=$('#gCam');
+
+let toastT=0;
+function toast(m,ms=2800){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),ms)}
+
+/* ---------- 화면 스타일 ---------- */
+function isDark(hex){const n=parseInt(String(hex).slice(1),16);return (((n>>16)&255)*299+((n>>8)&255)*587+(n&255)*114)/1000<110}
+function applyStyle(){
+ const sh=!S.shadow?'none':isDark(S.color)?'0 0 3px rgba(255,255,255,.9),0 0 16px rgba(255,255,255,.6)':'0 2px 4px rgba(0,0,0,.85),0 0 20px rgba(0,0,0,.5)';
+ Object.assign(txt.style,{fontSize:S.fs+'px',lineHeight:String(S.lh),color:S.color,fontFamily:FONTS[S.font]||FONTS.sans,fontWeight:String(S.weight),textAlign:S.align,width:S.width+'%',textShadow:sh});
+ if(S.font==='serif')loadSerif();
+ vp.style.transform=S.mirrorText?'scaleX(-1)':'';
+ dimEl.style.opacity=String(S.dim/100);
+ guide.hidden=!S.showGuide;gridEl.hidden=!S.grid;
+ spdVal.textContent=(+S.speed).toFixed(1);
+ mirrorPreview();
+}
+function renderText(){
+ const s=cur(),tx=textOf(s),e=!tx.trim();
+ txt.classList.toggle('empty',e);
+ txt.textContent=e?t('emptyScript'):tx;
+ ttlTxt.textContent=titleOf(s)||t('untitled');
+}
+
+/* ---------- 스크롤 엔진 ---------- */
+let pos=0,vel=0,playing=false,maxPos=0,lineH=0,guideY=0,jumpT=null,lastUI=0;
+const pps=()=>S.speed*S.fs*.25;
+function layout(){
+ const vh=vp.clientHeight||innerHeight;
+ lineH=S.fs*S.lh;guideY=vh*S.guide/100;
+ maxPos=Math.max(0,txt.offsetHeight-lineH);
+ pos=clamp(pos,0,maxPos);
+ guide.style.top=(guideY-lineH/2)+'px';guide.style.height=lineH+'px';
+ const dh=dock.offsetHeight,top=Math.max(2,S.guide-10),b2=clamp((vh-dh*.55)/vh*100,40,100),b1=Math.max(top+5,b2-16);
+ const m=`linear-gradient(180deg,transparent 0%,#000 ${top}%,#000 ${b1}%,transparent ${b2}%)`;
+ vp.style.webkitMaskImage=m;vp.style.maskImage=m;
+ render(true);
+}
+function relayoutKeep(){const p=maxPos?pos/maxPos:0;layout();pos=p*maxPos;render(true)}
+function render(force){
+ scroller.style.transform=`translate3d(0,${(guideY-lineH/2-pos).toFixed(2)}px,0)`;
+ const now=performance.now();
+ if(force||now-lastUI>200){lastUI=now;progI.style.transform=`scaleX(${maxPos?(pos/maxPos).toFixed(4):0})`;remain.textContent=t('left',{t:mmss((maxPos-pos)/pps())})}
+}
+function setPlay(on){
+ if(on&&!textOf(cur()).trim()){toast(t('tEmpty'));on=false}
+ if(on&&pos>=maxPos-.5){pos=0;jumpT=null;render(true)}
+ playing=on;
+ playUse.setAttribute('href',on?'#i-pause':'#i-play');
+ bPlay.setAttribute('aria-label',on?t('pause'):t('play'));
+}
+const togglePlay=()=>setPlay(!playing);
+function reachedEnd(){
+ setPlay(false);toast(t('tEnd'));
+ if(S.autoStop&&recording) setTimeout(()=>{if(recording)stopRec()},1500);
+}
+const jump=n=>{jumpT=clamp((jumpT??pos)+n*lineH,0,maxPos)};
+function toStart(){jumpT=null;vel=0;pos=0;setPlay(false);render(true)}
+
+/* ---------- 카메라 ---------- */
+let ms=null,camOn=false,camReq=0;
+const vtrack=()=>ms&&ms.getVideoTracks()[0];
+function stopStream(){if(ms)ms.getTracks().forEach(x=>x.stop());ms=null}
+function isFront(){const fm=vtrack()?.getSettings?.().facingMode;return fm?fm!=='environment':S.facing!=='environment'}
+function mirrorPreview(){cam.style.transform=(S.mirrorCam&&isFront())?'scaleX(-1)':''}
+function showCamMsg(m){const el=$('#camMsg');el.textContent=m||'';el.hidden=!m}
+let lastErr=null;
+function camErr(e){
+ if(!isSecureContext) return t('eHttps',{p:location.protocol+'//…'});
+ const n=e&&e.name;
+ if(n==='NotAllowedError'||n==='SecurityError') return t('eDenied');
+ if(n==='NotFoundError'||n==='OverconstrainedError') return t('eNotFound');
+ if(n==='NotReadableError'||n==='AbortError') return t('eBusy');
+ return t('eOther')+(n?' ('+n+')':'');
+}
+async function startCamera(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){lastErr=null;const m=camErr(null);toast(m);showCamMsg(m);nocam.hidden=false;return false}
+ const my=++camReq;stopStream();camOn=false;
+ const L=Math.round(S.res*16/9),base={width:{ideal:L},height:{ideal:S.res},frameRate:{ideal:S.fps}};
+ const vid=S.camId?{...base,deviceId:{exact:S.camId}}:{...base,facingMode:{ideal:S.facing}};
+ const aud=S.mic?{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(S.micId?{deviceId:{exact:S.micId}}:{})}:false;
+ const simple=S.camId?{deviceId:S.camId}:{facingMode:S.facing};
+ const tries=[{video:vid,audio:aud}];
+ if(aud) tries.push({video:vid,audio:false});
+ tries.push({video:simple,audio:aud},{video:true,audio:false});
+ let st=null,err=null;
+ for(const c of tries){try{st=await navigator.mediaDevices.getUserMedia(c);break}catch(e){err=err||e}}
+ if(my!==camReq){if(st)st.getTracks().forEach(x=>x.stop());return false}
+ if(!st){lastErr=err;const m=camErr(err);toast(m,4500);showCamMsg(m+(err&&err.name?` [${err.name}]`:''));nocam.hidden=false;updateInfo();return false}
+ lastErr=null;showCamMsg('');
+ if(aud&&!st.getAudioTracks().length) toast(t('tNoMic'));
+ ms=st;cam.srcObject=st;
+ try{await cam.play()}catch(e){}
+ await Promise.race([new Promise(r=>cam.videoWidth?r():cam.addEventListener('loadedmetadata',r,{once:true})),new Promise(r=>setTimeout(r,3000))]);
+ camOn=true;nocam.hidden=true;
+ const vt=vtrack();
+ vt&&vt.addEventListener('ended',()=>{if(ms&&vtrack()===vt){camOn=false;nocam.hidden=false;updateInfo();toast(t('tCamLost'));if(recording)stopRec()}});
+ mirrorPreview();setupMeter();listDevices();updateInfo();
+ return true;
+}
+let devCache=[];
+async function listDevices(){
+ if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){try{devCache=await navigator.mediaDevices.enumerateDevices()}catch(e){}}
+ const fill=(sel,kind,auto,nameKey)=>{
+  const list=devCache.filter(d=>d.kind===kind&&d.deviceId);
+  sel.innerHTML=`<option value="">${esc(auto)}</option>`+list.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||t(nameKey,{n:i+1}))}</option>`).join('');
+  sel.value=S[sel.dataset.k]||'';if(sel.value!==(S[sel.dataset.k]||''))sel.value='';
+ };
+ fill(selCam,'videoinput',t('camAuto'),'camN');fill(selMic,'audioinput',t('micDefault'),'micN');
+}
+
+/* ---------- 마이크 레벨 ---------- */
+let actx=null,an=null,asrc=null,abuf=null;
+function setupMeter(){
+ try{asrc&&asrc.disconnect()}catch(e){}
+ asrc=null;an=null;
+ const at=ms&&ms.getAudioTracks()[0];
+ if(!at){meter.hidden=true;return}
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state!=='running')actx.resume().catch(()=>{});
+  asrc=actx.createMediaStreamSource(new MediaStream([at]));an=actx.createAnalyser();an.fftSize=512;abuf=new Uint8Array(an.fftSize);asrc.connect(an);meter.hidden=false;
+ }catch(e){meter.hidden=true}
+}
+
+/* ---------- 녹화 ---------- */
+let rec=null,chunks=[],recording=false,recStart=0,recDur=0,recDims=null,cv=null,cx=null,drawRaf=0,nextT=0,useCv=false,burn=null;
+let counting=false,cdRes=null,cdTimer=0,takes=[],curTake=null,lastRecUI=0;
+function pickMime(){
+ if(!window.MediaRecorder) return null;
+ for(const m of ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}
+ return '';
+}
+const canCanvas=()=>!!HTMLCanvasElement.prototype.captureStream;
+function outDims(){
+ let a=S.aspect;if(a==='auto')a=innerHeight>=innerWidth?'9:16':'16:9';
+ const s=S.res,l=Math.round(s*16/9/2)*2;
+ return a==='9:16'?{w:s,h:l}:a==='16:9'?{w:l,h:s}:{w:s,h:s};
+}
+function plan(){
+ if(S.mode==='canvas'&&canCanvas()) return {...outDims(),fps:S.fps,cv:true};
+ const st=vtrack()?.getSettings?.()||{};
+ return {w:cam.videoWidth||st.width||0,h:cam.videoHeight||st.height||0,fps:Math.round(st.frameRate||S.fps),cv:false};
+}
+const bitsFor=d=>clamp(Math.round(d.w*d.h*d.fps*Q[S.quality]),1.5e6,60e6);
+function updateInfo(){
+ modeHint.textContent=S.mode==='canvas'?t('hintCanvas'):t('hintDirect');
+ if(!camOn){badge.textContent=t('camOff');recInfo.textContent=t('infoNoCam');return}
+ const st=vtrack()?.getSettings?.()||{},cw=cam.videoWidth||st.width||0,ch=cam.videoHeight||st.height||0,cf=Math.round(st.frameRate||0);
+ const d=plan(),m=pickMime();
+ badge.textContent=innerWidth<=480?`${Math.min(d.w,d.h)}p · ${d.fps}`:`${d.w}×${d.h} · ${d.fps}p`;
+ badge.title=`${d.w}×${d.h} · ${d.fps}fps`;
+ const extra=[];
+ if(d.cv&&Math.min(cw,ch)&&Math.min(cw,ch)<Math.min(d.w,d.h)*.95) extra.push(t('infoUpscale'));
+ if(cf&&cf<S.fps-1) extra.push(t('infoFpsCap',{f:cf}));
+ if(S.mode==='canvas'&&!canCanvas()) extra.push(t('infoNoCanvas'));
+ recInfo.textContent=[t('infoLine',{cam:`${cw}×${ch}${cf?' · '+cf+'fps':''}`,out:`${d.w}×${d.h} · ${d.fps}fps`,fmt:m==null?t('noRecSupport'):m.includes('mp4')?'MP4':'WebM',mbps:Math.round(bitsFor(d)/1e6)}),...extra].join(' · ');
+}
+function runCd(n){
+ return new Promise(res=>{
+  counting=true;cdRes=res;bRec.classList.add('cd');let k=n;
+  const show=()=>{cd.textContent=k;cd.hidden=false;cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop')};
+  const step=()=>{k--;if(k<=0){endCd(true);return}show();cdTimer=setTimeout(step,1000)};
+  show();cdTimer=setTimeout(step,1000);
+ });
+}
+function endCd(ok){clearTimeout(cdTimer);counting=false;cd.hidden=true;bRec.classList.remove('cd');const r=cdRes;cdRes=null;r&&r(ok)}
+async function toggleRec(){
+ if(counting){endCd(false);return}
+ if(recording){stopRec();return}
+ if(!camOn&&!(await startCamera())) return;
+ if(pickMime()==null){toast(t('tNoRec'),4500);return}
+ closeSheet();
+ if(S.countdown>0&&!(await runCd(S.countdown))) return;
+ startRec();
+}
+function startRec(){
+ if(!ms){toast(t('tCamOffRec'));return}
+ const d=plan();useCv=d.cv;let stream;
+ if(useCv){
+  if(!cv){cv=document.createElement('canvas');cv.className='rc';document.body.appendChild(cv)}
+  cv.width=d.w;cv.height=d.h;cx=cv.getContext('2d',{alpha:false});
+  burn=null;if(S.burnText)prepBurn();
+  drawFrame();
+  stream=new MediaStream([...cv.captureStream(d.fps).getVideoTracks(),...ms.getAudioTracks()]);
+  nextT=performance.now();cancelAnimationFrame(drawRaf);drawRaf=requestAnimationFrame(drawLoop);
+ }else stream=new MediaStream([...ms.getVideoTracks(),...ms.getAudioTracks()]);
+ const mime=pickMime(),opt={videoBitsPerSecond:bitsFor(d),audioBitsPerSecond:128000};
+ if(mime)opt.mimeType=mime;
+ try{rec=new MediaRecorder(stream,opt)}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){toast(t('tRecFail'));cancelAnimationFrame(drawRaf);return}}
+ chunks=[];recDims=d;
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onstop=finishRec;
+ rec.onerror=()=>{toast(t('tRecErr'));stopRec()};
+ try{rec.start(1000)}catch(e){toast(t('tRecFail'));cancelAnimationFrame(drawRaf);return}
+ recording=true;recStart=performance.now();uiRec();
+ if(S.autoScroll)setPlay(true);
+ keepAwake(true);
+}
+function stopRec(){
+ if(!recording)return;
+ recDur=(performance.now()-recStart)/1000;recording=false;
+ try{if(rec&&rec.state!=='inactive')rec.stop()}catch(e){}
+ setPlay(false);uiRec();
+}
+function finishRec(){
+ cancelAnimationFrame(drawRaf);
+ if(!chunks.length){toast(t('tNoData'));return}
+ const type=(rec&&rec.mimeType)||chunks[0].type||'video/webm',blob=new Blob(chunks,{type});chunks=[];
+ const ext=/mp4/.test(type)?'mp4':'webm';
+ const tk={n:(takes[0]?takes[0].n:0)+1,blob,url:URL.createObjectURL(blob),ext,dur:recDur,w:recDims.w,h:recDims.h,fps:recDims.fps,name:`prompter_${stamp()}.${ext}`,saved:false};
+ takes.unshift(tk);takesN.textContent=takes.length;takesBtn.hidden=false;
+ showTake(tk);openSheet('sRes');
+}
+function uiRec(){
+ document.body.classList.toggle('rec',recording);recPill.hidden=!recording;bFlip.disabled=recording;
+ bRec.setAttribute('aria-label',recording?t('recStop'):t('rec'));
+ $$('#sSet .camk').forEach(el=>el.classList.toggle('locked',recording));
+ if(recording)recTime.textContent='00:00';
+}
+function drawLoop(now){
+ if(!recording||!useCv)return;
+ if(now>=nextT-4){drawFrame();nextT+=1000/recDims.fps;if(nextT<now)nextT=now+1000/recDims.fps}
+ drawRaf=requestAnimationFrame(drawLoop);
+}
+function drawFrame(){
+ const W=cv.width,H=cv.height,vw=cam.videoWidth,vh=cam.videoHeight;
+ if(!vw||!vh){cx.fillStyle='#000';cx.fillRect(0,0,W,H);return}
+ const sc=Math.max(W/vw,H/vh),sw=W/sc,sh=H/sc;
+ cx.save();if(S.mirrorOut){cx.translate(W,0);cx.scale(-1,1)}
+ cx.drawImage(cam,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);cx.restore();
+ if(burn)drawBurn(W,H);
+}
+function prepBurn(){
+ const W=cv.width,H=cv.height,k=H/(vp.clientHeight||innerHeight),f=S.fs*k,lh=f*S.lh,maxW=W*S.width/100-28*k,rtl=root.dir==='rtl';
+ const font=`${S.weight} ${f.toFixed(1)}px ${FONTS_CANVAS[S.font]||FONTS_CANVAS.sans}`;cx.font=font;
+ const fits=s=>cx.measureText(s).width<=maxW,lines=[];
+ for(const para of textOf(cur()).split('\n')){
+  if(!para.trim()){lines.push('');continue}
+  let line='';
+  for(const w of para.split(/ +/)){
+   const s=line?line+' '+w:w;
+   if(fits(s)){line=s;continue}
+   if(line)lines.push(line);
+   if(fits(w)){line=w;continue}
+   let part='';for(const ch of w){if(fits(part+ch))part+=ch;else{if(part)lines.push(part);part=ch}}
+   line=part;
+  }
+  lines.push(line);
+ }
+ burn={lines,f,lh,font,rtl,x:S.align==='center'?W/2:rtl?(W+maxW)/2:(W-maxW)/2};
+}
+function drawBurn(W,H){
+ const b=burn,p=maxPos?pos/maxPos:0,y0=H*S.guide/100-p*Math.max(0,b.lines.length-1)*b.lh;
+ cx.save();cx.font=b.font;cx.fillStyle=S.color;cx.direction=b.rtl?'rtl':'ltr';cx.textAlign=S.align==='center'?'center':'start';cx.textBaseline='middle';
+ if(S.shadow){cx.shadowColor=isDark(S.color)?'rgba(255,255,255,.85)':'rgba(0,0,0,.85)';cx.shadowBlur=b.f*.18;cx.shadowOffsetY=b.f*.03}
+ for(let i=0;i<b.lines.length;i++){const y=y0+i*b.lh;if(y<-b.lh||y>H+b.lh||!b.lines[i])continue;cx.fillText(b.lines[i],b.x,y)}
+ cx.restore();
+}
+
+/* ---------- 촬영본 ---------- */
+function canShare(tk){
+ if(!navigator.canShare)return false;
+ try{tk.file=tk.file||new File([tk.blob],tk.name,{type:tk.blob.type});return navigator.canShare({files:[tk.file]})}catch(e){return false}
+}
+function showTake(tk){
+ curTake=tk;if(rVid.getAttribute('src')!==tk.url)rVid.src=tk.url;
+ rMeta.textContent=`${t('take',{n:tk.n})} · ${tk.w}×${tk.h} · ${tk.fps}fps · ${mmss(tk.dur)} · ${(tk.blob.size/1048576).toFixed(1)}MB · ${tk.ext.toUpperCase()}`;
+ rShare.hidden=!canShare(tk);
+ rList.innerHTML=takes.length>1?takes.map(x=>`<button class="chip${x===tk?' on':''}" data-n="${x.n}">${esc(t('take',{n:x.n}))} · ${mmss(x.dur)}</button>`).join(''):'';
+}
+
+/* ---------- 시트 ---------- */
+let openId=null;
+function openSheet(id){
+ if(openId===id)return;closeSheet();openId=id;
+ $('#'+id).classList.add('open');
+ scrim.hidden=false;scrim.classList.toggle('clear',id==='sSet');
+ if(id==='sEdit'){fillEditor();if(playing&&!recording)setPlay(false)}
+ if(id==='sSet'){syncUI();updateInfo()}
+}
+function closeSheet(){
+ if(!openId)return;const id=openId;openId=null;
+ $('#'+id).classList.remove('open');scrim.hidden=true;
+ if(id==='sEdit'){saveLib();renderText();relayoutKeep()}
+ if(id==='sRes')rVid.pause();
+ if(id==='sPro'&&proReturn){const r=proReturn;proReturn=null;setTimeout(()=>{if(!openId)openSheet(r)},0)}
+}
+
+/* ---------- 설정 UI ---------- */
+function syncUI(){
+ $$('#sSet [data-k]').forEach(el=>{
+  const k=el.dataset.k,v=S[k];
+  if(el.type==='checkbox')el.checked=!!v;
+  else if(el.type==='range'||el.tagName==='SELECT')el.value=v;
+  else{let any=false;el.querySelectorAll('button[data-val]').forEach(b=>{const on=String(v).toUpperCase()===b.dataset.val.toUpperCase();b.classList.toggle('on',on);any=any||on});const lb=el.querySelector('label');lb&&lb.classList.toggle('on',!any)}
+ });
+ $$('#sSet [data-o]').forEach(o=>o.textContent=FMT[o.dataset.o](S[o.dataset.o]));
+ colorIn.value=/^#[0-9a-f]{6}$/i.test(S.color)?S.color.toLowerCase():'#ffffff';
+ $$('#sSet .cvonly').forEach(el=>el.hidden=S.mode!=='canvas');
+ $$('#sSet .camk').forEach(el=>el.classList.toggle('locked',recording));
+}
+function set(k,v){
+ if(recording&&LOCK.includes(k)){toast(t('tLocked'));syncUI();return}
+ if(!isPro()&&needsPro(k,v)){toast(t('tProOnly'));openPro();syncUI();return}
+ if(S[k]===v)return;
+ S[k]=v;saveS();syncUI();applyStyle();
+ if(RELAYOUT.includes(k)){relayoutKeep();if(k==='font'&&document.fonts)document.fonts.load(`${S.weight} 40px ${FONTS_CANVAS[S.font]}`,'가나다Abc').then(relayoutKeep).catch(()=>{})}
+ else render(true);
+ if(RESTART.includes(k)&&camOn)startCamera();else updateInfo();
+ if(recording&&burn)prepBurn();
+}
+const bumpSpeed=d=>set('speed',clamp(Math.round((S.speed+d)*2)/2,.5,20));
+sSet.addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(k&&el.type==='range')set(k,+el.value)});
+sSet.addEventListener('change',e=>{const el=e.target,k=el.dataset.k;if(!k)return;if(el.type==='checkbox')set(k,el.checked);else if(el.tagName==='SELECT')set(k,el.value)});
+sSet.addEventListener('click',e=>{const b=e.target.closest('button[data-val]');if(!b)return;const g=b.closest('[data-k]');if(!g)return;const v=b.dataset.val;set(g.dataset.k,/^\d+(\.\d+)?$/.test(v)?+v:v)});
+colorIn.addEventListener('input',()=>set('color',colorIn.value.toUpperCase()));
+$('#colorLbl').addEventListener('click',e=>{if(!isPro()){e.preventDefault();toast(t('tProOnly'));openPro()}},true);
+
+/* ---------- Pro 안내 ---------- */
+let proReturn=null;
+function renderPro(){
+ const pro=isPro();
+ document.body.classList.toggle('is-pro',pro);
+ const rows=[[t('res'),'1080p','4K'],[t('fps'),'30fps','60fps'],[t('quality'),t('qHigh'),t('qMax')],[t('rowExact'),'—','✓'],
+  [t('rowScripts'),String(FREE.scripts),t('unlimited')],[t('rowColor'),t('c7'),t('cAll')],[t('mirrorText'),'—','✓'],[t('rowSoon'),'—','✓']];
+ $('#cmpBody').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+ $('#proPrice').textContent=t('proPrice',PRICE);
+ const pb=$('#proBuy'),note=$('#proBuyNote');
+ if(pro){pb.textContent=t('proActive');pb.disabled=true;note.textContent=''}
+ else if(CHECKOUT_URL){pb.textContent=t('proBuy');pb.disabled=false;note.textContent=''}
+ else{pb.textContent=t('proSoon');pb.disabled=true;note.textContent=t('proSoonNote')}
+ $('#proChip').textContent=pro?'PRO ✓':'PRO';
+}
+function openPro(){proReturn=openId==='sSet'?'sSet':null;renderPro();openSheet('sPro')}
+function canAddScript(){if(isPro()||lib.length<FREE.scripts)return true;toast(t('tScriptLimit',{n:FREE.scripts}));openPro();return false}
+$('#proBuy').addEventListener('click',()=>{if(CHECKOUT_URL&&!isPro())location.href=CHECKOUT_URL});
+$('#proChip').addEventListener('click',openPro);
+
+/* ---------- 대본 편집 ---------- */
+function fillEditor(){
+ eSel.innerHTML=lib.map(s=>`<option value="${esc(s.id)}">${esc(titleOf(s)||t('untitled'))}</option>`).join('');
+ eSel.value=cur().id;eTitle.value=titleOf(cur());eText.value=textOf(cur());stats();
+}
+function stats(){
+ const tx=eText.value,[u,r]=RATE[LANG]||['w',150];
+ const n=u==='c'?tx.replace(/\s/g,'').length:(tx.trim()?tx.trim().split(/\s+/).length:0);
+ eStat.textContent=t('stats',{n:n.toLocaleString(HTML_LANG[LANG]),r,d:n?kDur(n/r*60):kDur(0)});
+}
+eTitle.addEventListener('input',()=>{const s=cur();own(s);s.title=eTitle.value;const o=eSel.selectedOptions[0];if(o)o.textContent=eTitle.value||t('untitled');saveLibSoon()});
+eText.addEventListener('input',()=>{const s=cur();own(s);s.text=eText.value;stats();saveLibSoon()});
+eSel.addEventListener('change',()=>{curId=eSel.value;pos=0;saveLib();fillEditor()});
+$('#eNew').addEventListener('click',()=>{if(!canAddScript())return;const s={id:uid(),title:t('newScript'),text:''};lib.unshift(s);curId=s.id;pos=0;saveLib();fillEditor();eText.focus()});
+$('#eImp').addEventListener('click',()=>{if(canAddScript())fileIn.click()});
+$('#eExp').addEventListener('click',()=>{
+ const s=cur(),b=new Blob(['﻿'+textOf(s)],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
+ a.href=u;a.download=(titleOf(s)||'script').replace(/[\\/:*?"<>|]/g,'_')+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+});
+$('#eDone').addEventListener('click',()=>{pos=0;closeSheet()});
+function twoTap(btn,msgKey,fn){
+ let armed=0;
+ btn.addEventListener('click',()=>{
+  if(armed){clearTimeout(armed);armed=0;btn.classList.remove('armed');fn();return}
+  btn.classList.add('armed');toast(t(msgKey));armed=setTimeout(()=>{armed=0;btn.classList.remove('armed')},3000);
+ });
+}
+twoTap($('#eDel'),'tDelScript',()=>{
+ lib=lib.filter(s=>s!==cur());if(!lib.length)lib=[{id:uid(),title:t('newScript'),text:''}];
+ curId=lib[0].id;pos=0;saveLib();fillEditor();toast(t('tDeleted'));
+});
+async function decodeTxt(f){
+ const u=new Uint8Array(await f.arrayBuffer());
+ if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u.subarray(2));
+ if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder('utf-16be').decode(u.subarray(2));
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(u).replace(/^﻿/,'')}
+ catch(e){const fb={ko:'euc-kr',zh:'gb18030',ar:'windows-1256'}[LANG]||'windows-1252';try{return new TextDecoder(fb).decode(u)}catch(e2){return new TextDecoder().decode(u)}}
+}
+async function importFile(f){
+ if(!/\.txt$/i.test(f.name)&&f.type&&!f.type.startsWith('text/')){toast(t('tTxtOnly'));return}
+ if(!canAddScript())return;
+ try{
+  const text=(await decodeTxt(f)).replace(/\r\n?/g,'\n');
+  const s={id:uid(),title:f.name.replace(/\.[^.]+$/,'')||t('importedTitle'),text};
+  lib.unshift(s);curId=s.id;pos=0;saveLib();renderText();relayoutKeep();
+  if(openId==='sEdit')fillEditor();
+  toast(t('tImported',{t:s.title}));
+ }catch(e){toast(t('tReadFail'))}
+}
+fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(f)importFile(f);fileIn.value=''});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)importFile(f)});
+
+/* ---------- 언어 적용 ---------- */
+function fillLangSelects(){
+ $$('.langSel').forEach(sel=>{sel.innerHTML=LANGS.map(([c,n])=>`<option value="${c}" lang="${HTML_LANG[c]}">${esc(n)}</option>`).join('');sel.value=LANG});
+}
+function applyLang(){
+ root.lang=HTML_LANG[LANG];root.dir=LANG==='ar'?'rtl':'ltr';
+ $$('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+ $$('[data-ta]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.ta)));
+ $$('[data-tp]').forEach(el=>el.setAttribute('placeholder',t(el.dataset.tp)));
+ $$('[data-tt]').forEach(el=>el.setAttribute('title',t(el.dataset.tt)));
+ $$('.cdn').forEach(b=>b.textContent=t('secN',{n:b.dataset.val}));
+ $('#sEdit').setAttribute('aria-label',t('script'));sSet.setAttribute('aria-label',t('settings'));$('#sRes').setAttribute('aria-label',t('takes'));
+ $$('.langp .lc').forEach(el=>el.textContent=LANG.toUpperCase());
+ $$('.langSel').forEach(sel=>sel.value=LANG);
+ document.title=t('metaTitle');
+ const md=document.querySelector('meta[name=description]');if(md)md.setAttribute('content',t('metaDesc'));
+ if(gCam.disabled)gCam.textContent=t('starting');
+ gateWarn();
+ renderText();setPlay(playing);uiRec();updateInfo();listDevices();
+ if(lastErr!==undefined&&!camOn&&!$('#camMsg').hidden)showCamMsg(camErr(lastErr)+(lastErr&&lastErr.name?` [${lastErr.name}]`:''));
+ if(openId==='sEdit')fillEditor();
+ if(curTake&&openId==='sRes')showTake(curTake);
+ renderPro();
+ relayoutKeep();
+}
+function setLang(l){
+ if(!I18N[l]||l===LANG)return;
+ LANG=l;LS.set('pc.lang',l);applyLang();
+ try{const base=new URL(root.dataset.root||'./',location.href);if(base.protocol.startsWith('http'))history.replaceState(null,'',base.pathname+l+'/'+location.hash)}catch(e){}
+}
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('langSel'))setLang(e.target.value)});
+
+/* ---------- 화면 꺼짐 방지 ---------- */
+let wl=null,wantAwake=false;
+async function keepAwake(on){
+ wantAwake=on;
+ try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'){if(wantAwake)keepAwake(true);if(recording&&useCv)toast(t('tHidden'))}
+});
+
+/* ---------- 입력 ---------- */
+let dragging=false,dY=0,dPos=0,moved=false;
+vp.addEventListener('pointerdown',e=>{if(e.button>0)return;dragging=true;moved=false;dY=e.clientY;dPos=pos;try{vp.setPointerCapture(e.pointerId)}catch(_){}});
+vp.addEventListener('pointermove',e=>{
+ if(!dragging)return;const dy=e.clientY-dY;
+ if(!moved&&Math.abs(dy)>8){moved=true;jumpT=null;vp.classList.add('drag')}
+ if(moved){pos=clamp(dPos-dy,0,maxPos);render()}
+});
+const endDrag=e=>{if(!dragging)return;dragging=false;vp.classList.remove('drag');if(!moved&&e.type==='pointerup')togglePlay()};
+vp.addEventListener('pointerup',endDrag);vp.addEventListener('pointercancel',endDrag);
+vp.addEventListener('wheel',e=>{e.preventDefault();jumpT=null;pos=clamp(pos+e.deltaY*.6,0,maxPos);render()},{passive:false});
+vp.addEventListener('contextmenu',e=>e.preventDefault());
+function hold(btn,fn){
+ let t1=0,t2=0;const stop=()=>{clearTimeout(t1);clearInterval(t2)};
+ btn.addEventListener('pointerdown',e=>{if(e.button>0)return;fn();stop();t1=setTimeout(()=>{t2=setInterval(fn,110)},420)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop));
+ btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}});
+}
+hold($('#spdDn'),()=>bumpSpeed(-.5));hold($('#spdUp'),()=>bumpSpeed(.5));
+$('#toStart').addEventListener('click',toStart);
+bPlay.addEventListener('click',togglePlay);
+bRec.addEventListener('click',toggleRec);
+bFlip.addEventListener('click',async()=>{if(recording)return;S.facing=S.facing==='user'?'environment':'user';S.camId='';saveS();syncUI();await startCamera()});
+$('#bScript').addEventListener('click',()=>openSheet('sEdit'));
+$('#ttl').addEventListener('click',()=>openSheet('sEdit'));
+$('#bSet').addEventListener('click',()=>openId==='sSet'?closeSheet():openSheet('sSet'));
+scrim.addEventListener('click',closeSheet);
+$$('[data-close]').forEach(b=>b.addEventListener('click',closeSheet));
+$('#camRetry').addEventListener('click',()=>startCamera());
+takesBtn.addEventListener('click',()=>{if(takes.length){showTake(takes.includes(curTake)?curTake:takes[0]);openSheet('sRes')}});
+rList.addEventListener('click',e=>{const b=e.target.closest('[data-n]');const tk=b&&takes.find(x=>String(x.n)===b.dataset.n);if(tk)showTake(tk)});
+$('#rSave').addEventListener('click',()=>{
+ const tk=curTake;if(!tk)return;const a=document.createElement('a');a.href=tk.url;a.download=tk.name;document.body.appendChild(a);a.click();a.remove();tk.saved=true;toast(t('tSaving'));
+});
+rShare.addEventListener('click',async()=>{
+ const tk=curTake;if(!tk)return;
+ try{await navigator.share({files:[tk.file],title:tk.name});tk.saved=true}catch(e){if(e.name!=='AbortError')toast(t('tShareFail'))}
+});
+twoTap($('#rDel'),'tDelTake',()=>{
+ const tk=curTake;if(!tk)return;URL.revokeObjectURL(tk.url);takes=takes.filter(x=>x!==tk);takesN.textContent=takes.length;
+ if(!takes.length){takesBtn.hidden=true;curTake=null;rVid.removeAttribute('src');closeSheet()}else showTake(takes[0]);
+});
+twoTap($('#resetS'),'tReset',()=>{
+ const restart=RESTART.some(k=>S[k]!==DEF[k]);S=Object.assign({},DEF);saveS();applyStyle();syncUI();relayoutKeep();
+ if(restart&&camOn)startCamera();else updateInfo();toast(t('tResetDone'));
+});
+const fsBtn=$('#fsBtn');
+if(!document.documentElement.requestFullscreen)fsBtn.hidden=true;
+fsBtn.addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>toast(t('tNoFs')))});
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(counting)endCd(false);else closeSheet();return}
+ if(!gate.hidden||openId||e.target.closest('input,textarea,select'))return;
+ if((e.code==='Space'||e.key==='Enter')&&e.target.closest('button'))return;
+ switch(e.code){
+  case 'Space':e.preventDefault();togglePlay();break;
+  case 'ArrowUp':e.preventDefault();bumpSpeed(.5);break;
+  case 'ArrowDown':e.preventDefault();bumpSpeed(-.5);break;
+  case 'ArrowRight':e.preventDefault();jump(1);break;
+  case 'ArrowLeft':e.preventDefault();jump(-1);break;
+  case 'PageDown':e.preventDefault();jump(3);break;
+  case 'PageUp':e.preventDefault();jump(-3);break;
+  case 'Home':e.preventDefault();toStart();break;
+  case 'KeyR':toggleRec();break;
+ }
+});
+document.addEventListener('pointerdown',()=>{if(actx&&actx.state!=='running')actx.resume().catch(()=>{})},{passive:true});
+let rT=0;
+addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{relayoutKeep();updateInfo()},80)});
+cam.addEventListener('resize',updateInfo);
+addEventListener('beforeunload',e=>{if(recording||takes.some(x=>!x.saved)){e.preventDefault();e.returnValue=''}});
+
+/* ---------- 메인 루프 ---------- */
+let last=performance.now(),lastMeter=0;
+function tick(now){
+ const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+ vel+=((playing?pps():0)-vel)*Math.min(1,dt*4);
+ if(!dragging){
+  if(jumpT!=null){pos+=(jumpT-pos)*Math.min(1,dt*10);if(Math.abs(jumpT-pos)<.5){pos=jumpT;jumpT=null}render()}
+  else if(vel>.02){pos+=vel*dt;if(pos>=maxPos){pos=maxPos;vel=0;if(playing)reachedEnd()}render()}
+ }
+ if(recording&&now-lastRecUI>250){lastRecUI=now;recTime.textContent=clock((now-recStart)/1000)}
+ if(an&&now-lastMeter>70){
+  lastMeter=now;an.getByteTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++){const x=(abuf[i]-128)/128;s+=x*x}
+  const lv=Math.min(1,Math.sqrt(s/abuf.length)*5);meterI.style.transform=`scaleX(${lv.toFixed(2)})`;meterI.style.background=lv>.9?'#FF453A':'#34C759';
+ }
+ requestAnimationFrame(tick);
+}
+
+/* ---------- 시작 화면 ---------- */
+const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(|DaumApps|everytimeApp|WeChat|MicroMessenger/i.test(navigator.userAgent);
+function gateWarn(){
+ let w='';
+ if(!isSecureContext)w=t('warnHttps');
+ else if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)w=t('warnNoApi');
+ else if(inApp)w=t('warnInApp');
+ gWarn.textContent=w;gWarn.hidden=!w;
+}
+gCam.addEventListener('click',async()=>{
+ gCam.disabled=true;gCam.textContent=t('starting');
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume().catch(()=>{})}catch(e){}
+ await startCamera();gate.hidden=true;keepAwake(true);relayoutKeep();
+});
+$('#gNo').addEventListener('click',()=>{gate.hidden=true;if(!isSecureContext)showCamMsg(camErr(null));keepAwake(true);relayoutKeep()});
+
+$$('link[href]').forEach(l=>{try{l.href=l.href}catch(e){}}); // 언어 경로로 주소가 바뀌어도 아이콘·매니페스트 경로 유지
+fillLangSelects();applyLang();applyStyle();syncUI();layout();setPlay(false);
+if(proPreviewJustOn)setTimeout(()=>toast(t('proPreviewOn')),700);
+if(document.fonts)document.fonts.ready.then(relayoutKeep);
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
