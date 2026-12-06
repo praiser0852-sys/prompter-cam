@@ -1,6 +1,6 @@
 # PrompterCam
 
-A teleprompter that runs in the browser. The script scrolls over the live selfie camera so you can read naturally and record in one take. 8 languages, installable as an app (PWA), hosted on Cloudflare Pages.
+A teleprompter that runs in the browser. The script scrolls over the live selfie camera so you can read naturally and record in one take. 8 languages, installable as an app (PWA), hosted on Cloudflare.
 
 셀카 화면 위로 대본이 흐르는 웹 텔레프롬프터입니다. 설치 없이 브라우저에서 읽고 바로 녹화합니다.
 
@@ -32,7 +32,7 @@ Planned pricing: $3.99/month · $24.99/year · $39.99 lifetime.
 ```
 src/app.html      app template (UI, styles, logic)
 src/i18n.json     all text in 8 languages: en, zh, es, ar (RTL), id, pt, fr, ko
-build.py          builds site/  →  python3 build.py https://promptercam.pages.dev/
+build.py          builds site/  →  python3 build.py https://prompter-cam.praiser0852.workers.dev/
 site/             deployable output (committed)
   index.html        auto-detects the visitor's language
   en/ zh/ es/ ar/ id/ pt/ fr/ ko/   one page per language (SEO, hreflang)
@@ -41,14 +41,14 @@ site/             deployable output (committed)
 
 Each page is one self-contained HTML file. `build.py` needs Python 3 and Pillow.
 
-## Deploy on Cloudflare Pages
+## Deploy on Cloudflare (Workers static assets)
 
-1. Cloudflare dashboard → **Workers & Pages** → **Create application** → **Pages** → **Connect to Git**.
-2. Pick `praiser0852-sys/prompter-cam`.
-3. Project name `promptercam`, production branch `main`.
-4. Framework preset **None**, build command **empty** (or `exit 0`), build output directory **`site`**.
-5. **Save and Deploy** → `https://promptercam.pages.dev`.
+`wrangler.jsonc` serves the `site/` folder as static assets.
 
-Every push to `main` redeploys automatically. If the project gets a different address, rebuild with that address (`python3 build.py <url>`) so canonical links and the sitemap point to it.
+1. Cloudflare dashboard → **Workers & Pages** → **Create application** → **Import a repository** → `praiser0852-sys/prompter-cam`.
+2. Project name `prompter-cam` (must match `name` in `wrangler.jsonc`), build command empty, deploy command `npx wrangler deploy`.
+3. **Deploy** → `https://prompter-cam.praiser0852.workers.dev`.
+
+Every push to `main` redeploys automatically. If the site moves to another address (e.g. a custom domain), rebuild with it (`python3 build.py <url>`) so canonical links and the sitemap point there.
 
 The camera only works over **https**, which Cloudflare provides.
