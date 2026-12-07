@@ -195,7 +195,8 @@
 "legalTerms": "이용약관",
 "legalPrivacy": "개인정보처리방침",
 "legalRefund": "환불정책",
-"proLegal": "결제와 영수증은 판매 대행사 Paddle이 처리해요."
+"proLegal": "결제와 영수증은 판매 대행사 Paddle이 처리해요.",
+"tShareSaved": "공유가 안 돼서 파일로 저장했어요. 갤러리나 다운로드 폴더에서 보내 주세요."
 },
 "en": {
 "appName": "PrompterCam",
@@ -393,7 +394,8 @@
 "legalTerms": "Terms of Service",
 "legalPrivacy": "Privacy Policy",
 "legalRefund": "Refund Policy",
-"proLegal": "Payments and receipts are handled by our reseller, Paddle."
+"proLegal": "Payments and receipts are handled by our reseller, Paddle.",
+"tShareSaved": "Sharing didn't work, so the video was saved instead. Send it from your gallery or Downloads."
 },
 "zh": {
 "appName": "PrompterCam",
@@ -591,7 +593,8 @@
 "legalTerms": "服务条款",
 "legalPrivacy": "隐私政策",
 "legalRefund": "退款政策",
-"proLegal": "付款和收据由我们的经销商 Paddle 处理。"
+"proLegal": "付款和收据由我们的经销商 Paddle 处理。",
+"tShareSaved": "无法分享，已改为保存视频。请从相册或下载文件夹发送。"
 },
 "es": {
 "appName": "PrompterCam",
@@ -789,7 +792,8 @@
 "legalTerms": "Términos del servicio",
 "legalPrivacy": "Política de privacidad",
 "legalRefund": "Política de reembolso",
-"proLegal": "Los pagos y recibos los gestiona nuestro revendedor, Paddle."
+"proLegal": "Los pagos y recibos los gestiona nuestro revendedor, Paddle.",
+"tShareSaved": "No se pudo compartir, así que guardamos el video. Envíalo desde la galería o Descargas."
 },
 "ar": {
 "appName": "PrompterCam",
@@ -987,7 +991,8 @@
 "legalTerms": "شروط الخدمة",
 "legalPrivacy": "سياسة الخصوصية",
 "legalRefund": "سياسة الاسترداد",
-"proLegal": "تتولى Paddle، الموزّع المعتمد لدينا، معالجة المدفوعات والإيصالات."
+"proLegal": "تتولى Paddle، الموزّع المعتمد لدينا، معالجة المدفوعات والإيصالات.",
+"tShareSaved": "تعذّرت المشاركة، لذا حفظنا الفيديو. أرسله من المعرض أو مجلد التنزيلات."
 },
 "id": {
 "appName": "PrompterCam",
@@ -1185,7 +1190,8 @@
 "legalTerms": "Ketentuan Layanan",
 "legalPrivacy": "Kebijakan Privasi",
 "legalRefund": "Kebijakan Pengembalian Dana",
-"proLegal": "Pembayaran dan tanda terima diproses oleh reseller kami, Paddle."
+"proLegal": "Pembayaran dan tanda terima diproses oleh reseller kami, Paddle.",
+"tShareSaved": "Gagal membagikan, jadi video disimpan. Kirim dari galeri atau folder Download."
 },
 "pt": {
 "appName": "PrompterCam",
@@ -1383,7 +1389,8 @@
 "legalTerms": "Termos de Serviço",
 "legalPrivacy": "Política de Privacidade",
 "legalRefund": "Política de Reembolso",
-"proLegal": "Pagamentos e recibos são processados pela nossa revendedora, a Paddle."
+"proLegal": "Pagamentos e recibos são processados pela nossa revendedora, a Paddle.",
+"tShareSaved": "Não deu para compartilhar, então o vídeo foi salvo. Envie pela galeria ou pela pasta Downloads."
 },
 "fr": {
 "appName": "PrompterCam",
@@ -1581,7 +1588,8 @@
 "legalTerms": "Conditions d’utilisation",
 "legalPrivacy": "Politique de confidentialité",
 "legalRefund": "Politique de remboursement",
-"proLegal": "Les paiements et les reçus sont gérés par notre revendeur, Paddle."
+"proLegal": "Les paiements et les reçus sont gérés par notre revendeur, Paddle.",
+"tShareSaved": "Le partage n’a pas fonctionné, la vidéo a donc été enregistrée. Envoyez-la depuis la galerie ou Téléchargements."
 },
 "ja": {
 "appName": "PrompterCam",
@@ -1779,7 +1787,8 @@
 "legalTerms": "利用規約",
 "legalPrivacy": "プライバシーポリシー",
 "legalRefund": "返金ポリシー",
-"proLegal": "お支払いと領収書は販売代理店の Paddle が処理します。"
+"proLegal": "お支払いと領収書は販売代理店の Paddle が処理します。",
+"tShareSaved": "共有できなかったため、動画を保存しました。ギャラリーかダウンロードフォルダから送ってください。"
 },
 "ru": {
 "appName": "PrompterCam",
@@ -1977,6 +1986,7 @@
 "legalTerms": "Условия использования",
 "legalPrivacy": "Политика конфиденциальности",
 "legalRefund": "Политика возврата",
-"proLegal": "Платежи и чеки обрабатывает наш реселлер Paddle."
+"proLegal": "Платежи и чеки обрабатывает наш реселлер Paddle.",
+"tShareSaved": "Поделиться не получилось, поэтому видео сохранено. Отправьте его из галереи или папки «Загрузки»."
 }
 }

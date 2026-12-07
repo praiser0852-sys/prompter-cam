@@ -791,10 +791,17 @@ function drawBurn(W,H){
 }
 
 /* ---------- 촬영본 ---------- */
-function canShare(tk){
- if(!navigator.canShare)return false;
- try{tk.file=tk.file||new File([tk.blob],tk.name,{type:tk.blob.type});return navigator.canShare({files:[tk.file]})}catch(e){return false}
+// 공유용 파일: 'video/mp4;codecs=…'처럼 코덱이 붙은 형식은 안드로이드 공유가 거부하므로 기본 형식만 씁니다
+function shareFile(tk){
+ const type=(tk.blob.type||'').split(';')[0].trim()||(tk.ext==='mp4'?'video/mp4':'video/webm');
+ if(!tk.file||tk.file.type!==type)tk.file=new File([tk.blob],tk.name,{type});
+ return tk.file;
 }
+function canShare(tk){
+ if(!navigator.canShare||!navigator.share)return false;
+ try{return navigator.canShare({files:[shareFile(tk)]})}catch(e){return false}
+}
+function saveTake(tk){const a=document.createElement('a');a.href=tk.url;a.download=tk.name;document.body.appendChild(a);a.click();a.remove();tk.saved=true}
 function showTake(tk){
  curTake=tk;if(rVid.getAttribute('src')!==tk.url)rVid.src=tk.url;
  rMeta.textContent=`${t('take',{n:tk.n})} · ${tk.w}×${tk.h} · ${tk.fps}fps · ${mmss(tk.dur)} · ${(tk.blob.size/1048576).toFixed(1)}MB · ${tk.ext.toUpperCase()}`;
@@ -1088,12 +1095,15 @@ $$('[data-close]').forEach(b=>b.addEventListener('click',closeSheet));
 $('#camRetry').addEventListener('click',()=>startCamera());
 takesBtn.addEventListener('click',()=>{if(takes.length){showTake(takes.includes(curTake)?curTake:takes[0]);openSheet('sRes')}});
 rList.addEventListener('click',e=>{const b=e.target.closest('[data-n]');const tk=b&&takes.find(x=>String(x.n)===b.dataset.n);if(tk)showTake(tk)});
-$('#rSave').addEventListener('click',()=>{
- const tk=curTake;if(!tk)return;const a=document.createElement('a');a.href=tk.url;a.download=tk.name;document.body.appendChild(a);a.click();a.remove();tk.saved=true;toast(t('tSaving'));
-});
+$('#rSave').addEventListener('click',()=>{const tk=curTake;if(!tk)return;saveTake(tk);toast(t('tSaving'))});
 rShare.addEventListener('click',async()=>{
  const tk=curTake;if(!tk)return;
- try{await navigator.share({files:[tk.file],title:tk.name});tk.saved=true}catch(e){if(e.name!=='AbortError')toast(t('tShareFail'))}
+ try{await navigator.share({files:[shareFile(tk)]});tk.saved=true}
+ catch(e){
+  if(e.name==='AbortError')return;            // 사용자가 공유창을 닫음
+  console.warn('share failed',e.name,e.message);
+  saveTake(tk);toast(t('tShareSaved'),6000);   // 공유가 막히면 파일로 저장
+ }
 });
 twoTap($('#rDel'),'tDelTake',()=>{
  const tk=curTake;if(!tk)return;URL.revokeObjectURL(tk.url);takes=takes.filter(x=>x!==tk);takesN.textContent=takes.length;
