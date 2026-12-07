@@ -195,9 +195,17 @@
 "legalTerms": "이용약관",
 "legalPrivacy": "개인정보처리방침",
 "legalRefund": "환불정책",
-"proLegal": "결제와 영수증은 판매 대행사 Paddle이 처리해요.",
+"proLegal": "결제·청구·환불은 Paddle(Paddle.com Market Ltd)이 판매 대행(Merchant of Record)으로 처리해요.",
 "tShareSaved": "공유가 안 돼서 파일로 저장했어요. 갤러리나 다운로드 폴더에서 보내 주세요.",
-"yearNote": "월 {pm} 꼴, {d}% 할인"
+"yearNote": "월 {pm} 꼴, {d}% 할인",
+"sellerIndividual": "개인 판매자",
+"sellerBusiness": "사업자",
+"sellerContact": "문의: {email}",
+"repL": "대표",
+"bizNoL": "사업자등록번호",
+"mailOrderL": "통신판매업 신고번호",
+"addrL": "주소",
+"phoneL": "전화"
 },
 "en": {
 "appName": "PrompterCam",
@@ -395,9 +403,17 @@
 "legalTerms": "Terms of Service",
 "legalPrivacy": "Privacy Policy",
 "legalRefund": "Refund Policy",
-"proLegal": "Payments and receipts are handled by our reseller, Paddle.",
+"proLegal": "Payments, billing and refunds are handled by Paddle (Paddle.com Market Ltd) as our Merchant of Record.",
 "tShareSaved": "Sharing didn't work, so the video was saved instead. Send it from your gallery or Downloads.",
-"yearNote": "{pm}/mo · save {d}%"
+"yearNote": "{pm}/mo · save {d}%",
+"sellerIndividual": "Individual seller",
+"sellerBusiness": "Registered business",
+"sellerContact": "Contact: {email}",
+"repL": "Representative",
+"bizNoL": "Business reg. no.",
+"mailOrderL": "Mail-order reg. no.",
+"addrL": "Address",
+"phoneL": "Phone"
 },
 "zh": {
 "appName": "PrompterCam",
@@ -595,9 +611,17 @@
 "legalTerms": "服务条款",
 "legalPrivacy": "隐私政策",
 "legalRefund": "退款政策",
-"proLegal": "付款和收据由我们的经销商 Paddle 处理。",
+"proLegal": "付款、账单和退款由 Paddle（Paddle.com Market Ltd）作为记录商户（Merchant of Record）代为处理。",
 "tShareSaved": "无法分享，已改为保存视频。请从相册或下载文件夹发送。",
-"yearNote": "每月仅 {pm} · 省 {d}%"
+"yearNote": "每月仅 {pm} · 省 {d}%",
+"sellerIndividual": "个人卖家",
+"sellerBusiness": "注册企业",
+"sellerContact": "联系：{email}",
+"repL": "负责人",
+"bizNoL": "营业登记号",
+"mailOrderL": "通信销售业申报号",
+"addrL": "地址",
+"phoneL": "电话"
 },
 "es": {
 "appName": "PrompterCam",
@@ -795,9 +819,17 @@
 "legalTerms": "Términos del servicio",
 "legalPrivacy": "Política de privacidad",
 "legalRefund": "Política de reembolso",
-"proLegal": "Los pagos y recibos los gestiona nuestro revendedor, Paddle.",
+"proLegal": "Los pagos, la facturación y los reembolsos los gestiona Paddle (Paddle.com Market Ltd) como Merchant of Record (vendedor registrado).",
 "tShareSaved": "No se pudo compartir, así que guardamos el video. Envíalo desde la galería o Descargas.",
-"yearNote": "{pm}/mes · ahorra un {d} %"
+"yearNote": "{pm}/mes · ahorra un {d} %",
+"sellerIndividual": "Vendedor particular",
+"sellerBusiness": "Empresa registrada",
+"sellerContact": "Contacto: {email}",
+"repL": "Representante",
+"bizNoL": "N.º de registro mercantil",
+"mailOrderL": "N.º de registro de venta a distancia",
+"addrL": "Dirección",
+"phoneL": "Teléfono"
 },
 "ar": {
 "appName": "PrompterCam",
@@ -995,9 +1027,17 @@
 "legalTerms": "شروط الخدمة",
 "legalPrivacy": "سياسة الخصوصية",
 "legalRefund": "سياسة الاسترداد",
-"proLegal": "تتولى Paddle، الموزّع المعتمد لدينا، معالجة المدفوعات والإيصالات.",
+"proLegal": "تتولى Paddle (Paddle.com Market Ltd) بصفتها البائع المسجّل (Merchant of Record) معالجة المدفوعات والفواتير والمبالغ المستردة.",
 "tShareSaved": "تعذّرت المشاركة، لذا حفظنا الفيديو. أرسله من المعرض أو مجلد التنزيلات.",
-"yearNote": "{pm} شهريًا · وفّر {d}%"
+"yearNote": "{pm} شهريًا · وفّر {d}%",
+"sellerIndividual": "بائع فردي",
+"sellerBusiness": "نشاط تجاري مسجّل",
+"sellerContact": "للتواصل: {email}",
+"repL": "الممثل",
+"bizNoL": "رقم السجل التجاري",
+"mailOrderL": "رقم تسجيل البيع عن بُعد",
+"addrL": "العنوان",
+"phoneL": "الهاتف"
 },
 "id": {
 "appName": "PrompterCam",
@@ -1195,9 +1235,17 @@
 "legalTerms": "Ketentuan Layanan",
 "legalPrivacy": "Kebijakan Privasi",
 "legalRefund": "Kebijakan Pengembalian Dana",
-"proLegal": "Pembayaran dan tanda terima diproses oleh reseller kami, Paddle.",
+"proLegal": "Pembayaran, penagihan, dan pengembalian dana ditangani oleh Paddle (Paddle.com Market Ltd) sebagai Merchant of Record kami.",
 "tShareSaved": "Gagal membagikan, jadi video disimpan. Kirim dari galeri atau folder Download.",
-"yearNote": "{pm}/bulan · hemat {d}%"
+"yearNote": "{pm}/bulan · hemat {d}%",
+"sellerIndividual": "Penjual perorangan",
+"sellerBusiness": "Usaha terdaftar",
+"sellerContact": "Kontak: {email}",
+"repL": "Penanggung jawab",
+"bizNoL": "No. registrasi usaha",
+"mailOrderL": "No. registrasi penjualan jarak jauh",
+"addrL": "Alamat",
+"phoneL": "Telepon"
 },
 "pt": {
 "appName": "PrompterCam",
@@ -1395,9 +1443,17 @@
 "legalTerms": "Termos de Serviço",
 "legalPrivacy": "Política de Privacidade",
 "legalRefund": "Política de Reembolso",
-"proLegal": "Pagamentos e recibos são processados pela nossa revendedora, a Paddle.",
+"proLegal": "Pagamentos, cobranças e reembolsos são processados pela Paddle (Paddle.com Market Ltd), nossa Merchant of Record.",
 "tShareSaved": "Não deu para compartilhar, então o vídeo foi salvo. Envie pela galeria ou pela pasta Downloads.",
-"yearNote": "{pm}/mês · economize {d}%"
+"yearNote": "{pm}/mês · economize {d}%",
+"sellerIndividual": "Vendedor pessoa física",
+"sellerBusiness": "Empresa registrada",
+"sellerContact": "Contato: {email}",
+"repL": "Responsável",
+"bizNoL": "Nº de registro empresarial",
+"mailOrderL": "Nº de registro de venda a distância",
+"addrL": "Endereço",
+"phoneL": "Telefone"
 },
 "fr": {
 "appName": "PrompterCam",
@@ -1595,9 +1651,17 @@
 "legalTerms": "Conditions d’utilisation",
 "legalPrivacy": "Politique de confidentialité",
 "legalRefund": "Politique de remboursement",
-"proLegal": "Les paiements et les reçus sont gérés par notre revendeur, Paddle.",
+"proLegal": "Les paiements, la facturation et les remboursements sont gérés par Paddle (Paddle.com Market Ltd), notre Merchant of Record (vendeur officiel).",
 "tShareSaved": "Le partage n’a pas fonctionné, la vidéo a donc été enregistrée. Envoyez-la depuis la galerie ou Téléchargements.",
-"yearNote": "{pm}/mois · −{d} %"
+"yearNote": "{pm}/mois · −{d} %",
+"sellerIndividual": "Vendeur particulier",
+"sellerBusiness": "Entreprise enregistrée",
+"sellerContact": "Contact : {email}",
+"repL": "Représentant",
+"bizNoL": "N° d’immatriculation",
+"mailOrderL": "N° de déclaration de vente à distance",
+"addrL": "Adresse",
+"phoneL": "Téléphone"
 },
 "ja": {
 "appName": "PrompterCam",
@@ -1795,9 +1859,17 @@
 "legalTerms": "利用規約",
 "legalPrivacy": "プライバシーポリシー",
 "legalRefund": "返金ポリシー",
-"proLegal": "お支払いと領収書は販売代理店の Paddle が処理します。",
+"proLegal": "お支払い・請求・返金は、販売代理店（Merchant of Record）である Paddle（Paddle.com Market Ltd）が行います。",
 "tShareSaved": "共有できなかったため、動画を保存しました。ギャラリーかダウンロードフォルダから送ってください。",
-"yearNote": "月あたり {pm}・{d}% お得"
+"yearNote": "月あたり {pm}・{d}% お得",
+"sellerIndividual": "個人販売者",
+"sellerBusiness": "事業者",
+"sellerContact": "お問い合わせ：{email}",
+"repL": "代表者",
+"bizNoL": "事業者登録番号",
+"mailOrderL": "通信販売業届出番号",
+"addrL": "住所",
+"phoneL": "電話"
 },
 "ru": {
 "appName": "PrompterCam",
@@ -1995,8 +2067,16 @@
 "legalTerms": "Условия использования",
 "legalPrivacy": "Политика конфиденциальности",
 "legalRefund": "Политика возврата",
-"proLegal": "Платежи и чеки обрабатывает наш реселлер Paddle.",
+"proLegal": "Платежи, выставление счетов и возвраты обрабатывает Paddle (Paddle.com Market Ltd) в роли продавца (Merchant of Record).",
 "tShareSaved": "Поделиться не получилось, поэтому видео сохранено. Отправьте его из галереи или папки «Загрузки».",
-"yearNote": "{pm} в месяц · скидка {d}%"
+"yearNote": "{pm} в месяц · скидка {d}%",
+"sellerIndividual": "Частный продавец",
+"sellerBusiness": "Зарегистрированная компания",
+"sellerContact": "Связь: {email}",
+"repL": "Представитель",
+"bizNoL": "Рег. номер компании",
+"mailOrderL": "Номер регистрации дистанционной торговли",
+"addrL": "Адрес",
+"phoneL": "Телефон"
 }
 }

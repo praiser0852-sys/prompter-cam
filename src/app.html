@@ -284,6 +284,10 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 .legal{font-size:14px;color:var(--mute);margin:12px 0 0;text-align:center;line-height:1.4}
 .legal a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:12px 6px}
 #gate .legal{margin-top:2px}
+.sellerline{font-size:14px;color:var(--mute);margin:2px 0 0;text-align:center;line-height:1.5;overflow-wrap:anywhere}
+.sellerline b{font-weight:600;color:rgba(255,255,255,.86)}
+.sellerline a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:6px 0}
+.sellerline.mor{margin-top:6px}
 .prolead{margin:2px 0 10px;font-size:15px;color:rgba(255,255,255,.88)}
 .cmp{width:100%;border-collapse:collapse;font-size:14px}
 .cmp th{font-size:13px;color:var(--mute);font-weight:700;text-align:center;padding:6px 4px}
@@ -378,6 +382,8 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <p class="hint ka" data-t="keysHint">%%t:keysHint%%</p>
   <button class="btn danger wide" id="resetS" data-t="reset">%%t:reset%%</button>
   <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
+  <p class="sellerline ka"></p>
+  <p class="sellerline mor ka" data-t="proLegal">%%t:proLegal%%</p>
  </div>
 </section>
 
@@ -395,6 +401,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <p class="hint ka" data-t="proNote">%%t:proNote%%</p>
   <p class="hint ka" data-t="proLegal">%%t:proLegal%%</p>
   <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
+  <p class="sellerline ka"></p>
  </div>
  <footer class="sfoot" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p></footer>
 </section>
@@ -452,6 +459,7 @@ body.is-rec #toast{top:calc(var(--sat) + 104px)}
   <p class="warn ka" id="gWarn" hidden></p>
   <p class="fine ka" data-t="privacy">%%t:privacy%%</p>
   <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
+  <p class="sellerline ka"></p>
  </div>
 </div>
 <div id="toast" class="ka" role="status" aria-live="polite"></div>
@@ -460,6 +468,7 @@ body.is-rec #toast{top:calc(var(--sat) + 104px)}
 <script>
 {
 const I18N=%%I18N%%;
+const SELLER=%%SELLER%%; // 판매자 표시(빌드 때 src/legal/seller.json에서 채움). 빈 선택 항목은 아예 들어오지 않음
 const LANGS=[['en','English'],['zh','简体中文'],['es','Español'],['ar','العربية'],['id','Bahasa Indonesia'],['pt','Português'],['fr','Français'],['ja','日本語'],['ru','Русский'],['ko','한국어']];
 const HTML_LANG={ko:'ko',en:'en',zh:'zh-CN',es:'es',ar:'ar',id:'id',pt:'pt-BR',fr:'fr',ja:'ja',ru:'ru'};
 const RATE={ko:['c',350],zh:['c',250],ja:['c',300],en:['w',150],es:['w',160],ar:['w',130],id:['w',140],pt:['w',150],fr:['w',150],ru:['w',120]};
@@ -1091,6 +1100,16 @@ fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(f)importFile(f)
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)importFile(f)});
 
+/* ---------- 판매자 표시 ---------- */
+function renderSeller(){
+ const s=SELLER||{};if(!s.email)return;
+ const parts=[s.operator?`<b>${esc(s.operator)}</b>`:'',esc(t(s.type==='business'?'sellerBusiness':'sellerIndividual'))];
+ [['representative','repL'],['bizRegNo','bizNoL'],['mailOrderNo','mailOrderL'],['address','addrL'],['phone','phoneL']].forEach(([k,l])=>{if(s[k])parts.push(`${esc(t(l))} ${esc(s[k])}`)});
+ const mail=`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`;
+ parts.push(esc(t('sellerContact',{email:'\u0001'})).replace('\u0001',mail));
+ $$('.sellerline:not(.mor)').forEach(el=>el.innerHTML=parts.filter(Boolean).join(' · '));
+}
+
 /* ---------- 언어 적용 ---------- */
 function fillLangSelects(){
  $$('.langSel').forEach(sel=>{sel.innerHTML=LANGS.map(([c,n])=>`<option value="${c}" lang="${HTML_LANG[c]}">${esc(n)}</option>`).join('');sel.value=LANG});
@@ -1113,7 +1132,7 @@ function applyLang(){
  if(lastErr!==undefined&&!camOn&&!$('#camMsg').hidden)showCamMsg(camErr(lastErr)+(lastErr&&lastErr.name?` [${lastErr.name}]`:''));
  if(openId==='sEdit')fillEditor();
  if(curTake&&openId==='sRes')showTake(curTake);
- renderPro();
+ renderPro();renderSeller();
  applyStyle();
  relayoutKeep();
 }

@@ -58,7 +58,8 @@ def page(lang, preset, root, path):
           .replace('%%PRESET%%', preset).replace('%%ROOT%%', root)
           .replace('%%TITLE%%', A(L['metaTitle'])).replace('%%DESC%%', A(L['metaDesc']))
           .replace('%%HEAD_SEO%%', seo(lang, path))
-          .replace('%%I18N%%', json.dumps(I18N, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+          .replace('%%I18N%%', json.dumps(I18N, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+          .replace('%%SELLER%%', json.dumps(public_seller(load_seller()), ensure_ascii=False).replace('</', '<\\/')))
     left = re.findall(r'%%[A-Za-z_:]+%%', s)
     assert not left, left
     return s
@@ -139,37 +140,74 @@ def og_image(path):
 LEGAL_DOCS = ['terms', 'privacy', 'refund']
 LEGAL_TITLE = {'terms': ('이용약관', 'Terms of Service'), 'privacy': ('개인정보처리방침', 'Privacy Policy'),
                'refund': ('환불정책', 'Refund Policy')}
-SELLER_ROWS = [('operator', '상호(운영자)', 'Operator'), ('representative', '대표자', 'Representative'),
-               ('address', '주소', 'Address'), ('email', '이메일', 'Email'), ('phone', '전화', 'Phone'),
-               ('bizRegNo', '사업자등록번호', 'Business registration no.'),
-               ('mailOrderNo', '통신판매업 신고번호', 'Mail-order business reg. no.')]
-
+# Optional seller fields: hidden while empty, shown automatically once filled in seller.json.
+SELLER_OPTIONAL = [('representative', '대표자', 'Representative'),
+                   ('bizRegNo', '사업자등록번호', 'Business registration no.'),
+                   ('mailOrderNo', '통신판매업 신고번호', 'Mail-order business registration no.'),
+                   ('address', '주소', 'Address'), ('phone', '전화', 'Phone')]
+SELLER_KIND = {'individual': ('개인 판매자', 'Individual seller'), 'business': ('사업자', 'Registered business')}
+MOR = ('결제·청구·환불은 Paddle(Paddle.com Market Ltd)이 판매 대행(Merchant of Record)으로 처리합니다.',
+       'Payments, billing and refunds are handled by Paddle (Paddle.com Market Ltd) as our Merchant of Record.')
 
 # Fields that must be present: the seller name and a contact address (Paddle review requirement).
-REQUIRED_SELLER = [('operator', '상호(운영자)', 'Operator'), ('email', '이메일', 'Email')]
+REQUIRED_SELLER = [('operator', '판매자명', 'Seller name'), ('email', '이메일', 'Email')]
+
+
+def sv(seller, k):
+    return (seller.get(k) or '').strip()
+
+
+def seller_kind(seller, lang):
+    ko, en = SELLER_KIND.get(sv(seller, 'sellerType') or 'individual', SELLER_KIND['individual'])
+    return ko if lang == 'ko' else en
+
+
+def seller_line(seller, lang):
+    """'HB Koo · 개인 판매자 · 문의: email' — plus any optional business fields that are filled in."""
+    from html import escape
+    email = sv(seller, 'email')
+    parts = [f'<b>{escape(sv(seller, "operator"))}</b>', seller_kind(seller, lang)]
+    parts += [f'{ko if lang == "ko" else en} {escape(sv(seller, k))}' for k, ko, en in SELLER_OPTIONAL if sv(seller, k)]
+    parts.append(('문의: ' if lang == 'ko' else 'Contact: ') + f'<a href="mailto:{escape(email)}">{escape(email)}</a>')
+    return ' · '.join(parts)
+
+
+def seller_block(seller, lang):
+    return (f'<div class="seller"><p class="sline">{seller_line(seller, lang)}</p>'
+            f'<p class="mor">{MOR[0] if lang == "ko" else MOR[1]}</p></div>')
+
+
+def public_seller(seller):
+    """Only what the app footer shows; empty optional fields are left out entirely."""
+    out = {'type': sv(seller, 'sellerType') or 'individual', 'operator': sv(seller, 'operator'), 'email': sv(seller, 'email')}
+    out.update({k: sv(seller, k) for k, _, _ in SELLER_OPTIONAL if sv(seller, k)})
+    return out
+
+
+def load_seller():
+    seller = json.load(open(os.path.join(SRC, 'legal', 'seller.json'), encoding='utf-8'))
+    if BASE and not sv(seller, 'siteUrl'):
+        seller['siteUrl'] = BASE.rstrip('/')
+    return seller
 
 
 def legal_html(doc, lang, seller):
     from html import escape
     seller = dict(seller)
-    if not (seller.get('privacyOfficer') or '').strip():
-        seller['privacyOfficer'] = (seller.get('operator') or '').strip()
+    if not sv(seller, 'privacyOfficer'):
+        seller['privacyOfficer'] = sv(seller, 'operator')
+
     def val(k):
-        v = (seller.get(k) or '').strip()
-        if not v:
-            return ''  # optional field left empty: the row is dropped below
+        v = sv(seller, k)
         if k == 'email':
             return f'<a href="mailto:{escape(v)}">{escape(v)}</a>'
         if k == 'siteUrl':
             return f'<a href="{escape(v)}">{escape(v)}</a>'
         return escape(v)
-    rows = ''.join(f'<tr><th>{ko if lang == "ko" else en}</th><td>{val(k)}</td></tr>'
-                   for k, ko, en in SELLER_ROWS if (seller.get(k) or '').strip())
     body = open(os.path.join(SRC, 'legal', f'{doc}.{lang}.html'), encoding='utf-8').read()
-    body = body.replace('{{sellerTable}}', f'<table class="seller">{rows}</table>')
-    for k in list(seller) + ['operator', 'email', 'privacyOfficer', 'siteUrl', 'effectiveDate']:
-        if not k.startswith('_'):
-            body = body.replace('{{' + k + '}}', val(k))
+    body = body.replace('{{seller}}', seller_block(seller, lang))
+    for k in ['operator', 'email', 'privacyOfficer', 'siteUrl', 'effectiveDate']:
+        body = body.replace('{{' + k + '}}', val(k))
     assert '{{' not in body, (doc, lang, body[body.index('{{'):][:40])
     return body
 
@@ -191,11 +229,14 @@ p,li{word-break:keep-all;overflow-wrap:anywhere}ul,ol{padding-inline-start:22px}
 a{color:#8fc8ff}mark{background:rgba(255,210,63,.18);color:var(--acc);border-radius:4px;padding:0 4px}
 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;line-height:1.55}
 th,td{border:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
-th{background:#16161a;font-weight:600}table.seller th{width:38%}
+th{background:#16161a;font-weight:600}
+.seller{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#121216}
+.seller p{margin:0}.seller .mor{margin-top:6px;color:var(--mute);font-size:14px}
 .js [data-l]{display:none}.js[data-show=ko] section[data-l=ko],.js[data-show=en] section[data-l=en]{display:block}
 .js[data-show=ko] span[data-l=ko],.js[data-show=en] span[data-l=en]{display:inline}
 html:not(.js) section[data-l=en]{border-top:1px solid var(--line);margin-top:40px}
-footer{margin-top:44px;color:var(--mute);font-size:13px}"""
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;line-height:1.6}
+footer p{margin:0 0 6px}footer a{color:inherit}"""
 
 
 def legal_page(doc, seller):
@@ -234,7 +275,11 @@ d.dataset.app=({langs}).indexOf(q)>=0?q:'';d.dataset.show=l==='ko'?'ko':'en';d.l
 <section data-l="en" lang="en">
 {legal_html(doc, 'en', seller)}
 </section>
-<footer><span data-l="ko">한국어와 영어 내용이 다를 때는 이용자에게 더 유리한 쪽을 따릅니다.</span><span data-l="en">If the Korean and English versions differ, the one more favourable to you applies.</span></footer>
+<footer>
+<p><span data-l="ko">PrompterCam · {seller_line(seller, 'ko')}</span><span data-l="en">PrompterCam · {seller_line(seller, 'en')}</span></p>
+<p><span data-l="ko">{MOR[0]}</span><span data-l="en">{MOR[1]}</span></p>
+<p><span data-l="ko">한국어와 영어 내용이 다를 때는 이용자에게 더 유리한 쪽을 따릅니다.</span><span data-l="en">If the Korean and English versions differ, the one more favourable to you applies.</span></p>
+</footer>
 </main>
 <script>(function(){{var d=document.documentElement;
 function show(l){{d.dataset.show=l;d.lang=l;document.querySelectorAll('.lang button').forEach(function(b){{b.setAttribute('aria-pressed',b.dataset.set===l)}})}}
@@ -248,20 +293,19 @@ var a=d.dataset.app;if(a){{document.getElementById('home').href='../../'+a+'/';d
 
 
 def build_legal():
-    seller = json.load(open(os.path.join(SRC, 'legal', 'seller.json'), encoding='utf-8'))
-    if BASE and not (seller.get('siteUrl') or '').strip():
-        seller['siteUrl'] = BASE.rstrip('/')
-    for doc in LEGAL_DOCS:
-        os.makedirs(os.path.join(OUT, 'legal', doc))
-        open(os.path.join(OUT, 'legal', doc, 'index.html'), 'w', encoding='utf-8').write(legal_page(doc, seller))
-    missing_required = [ko for k, ko, en in REQUIRED_SELLER if not (seller.get(k) or '').strip()]
-    if not (seller.get('effectiveDate') or '').strip():
+    seller = load_seller()
+    missing_required = [ko for k, ko, en in REQUIRED_SELLER if not sv(seller, k)]
+    if not sv(seller, 'effectiveDate'):
         missing_required.append('시행일')
     if missing_required:
         raise SystemExit('legal: required seller fields are blank -> ' + ', '.join(missing_required))
-    blanks = [k for k, _, _ in SELLER_ROWS if not (seller.get(k) or '').strip()]
-    if blanks:
-        print('legal: optional seller fields omitted ->', ', '.join(blanks))
+    if (sv(seller, 'sellerType') or 'individual') not in SELLER_KIND:
+        raise SystemExit('legal: sellerType must be individual or business')
+    for doc in LEGAL_DOCS:
+        os.makedirs(os.path.join(OUT, 'legal', doc))
+        open(os.path.join(OUT, 'legal', doc, 'index.html'), 'w', encoding='utf-8').write(legal_page(doc, seller))
+    shown = [k for k, _, _ in SELLER_OPTIONAL if sv(seller, k)]
+    print('legal: seller =', sv(seller, 'sellerType') or 'individual', '| optional fields shown:', ', '.join(shown) or 'none')
 
 
 SW_JS = """// PrompterCam service worker — lets the app open offline and be installed.

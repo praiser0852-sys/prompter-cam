@@ -1,7 +1,7 @@
 // PrompterCam service worker — lets the app open offline and be installed.
 // Pages: network first (always fresh online), cached copy offline. Icons etc.: cache first.
 // Never touches /api/* or other sites (payments, fonts).
-const VER = '756229de8de3', CACHE = 'pc-' + VER;
+const VER = '76caf83fd628', CACHE = 'pc-' + VER;
 const SCOPE = new URL(self.registration.scope).pathname;
 const SHELL = ['', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'].map(p => SCOPE + p);
 

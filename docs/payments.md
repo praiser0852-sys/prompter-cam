@@ -5,7 +5,7 @@
 
 > **구현 현황 (2026-12-07)** — 결제 서버(`worker/index.js`), 앱 결제·복원 화면, 약관 3종(`/legal/terms/`, `/legal/privacy/`, `/legal/refund/`)까지 만들었습니다.
 > 설계와 달라진 점: 구매 복원은 이메일 코드 대신 **라이선스 키**(`PCAM-XXXX-XXXX-XXXX-XXXX`)로 합니다. 그래서 `login_codes` 테이블과 메일 발송이 필요 없습니다.
-> 사업자 정보는 `src/legal/seller.json`에 채우고 `python3 build.py <주소>`로 다시 빌드하면 세 문서에 들어갑니다.
+> 판매자 정보는 `src/legal/seller.json`에 있습니다(현재 개인 판매자, 연락처는 이메일만 공개). 사업자등록 후 `sellerType`을 `business`로 바꾸고 사업자등록번호·주소·전화 등을 채워 `python3 build.py <주소>`로 다시 빌드하면 약관·푸터·앱에 자동으로 표시됩니다.
 
 ## 1. 결론
 

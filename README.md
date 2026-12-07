@@ -55,7 +55,9 @@ Setup:
 
 ## Legal pages
 
-`/legal/terms/`, `/legal/privacy/`, `/legal/refund/` (Korean + English, built from `src/legal/`). Fill in the business details in `src/legal/seller.json` and rebuild — blank fields show as “[to be provided]”.
+`/legal/terms/`, `/legal/privacy/`, `/legal/refund/` (Korean + English, built from `src/legal/`).
+
+Seller details live in `src/legal/seller.json`. Currently an individual seller with an email contact only. The seller line (“HB Koo · Individual seller · Contact: email”) and the Paddle Merchant of Record line appear on all three pages, in their footers and in the app footer (10 languages). Optional fields (`representative`, `bizRegNo`, `mailOrderNo`, `address`, `phone`) are hidden while empty; after business registration, set `sellerType` to `business`, fill them in and rebuild, and they show up everywhere automatically.
 
 ## Project layout
 
