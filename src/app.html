@@ -272,6 +272,13 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 .plan small{display:block;color:var(--mute);font-size:13px;font-weight:500}
 .plan small.save{color:#8fe3a0;font-weight:600}
 .plan .pp{margin-inline-start:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
+.plan .pp.wait{color:transparent;position:relative;display:inline-block;min-width:3.4em}
+.plan .pp.wait::after{content:"";position:absolute;inset-inline-end:0;top:50%;width:3.2em;height:.72em;margin-top:-.36em;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.28),rgba(255,255,255,.08));background-size:220% 100%;animation:priceShimmer 1.15s ease-in-out infinite}
+@keyframes priceShimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){
+ .plan .pp.wait{color:var(--mute)}
+ .plan .pp.wait::after{content:none}
+}
 .plan .badge{font-size:10px;font-weight:800;background:var(--acc);color:#141414;border-radius:5px;padding:2px 5px;margin-inline-start:6px;vertical-align:2px}
 .mine{margin:16px 0 6px;padding:14px;border-radius:12px;background:rgba(52,199,89,.1);border:1px solid rgba(52,199,89,.3)}
 .mine .st{font-weight:700;font-size:15px}
@@ -403,7 +410,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
   <p class="sellerline ka"></p>
  </div>
- <footer class="sfoot" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p></footer>
+ <footer class="sfoot" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p><p class="hint ka" id="priceLocal" data-t="priceLocal" hidden>%%t:priceLocal%%</p></footer>
 </section>
 
 <section id="sRes" class="sheet" aria-label="%%t:takes%%">
@@ -512,9 +519,8 @@ const Q={std:.07,high:.12,max:.2};
 
 /* ---------- 무료 / Pro ---------- */
 const FREE={maxRes:1080,maxFps:30,scripts:3};
-// 결제창 가격을 받기 전 잠깐 보여 줄 기본 가격 (한국 시간대면 원화). 실제 금액은 Paddle이 방문자 위치로 정함
-const PRICE_FB={USD:{monthly:5.99,yearly:24.99,lifetime:69.99},KRW:{monthly:7900,yearly:29000,lifetime:89000}};
-const IN_KR=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone==='Asia/Seoul'}catch(e){return false}})();
+// 미리보기가 실패했을 때만 보여 줄 미국 달러 기본가. 평소 금액은 Paddle이 방문자 IP로 정한 세금 포함 가격.
+const PRICE_USD={monthly:5.99,yearly:24.99,lifetime:69.99};
 const PRESET_COLORS=['#FFFFFF','#FFE14D','#9BF07A','#7FD4FF','#FF9EC4','#FFB04D','#111111'];
 let proPreviewJustOn=false;
 try{const q=new URLSearchParams(location.search).get('pro');
@@ -904,22 +910,38 @@ colorIn.addEventListener('input',()=>set('color',colorIn.value.toUpperCase()));
 $('#colorLbl').addEventListener('click',e=>{if(!isPro()){e.preventDefault();openPro({k:'color'})}},true);
 
 /* ---------- Pro 안내 · 결제 ---------- */
-let proReturn=null,proFeat=null,selPlan='yearly',prePrices={},paddleP=null;
+let proReturn=null,proFeat=null,selPlan='yearly',prePrices={},paddleP=null,priceState='idle',priceJob=null,priceGen=0,cfgLoaded=false;
 const SITE_ROOT=new URL(root.dataset.root||'./',location.href).pathname;
-const FB_CUR=IN_KR?'KRW':'USD';
-function fmtMoney(amt,cur){try{return new Intl.NumberFormat(HTML_LANG[LANG],{style:'currency',currency:cur,currencyDisplay:'narrowSymbol'}).format(amt)}catch(e){return cur+' '+amt}}
+function currencyDigits(cur){try{const d=new Intl.NumberFormat('en',{style:'currency',currency:cur}).resolvedOptions().maximumFractionDigits;return Number.isFinite(d)?d:2}catch(e){return 2}}
+function fmtMoney(amt,cur){
+ const digits=currencyDigits(cur),n=digits===0?Math.round(amt):amt;
+ try{return new Intl.NumberFormat(HTML_LANG[LANG],{style:'currency',currency:cur,currencyDisplay:'narrowSymbol',minimumFractionDigits:digits,maximumFractionDigits:digits}).format(n)}
+ catch(e){const r=digits===0?Math.round(amt):Math.round(amt*100)/100;return cur+' '+r.toLocaleString(HTML_LANG[LANG])}
+}
 const payReady=()=>!!(CFG&&CFG.ready);
 function fmtDate(ms){try{return new Date(ms).toLocaleDateString(HTML_LANG[LANG],{year:'numeric',month:'short',day:'numeric'})}catch(e){return new Date(ms).toISOString().slice(0,10)}}
 function planName(p){return t({monthly:'planMonthly',yearly:'planYearly',lifetime:'planLifetime'}[p]||'planMonthly')}
-function priceInfo(plan){const id=CFG&&CFG.prices&&CFG.prices[plan];if(id&&prePrices[id])return prePrices[id];const amt=PRICE_FB[FB_CUR][plan];return {fmt:fmtMoney(amt,FB_CUR),amt,cur:FB_CUR}}
+function priceInfo(plan){
+ const id=CFG&&CFG.prices&&CFG.prices[plan];
+ if(priceState==='live'&&id&&prePrices[id])return prePrices[id];
+ const amt=PRICE_USD[plan];
+ return {fmt:fmtMoney(amt,'USD'),amt,cur:'USD'};
+}
 const priceOf=plan=>priceInfo(plan).fmt;
-// 연간 요금 아래: "월 $2.08 꼴, 65% 할인" (현지 통화 가격이 오면 그 값으로 계산)
+// 연간 아래 문구는 지금 보여 주는 금액(미리보기, 실패 시 달러)으로 계산. 로딩 중에는 비움.
 function yearNote(){
+ if(priceState!=='live'&&priceState!=='fallback')return '';
  const m=priceInfo('monthly'),y=priceInfo('yearly');
  if(!(m.amt>0&&y.amt>0)||m.cur!==y.cur)return '';
- let pm;try{pm=new Intl.NumberFormat(HTML_LANG[LANG],{style:'currency',currency:y.cur,currencyDisplay:'narrowSymbol'}).format(y.amt/12)}catch(e){pm=(y.amt/12).toFixed(2)}
  const d=Math.round((1-y.amt/(m.amt*12))*100);
- return d>0?t('yearNote',{pm,d}):'';
+ return d>0?t('yearNote',{pm:fmtMoney(y.amt/12,y.cur),d}):'';
+}
+function beginPrices(){
+ if(isPro()||priceState==='live'||priceState==='fallback')return;
+ if(!cfgLoaded){priceState='loading';return}
+ if(!payReady()){priceState='fallback';return}
+ if(priceJob){priceState='loading';return}
+ priceState='loading';priceJob=loadPrices();
 }
 // Pro 창 제목에 넣을 기능 이름
 function featName(f){
@@ -960,15 +982,26 @@ function renderPro(){
     (ENT.plan!=='lifetime'?`<button class="btn wide" id="manageSub" style="margin-top:10px">${esc(t('manage'))}</button>`:'');
   }else mine.innerHTML=`<div class="st">${esc(t('proActive'))}</div><p class="hint ka">${esc(t('proPreviewOn'))}</p>`;
  }else{
-  plans.innerHTML=['yearly','monthly','lifetime'].map(p=>`<button class="plan${p===selPlan?' on':''}" data-plan="${p}" role="radio" aria-checked="${p===selPlan}">
-    <span><b>${esc(planName(p))}</b>${p==='yearly'?`<span class="badge">${esc(t('best'))}</span>`:''}${p==='yearly'&&yearNote()?`<small class="save">${esc(yearNote())}</small>`:p==='lifetime'?`<small>${esc(t('oneTime'))}</small>`:''}</span>
-    <span class="pp">${esc(priceOf(p))}${p==='monthly'?esc(t('perMonth')):p==='yearly'?esc(t('perYear')):''}</span></button>`).join('');
+  beginPrices();
+  const wait=priceState==='loading',yn=yearNote();
+  plans.innerHTML=['yearly','monthly','lifetime'].map(p=>{
+   const badge=p==='yearly'?`<span class="badge">${esc(t('best'))}</span>`:'';
+   const sub=p==='yearly'&&yn?`<small class="save">${esc(yn)}</small>`:p==='lifetime'?`<small>${esc(t('oneTime'))}</small>`:'';
+   const amount=wait?'…':esc(priceOf(p))+(p==='monthly'?esc(t('perMonth')):p==='yearly'?esc(t('perYear')):'');
+   return `<button class="plan${p===selPlan?' on':''}" data-plan="${p}" role="radio" aria-checked="${p===selPlan}"><span><b>${esc(planName(p))}</b>${badge}${sub}</span><span class="pp${wait?' wait':''}"${wait?' aria-busy="true"':''}>${amount}</span></button>`;
+  }).join('');
   if(payReady()){pb.textContent=t('proBuy');pb.disabled=false;note.textContent=t('proTrust')}
   else{pb.textContent=t('proSoon');pb.disabled=true;note.textContent=t('proSoonNote')}
  }
+ plans.setAttribute('aria-busy',(!pro&&priceState==='loading')?'true':'false');
+ const loc=$('#priceLocal');if(loc)loc.hidden=pro||priceState!=='fallback';
  $('#proChip').textContent=pro?'PRO ✓':'PRO';
 }
-function openPro(feat){proFeat=feat&&feat.k?feat:null;proReturn=openId==='sSet'?'sSet':null;renderPro();openSheet('sPro');$('#sPro .body').scrollTop=0;if(payReady()&&!isPro())loadPrices()}
+function openPro(feat){
+ proFeat=feat&&feat.k?feat:null;proReturn=openId==='sSet'?'sSet':null;
+ if(!isPro()&&priceState==='fallback'&&payReady()){priceGen++;priceJob=null;priceState='idle';prePrices={}}
+ renderPro();openSheet('sPro');$('#sPro .body').scrollTop=0;
+}
 function canAddScript(){if(isPro()||lib.length<FREE.scripts)return true;openPro({k:'scripts'});return false}
 $('#proChip').addEventListener('click',()=>openPro());
 $('#proPlans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;selPlan=b.dataset.plan;renderPro()});
@@ -1006,6 +1039,7 @@ function proChanged(){
 }
 async function loadAccount(){
  try{CFG=await api('config');previewAllowed=CFG.env!=='production'}catch(_){CFG=null}
+ cfgLoaded=true;
  if(TOK){try{saveAccount(await api('me'));return}catch(e){if(e.status===401){signOut();return}}}
  proChanged();
 }
@@ -1022,16 +1056,32 @@ function loadPaddle(){
  return paddleP;
 }
 async function loadPrices(){
+ const gen=++priceGen;
  try{
   const P=await loadPaddle(),ids=['monthly','yearly','lifetime'].map(k=>CFG.prices[k]);
+  if(ids.some(id=>!id))throw new Error('no_prices');
+  // 국가를 넘기지 않으면 Paddle.js가 IP로 통화를 고른다. PricePreview 요청에는 locale 필드가 없고(넘기면 버려짐), 결제창 언어는 Checkout.open에서 넘긴다.
   const r=await P.PricePreview({items:ids.map(id=>({priceId:id,quantity:1}))});
-  const cur=r&&r.data&&r.data.currencyCode;let dg=2;try{dg=new Intl.NumberFormat('en',{style:'currency',currency:cur}).resolvedOptions().maximumFractionDigits}catch(_){}
-  for(const li of (r&&r.data&&r.data.details&&r.data.details.lineItems)||[]){
-   const id=li.price&&li.price.id,v=li.formattedTotals&&li.formattedTotals.total,raw=li.totals&&li.totals.total;
-   if(id&&v)prePrices[id]={fmt:v,amt:raw!=null&&raw!==''?Number(raw)/10**dg:null,cur};
+  if(gen!==priceGen)return;
+  const data=r&&(r.data&&(r.data.currencyCode||r.data.currency_code)?r.data:r.currencyCode?r:null);
+  const cur=data&&(data.currencyCode||data.currency_code);
+  if(!cur)throw new Error('no_currency');
+  const dg=currencyDigits(cur),next={},items=(data.details&&(data.details.lineItems||data.details.line_items))||[];
+  for(const li of items){
+   const id=li.price&&li.price.id,ft=li.formattedTotals||li.formatted_totals,fmt=ft&&ft.total,raw=li.totals&&li.totals.total;
+   if(!id||!fmt||raw==null||raw==='')continue;
+   const amt=Number(raw)/10**dg;
+   if(!(amt>0))continue;
+   next[id]={fmt:String(fmt),amt,cur};
   }
-  if(openId==='sPro')renderPro();
- }catch(_){}
+  if(!ids.every(id=>next[id]))throw new Error('incomplete');
+  prePrices=next;priceState='live';
+ }catch(_){
+  if(gen!==priceGen)return;
+  priceState='fallback';
+ }
+ if(gen===priceGen)priceJob=null;
+ if(gen===priceGen)renderPro();
 }
 function onPaddle(ev){if(ev&&ev.name==='checkout.completed'&&ev.data&&ev.data.transaction_id)claimTxn(ev.data.transaction_id)}
 async function claimTxn(id){
