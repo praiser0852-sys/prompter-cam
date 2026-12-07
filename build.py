@@ -1,25 +1,105 @@
 #!/usr/bin/env python3
-"""Build the static PrompterCam site into ./site
+"""Build the static PrompterCam site.
 
-Usage: python3 build.py [BASE_URL]
-  BASE_URL  e.g. https://promptercam.pages.dev/  (enables canonical, hreflang, sitemap, og:image)
+Usage: python3 build.py [BASE_URL] [--dev]
+  BASE_URL  e.g. https://prompter-cam.praiser0852.workers.dev/  (canonical, hreflang, sitemap, og:image)
+  (default) release build into ./site — what gets deployed: JS/CSS/HTML minified, local names
+            shortened, console calls and dev-only code removed, no source maps
+  --dev     dev build into ./build-dev (not committed): readable code, console kept, owner preview
+            (?pro=preview) available
+
+Release minification uses esbuild (found via ESBUILD_PATH, `npm root -g`, or /opt/npm-tools).
+The build ends with checks and exits with an error if any of them fail.
 """
-import html, json, os, re, shutil, sys
+import hashlib, html, json, os, re, shutil, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC, OUT = os.path.join(HERE, 'src'), os.path.join(HERE, 'site')
-BASE = (sys.argv[1] if len(sys.argv) > 1 else '').strip()
+ARGS = sys.argv[1:]
+DEV = '--dev' in ARGS
+_pos = [a for a in ARGS if not a.startswith('--')]
+SRC, OUT = os.path.join(HERE, 'src'), os.path.join(HERE, 'build-dev' if DEV else 'site')
+BASE = (_pos[0] if _pos else '').strip()
 if BASE and not BASE.endswith('/'):
     BASE += '/'
+SECURITY = json.load(open(os.path.join(SRC, 'security-headers.json'), encoding='utf-8'))
+COPYRIGHT = '© 2026 Hamicho Koo. All rights reserved.'
 
 I18N = json.load(open(os.path.join(SRC, 'i18n.json'), encoding='utf-8'))
 TPL = open(os.path.join(SRC, 'app.html'), encoding='utf-8').read()
+# The app script is served as its own file (app.<hash>.js) so the CSP needs no inline scripts.
+_m = re.search(r'\n<script>\n(.*?)\n</script>\n', TPL, re.S)
+assert _m, 'app script block not found in src/app.html'
+TPL_JS, TPL = _m.group(1), TPL[:_m.start()] + '\n%%APPJS%%\n' + TPL[_m.end():]
+APP_JS = None  # file name, set by build_app_js()
 LANGS = ['en', 'zh', 'es', 'ar', 'id', 'pt', 'fr', 'ja', 'ru', 'ko']
 HTML_LANG = {'ko': 'ko', 'en': 'en', 'zh': 'zh-CN', 'es': 'es', 'ar': 'ar', 'id': 'id', 'pt': 'pt-BR', 'fr': 'fr', 'ja': 'ja', 'ru': 'ru'}
 HREFLANG = {'ko': 'ko', 'en': 'en', 'zh': 'zh-Hans', 'es': 'es', 'ar': 'ar', 'id': 'id', 'pt': 'pt', 'fr': 'fr', 'ja': 'ja', 'ru': 'ru'}
 OG_LOCALE = {'ko': 'ko_KR', 'en': 'en_US', 'zh': 'zh_CN', 'es': 'es_ES', 'ar': 'ar_AR', 'id': 'id_ID', 'pt': 'pt_BR', 'fr': 'fr_FR', 'ja': 'ja_JP', 'ru': 'ru_RU'}
 A = lambda s: html.escape(s, quote=True)
+
+
+def find_esbuild():
+    cands = [os.environ.get('ESBUILD_PATH', '')]
+    try:
+        cands.append(os.path.join(subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip(), 'esbuild'))
+    except Exception:
+        pass
+    cands += ['/opt/npm-tools/node_modules/esbuild', os.path.join(HERE, 'node_modules', 'esbuild')]
+    for c in cands:
+        if c and os.path.exists(os.path.join(c, 'package.json')):
+            return c
+    raise SystemExit('release build needs esbuild: npm i -g esbuild, or set ESBUILD_PATH to its folder (or build with --dev)')
+
+
+_ESBUILD = None
+
+
+def esbuild(code, loader):
+    """Minify JS or CSS. JS: shorter local names, console/debugger removed, comments removed, no source map."""
+    global _ESBUILD
+    _ESBUILD = _ESBUILD or find_esbuild()
+    opts = {'loader': loader, 'minify': True, 'charset': 'utf8', 'legalComments': 'none', 'sourcemap': False}
+    if loader == 'js':
+        opts['drop'] = ['console', 'debugger']
+    runner = ("const e=require(process.argv[1]);let s='';process.stdin.setEncoding('utf8');"
+              "process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(e.transformSync(s,JSON.parse(process.argv[2])).code)}"
+              "catch(x){console.error(x.message);process.exit(1)}})")
+    r = subprocess.run(['node', '-e', runner, _ESBUILD, json.dumps(opts)], input=code.encode('utf-8'), capture_output=True)
+    if r.returncode:
+        raise SystemExit(f'esbuild ({loader}) failed: ' + r.stderr.decode('utf-8', 'replace')[:2000])
+    return r.stdout.decode('utf-8').strip()
+
+
+def minify_css_blocks(s):
+    return re.sub(r'<style>(.*?)</style>', lambda m: '<style>' + esbuild(m.group(1), 'css') + '</style>', s, flags=re.S)
+
+
+def minify_html(s):
+    """Light HTML minify: comments, indentation and blank lines removed; text in textarea/pre kept as is."""
+    keep = []
+    s = re.sub(r'<(textarea|pre)\b.*?</\1>', lambda m: keep.append(m.group(0)) or f'\x00{len(keep) - 1}\x00', s, flags=re.S)
+    s = re.sub(r'<!--(?!\[if).*?-->', '', s, flags=re.S)
+    s = '\n'.join(ln.strip() for ln in s.split('\n') if ln.strip())
+    return re.sub(r'\x00(\d+)\x00', lambda m: keep[int(m.group(1))], s) + '\n'
+
+
+def release_html(s):
+    return s if DEV else minify_html(minify_css_blocks(s))
+
+
+def build_app_js():
+    """Write app.<hash>.js (shared by every language page) and return its name."""
+    js = (TPL_JS.replace('%%I18N%%', json.dumps(I18N, ensure_ascii=False, separators=(',', ':')))
+          .replace('%%SELLER%%', json.dumps(public_seller(load_seller()), ensure_ascii=False)))
+    js = re.sub(r'\b__DEV__\b', 'true' if DEV else 'false', js)
+    if not DEV:
+        js = esbuild(js, 'js')
+    left = re.findall(r'%%[A-Za-z0-9_:]+%%', js)
+    assert not left, left
+    name = f"app.{hashlib.sha256(js.encode('utf-8')).hexdigest()[:10]}.js"
+    open(os.path.join(OUT, name), 'w', encoding='utf-8').write(js + '\n')
+    return name
 
 
 def seo(lang, path):
@@ -53,16 +133,18 @@ def seo(lang, path):
 def page(lang, preset, root, path):
     L = I18N[lang]
     s = TPL
+    need = set(re.findall(r'%%t:(\w+)%%', s)) - set(L)
+    if need:
+        raise SystemExit(f'BUILD FAILED — src/i18n.json [{lang}] is missing: ' + ', '.join(sorted(need)))
     s = re.sub(r'%%t:(\w+)%%', lambda m: A(L[m.group(1)]), s)
     s = (s.replace('%%LANG%%', HTML_LANG[lang]).replace('%%DIR%%', 'rtl' if lang == 'ar' else 'ltr')
           .replace('%%PRESET%%', preset).replace('%%ROOT%%', root)
           .replace('%%TITLE%%', A(L['metaTitle'])).replace('%%DESC%%', A(L['metaDesc']))
           .replace('%%HEAD_SEO%%', seo(lang, path))
-          .replace('%%I18N%%', json.dumps(I18N, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
-          .replace('%%SELLER%%', json.dumps(public_seller(load_seller()), ensure_ascii=False).replace('</', '<\\/')))
-    left = re.findall(r'%%[A-Za-z_:]+%%', s)
+          .replace('%%APPJS%%', f'<script src="{root}{APP_JS}"></script>'))
+    left = re.findall(r'%%[A-Za-z0-9_:]+%%', s)
     assert not left, left
-    return s
+    return release_html(s)
 
 
 def font(size, weight='Bold'):
@@ -236,7 +318,8 @@ th{background:#16161a;font-weight:600}
 .js[data-show=ko] span[data-l=ko],.js[data-show=en] span[data-l=en]{display:inline}
 html:not(.js) section[data-l=en]{border-top:1px solid var(--line);margin-top:40px}
 footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;line-height:1.6}
-footer p{margin:0 0 6px}footer a{color:inherit}"""
+footer p{margin:0 0 6px}footer a{color:inherit}
+.copyline{margin-top:10px}"""
 
 
 def legal_page(doc, seller):
@@ -246,7 +329,6 @@ def legal_page(doc, seller):
     navdocs = ''.join(
         f'<a class="doc" href="../{d}/"{" aria-current=page" if d == doc else ""}><span data-l="ko">{LEGAL_TITLE[d][0]}</span><span data-l="en">{LEGAL_TITLE[d][1]}</span></a>'
         for d in LEGAL_DOCS)
-    langs = json.dumps(LANGS)
     return f"""<!DOCTYPE html>
 <html lang="en" data-show="en">
 <head>
@@ -257,9 +339,7 @@ def legal_page(doc, seller):
 <meta name="theme-color" content="#000000">
 {canon}
 <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
-<script>(function(){{var d=document.documentElement;d.classList.add('js');var q=new URLSearchParams(location.search).get('lang');
-var l=q||(function(){{try{{return localStorage.getItem('pc.lang')}}catch(e){{return null}}}})()||(navigator.language||'en').slice(0,2);
-d.dataset.app=({langs}).indexOf(q)>=0?q:'';d.dataset.show=l==='ko'?'ko':'en';d.lang=d.dataset.show}})()</script>
+<script src="../legal.js"></script>
 <style>{LEGAL_CSS}</style>
 </head>
 <body>
@@ -279,16 +359,24 @@ d.dataset.app=({langs}).indexOf(q)>=0?q:'';d.dataset.show=l==='ko'?'ko':'en';d.l
 <p><span data-l="ko">PrompterCam · {seller_line(seller, 'ko')}</span><span data-l="en">PrompterCam · {seller_line(seller, 'en')}</span></p>
 <p><span data-l="ko">{MOR[0]}</span><span data-l="en">{MOR[1]}</span></p>
 <p><span data-l="ko">한국어와 영어 내용이 다를 때는 이용자에게 더 유리한 쪽을 따릅니다.</span><span data-l="en">If the Korean and English versions differ, the one more favourable to you applies.</span></p>
+<p class="copyline">{COPYRIGHT}</p>
 </footer>
 </main>
-<script>(function(){{var d=document.documentElement;
-function show(l){{d.dataset.show=l;d.lang=l;document.querySelectorAll('.lang button').forEach(function(b){{b.setAttribute('aria-pressed',b.dataset.set===l)}})}}
-show(d.dataset.show);
-document.querySelectorAll('.lang button').forEach(function(b){{b.onclick=function(){{show(b.dataset.set)}}}});
-var a=d.dataset.app;if(a){{document.getElementById('home').href='../../'+a+'/';document.querySelectorAll('a.doc').forEach(function(x){{x.href+='?lang='+a}})}}
-}})()</script>
 </body>
 </html>
+"""
+
+
+LEGAL_JS = """(function(){var d=document.documentElement;d.classList.add('js');
+var q=new URLSearchParams(location.search).get('lang');
+var l=q||(function(){try{return localStorage.getItem('pc.lang')}catch(e){return null}})()||(navigator.language||'en').slice(0,2);
+d.dataset.app=%%LANGS%%.indexOf(q)>=0?q:'';d.dataset.show=l==='ko'?'ko':'en';d.lang=d.dataset.show;
+function show(v){d.dataset.show=v;d.lang=v;document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.set===v)})}
+document.addEventListener('DOMContentLoaded',function(){
+show(d.dataset.show);
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.set)})});
+var a=d.dataset.app;if(a){document.getElementById('home').href='../../'+a+'/';document.querySelectorAll('a.doc').forEach(function(x){x.href+='?lang='+a})}
+});})();
 """
 
 
@@ -303,7 +391,9 @@ def build_legal():
         raise SystemExit('legal: sellerType must be individual or business')
     for doc in LEGAL_DOCS:
         os.makedirs(os.path.join(OUT, 'legal', doc))
-        open(os.path.join(OUT, 'legal', doc, 'index.html'), 'w', encoding='utf-8').write(legal_page(doc, seller))
+        open(os.path.join(OUT, 'legal', doc, 'index.html'), 'w', encoding='utf-8').write(release_html(legal_page(doc, seller)))
+    js = LEGAL_JS.replace('%%LANGS%%', json.dumps(LANGS))
+    open(os.path.join(OUT, 'legal', 'legal.js'), 'w', encoding='utf-8').write((js if DEV else esbuild(js, 'js')) + '\n')
     shown = [k for k, _, _ in SELLER_OPTIONAL if sv(seller, k)]
     print('legal: seller =', sv(seller, 'sellerType') or 'individual', '| optional fields shown:', ', '.join(shown) or 'none')
 
@@ -313,7 +403,7 @@ SW_JS = """// PrompterCam service worker — lets the app open offline and be in
 // Never touches /api/* or other sites (payments, fonts).
 const VER = '%%VER%%', CACHE = 'pc-' + VER;
 const SCOPE = new URL(self.registration.scope).pathname;
-const SHELL = ['', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'].map(p => SCOPE + p);
+const SHELL = ['', '%%APPJS%%', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'].map(p => SCOPE + p);
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -370,13 +460,16 @@ def write_sw():
         for f in sorted(fs):
             if f != 'sw.js':
                 h.update(f.encode()); h.update(open(os.path.join(dp, f), 'rb').read())
-    open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(SW_JS.replace('%%VER%%', h.hexdigest()[:12]))
+    sw = SW_JS.replace('%%VER%%', h.hexdigest()[:12]).replace('%%APPJS%%', APP_JS)
+    open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw if DEV else esbuild(sw, 'js') + '\n')
 
 
 def main():
+    global APP_JS
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
+    APP_JS = build_app_js()
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page('en', '', '', ''))
     for l in LANGS:
         os.makedirs(os.path.join(OUT, l))
@@ -399,9 +492,12 @@ def main():
     json.dump(manifest, open(os.path.join(OUT, 'manifest.webmanifest'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     robots = 'User-agent: *\nAllow: /\n' + (f'Sitemap: {BASE}sitemap.xml\n' if BASE else '')
     open(os.path.join(OUT, 'robots.txt'), 'w').write(robots)
-    # Cloudflare Pages headers
+    # Static-file headers (the Worker also sets the security headers on every response; both come from
+    # src/security-headers.json so they cannot drift apart)
+    sec = ''.join(f"  {k}: {v}\n" for k, v in SECURITY['common'].items())
     open(os.path.join(OUT, '_headers'), 'w').write(
-        "/*\n  Permissions-Policy: camera=(self), microphone=(self), display-capture=()\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
+        "/*\n  Content-Security-Policy: " + '; '.join(SECURITY['pageCsp']) + "\n" + sec +
+        "/app.*.js\n  Cache-Control: " + SECURITY['hashedAssetCache'] + "\n"
         "/*.png\n  Cache-Control: public, max-age=604800\n"
         "/sw.js\n  Cache-Control: no-cache\n  Service-Worker-Allowed: /\n")
     if BASE:
@@ -413,9 +509,134 @@ def main():
         from urllib.parse import urlparse
         rp = urlparse(BASE).path or '/'
         open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(
-            f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>PrompterCam</title><meta http-equiv="refresh" content="0;url={rp}"><a href="{rp}">PrompterCam</a></html>\n')
+            f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>PrompterCam</title><meta http-equiv="refresh" content="0;url={rp}"><a href="{rp}">PrompterCam</a><footer><small class="copyline">{COPYRIGHT}</small></footer></html>\n')
     write_sw()
-    print('built', OUT, 'BASE=' + (BASE or '(none)'))
+    print('built', OUT, '(dev)' if DEV else '(release)', 'BASE=' + (BASE or '(none)'), '| app script:', APP_JS)
+    verify_build()
+
+
+# ---------- checks: the build fails if any of these is not true ----------
+SECRET_PATTERNS = [
+    (r'pdl_(live|sdbx)_apikey_[A-Za-z0-9_]+', 'Paddle API key'),
+    (r'pdl_ntfset_[A-Za-z0-9_]+', 'Paddle webhook (notification) secret'),
+    (r'\bntfset_[A-Za-z0-9]{10,}', 'Paddle webhook secret'),
+    (r'-----BEGIN [A-Z ]*PRIVATE KEY-----', 'private key'),
+    (r'\b(sk_live|whsec)_[A-Za-z0-9]{8,}', 'payment secret'),
+]
+PUBLIC_VARS = {'ALLOWED_HOSTS', 'PADDLE_ENV', 'PADDLE_CLIENT_TOKEN', 'PRICE_MONTHLY', 'PRICE_YEARLY', 'PRICE_LIFETIME'}
+
+
+def wrangler_vars():
+    txt = open(os.path.join(HERE, 'wrangler.jsonc'), encoding='utf-8').read()
+    txt = re.sub(r'(?m)^\s*//.*$', '', txt)
+    txt = re.sub(r'(?<![:"\w])//[^\n"]*$', '', txt, flags=re.M)
+    return json.loads(txt).get('vars', {})
+
+
+def verify_build():
+    fails = []
+    bad = fails.append
+    files = []
+    for dp, _, fs in os.walk(OUT):
+        files += [os.path.join(dp, f) for f in fs]
+    text = {f: open(f, encoding='utf-8', errors='replace').read() for f in files if f.endswith(('.html', '.js', '.css', '.json', '.webmanifest', '.txt', '.xml', '_headers'))}
+    app = text.get(os.path.join(OUT, APP_JS), '')
+    pages = {f: t for f, t in text.items() if f.endswith('.html')}
+    app_pages = [os.path.join(OUT, 'index.html')] + [os.path.join(OUT, l, 'index.html') for l in LANGS]
+
+    # 1. local-currency prices: one Paddle.PricePreview call, and the fallback note in all 10 languages
+    if not re.search(r'\.PricePreview\(', app):
+        bad('Paddle.PricePreview call is missing from the app script')
+    for l in LANGS:
+        v = (I18N.get(l) or {}).get('priceLocal', '')
+        if not v:
+            bad(f'priceLocal text is missing in src/i18n.json for {l}')
+        elif v not in app and json.dumps(v)[1:-1] not in app:
+            bad(f'priceLocal text for {l} is missing from the built app script')
+    for f in app_pages:
+        if 'id="priceLocal"' not in pages.get(f, ''):
+            bad(f'#priceLocal element missing in {os.path.relpath(f, OUT)}')
+
+    # 2. client token and price IDs wired end to end: wrangler vars -> worker /api/config -> app
+    v = wrangler_vars()
+    tok = v.get('PADDLE_CLIENT_TOKEN', '')
+    if not re.fullmatch(r'(test|live)_[A-Za-z0-9]+', tok):
+        bad('PADDLE_CLIENT_TOKEN in wrangler.jsonc is missing or malformed')
+    elif (tok.startswith('live_')) != (v.get('PADDLE_ENV') == 'production'):
+        bad('PADDLE_CLIENT_TOKEN (test_/live_) does not match PADDLE_ENV')
+    for k in ('PRICE_MONTHLY', 'PRICE_YEARLY', 'PRICE_LIFETIME'):
+        if not re.fullmatch(r'pri_[a-z0-9]{26}', v.get(k, '')):
+            bad(f'{k} in wrangler.jsonc is missing or not a Paddle price ID')
+    for k in v:
+        if k not in PUBLIC_VARS:
+            bad(f'wrangler.jsonc var {k} is not on the public list; secrets belong in the dashboard')
+    if not str(v.get('ALLOWED_HOSTS', '')).strip():
+        bad('ALLOWED_HOSTS is empty in wrangler.jsonc')
+    worker = open(os.path.join(HERE, 'worker', 'index.js'), encoding='utf-8').read()
+    for needle in ('env.PADDLE_CLIENT_TOKEN', 'env.PRICE_MONTHLY', 'env.PRICE_YEARLY', 'env.PRICE_LIFETIME', 'clientToken:', 'prices: pr'):
+        if needle not in worker:
+            bad(f'worker/index.js no longer exposes {needle} in /api/config')
+    if '/api/' not in app or not re.search(r'\(["\']config["\']\)', app):
+        bad('app no longer loads /api/config')
+    if not re.search(r'Initialize\(\{token:[\w$.]+\.clientToken', app):
+        bad('app no longer passes the client token to Paddle.Initialize')
+    if not re.search(r'priceId:[\w$.]+\.prices\[', app):
+        bad('app no longer passes the price IDs to Paddle')
+
+    # 3. no server secrets anywhere in the output or the source
+    src_files = [os.path.join(HERE, p) for p in ('build.py', 'wrangler.jsonc', 'README.md')]
+    for dp, _, fs in os.walk(SRC):
+        src_files += [os.path.join(dp, f) for f in fs]
+    for dp, _, fs in os.walk(os.path.join(HERE, 'worker')):
+        src_files += [os.path.join(dp, f) for f in fs]
+    for dp, _, fs in os.walk(os.path.join(HERE, 'docs')):
+        src_files += [os.path.join(dp, f) for f in fs]
+    scan = dict(text)
+    for f in src_files:
+        scan.setdefault(f, open(f, encoding='utf-8', errors='replace').read())
+    for f, t in scan.items():
+        for pat, what in SECRET_PATTERNS:
+            if re.search(pat, t):
+                bad(f'{what} found in {os.path.relpath(f, HERE)}')
+    for name in ('PADDLE_API_KEY', 'PADDLE_WEBHOOK_SECRET'):
+        if any(name in t for f, t in text.items() if f.endswith(('.js', '.html'))):
+            bad(f'{name} is referenced in client code')
+
+    # 4. CSP-ready pages: no inline scripts or inline event handlers; no source maps
+    for f, t in pages.items():
+        for m in re.finditer(r'<script\b([^>]*)>', t):
+            if 'src=' not in m.group(1) and 'application/ld+json' not in m.group(1):
+                bad(f'inline <script> in {os.path.relpath(f, OUT)}')
+        if re.search(r'<[a-z][^>]*\son[a-z]+\s*=', t):
+            bad(f'inline event handler in {os.path.relpath(f, OUT)}')
+        if COPYRIGHT not in t:
+            bad(f'copyright line missing in {os.path.relpath(f, OUT)}')
+    if any(f.endswith('.map') for f in files) or any('sourceMappingURL' in t for t in text.values()):
+        bad('source maps must not be shipped')
+    hdr = text.get(os.path.join(OUT, '_headers'), '')
+    for k in ['Content-Security-Policy'] + list(SECURITY['common']):
+        if k + ':' not in hdr:
+            bad(f'_headers is missing {k}')
+
+    # 5. release only: no console calls, no dev-only flags, no comments
+    if not DEV:
+        for f, t in text.items():
+            if f.endswith('.js') and re.search(r'\bconsole\.(log|debug|info|warn|trace|dir)\b', t):
+                bad(f'console call left in {os.path.relpath(f, OUT)}')
+        if '__DEV__' in app or 'pc.proPreview' in app:
+            bad('dev-only owner preview code is still in the release app script')
+        if any('<!--' in t for t in pages.values()):
+            bad('HTML comments left in release pages')
+    elif '__DEV__' in app:
+        bad('DEV flag was not replaced in the dev build')
+
+    if fails:
+        print('\nBUILD FAILED — ' + str(len(fails)) + ' check(s):')
+        for x in fails:
+            print('  ✗ ' + x)
+        sys.exit(1)
+    print('checks passed: PricePreview call, priceLocal ×' + str(len(LANGS)) + ', client token + price IDs wired, '
+          'no secrets, no inline scripts, no source maps, copyright on every page' + ('' if DEV else ', release stripped'))
 
 
 if __name__ == '__main__':

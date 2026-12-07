@@ -1,11 +1,14 @@
 // PrompterCam payment server — Cloudflare Worker + D1 + Paddle Billing.
-// Static files in site/ are served by Workers static assets; only /api/* reaches this code
-// (see assets.run_worker_first in wrangler.jsonc).
+// Every request passes through this code first (assets.run_worker_first in wrangler.jsonc):
+// unknown hosts are refused, static files come from the ASSETS binding, /api/* is handled here,
+// and security headers are added to every response.
 //
-// Config (wrangler.jsonc vars): PADDLE_ENV ("sandbox" | "production"), PADDLE_CLIENT_TOKEN,
+// Config (wrangler.jsonc vars): ALLOWED_HOSTS, PADDLE_ENV ("sandbox" | "production"), PADDLE_CLIENT_TOKEN,
 //   PRICE_MONTHLY, PRICE_YEARLY, PRICE_LIFETIME
 // Secrets (dashboard → Settings → Variables and Secrets): PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET
-// Binding: DB (D1)
+// Binding: DB (D1), ASSETS (static files)
+
+import SECURITY from '../src/security-headers.json' with { type: 'json' };
 
 const DAY = 86400000;
 const RENEWAL_GRACE = 3 * DAY;   // renewal webhooks can arrive a little late
@@ -45,24 +48,72 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
 });
 
+/* ---------------- host lock, origin check, security headers ---------------- */
+
+// ALLOWED_HOSTS: comma-separated host names. An entry may start with "*." (any subdomain) or "*-"
+// (any prefix, e.g. Workers preview URLs). Empty or missing means nothing is allowed.
+function allowedHosts(env) {
+  return String(env.ALLOWED_HOSTS || '').split(',').map(h => h.trim().toLowerCase()).filter(Boolean);
+}
+function hostAllowed(host, env) {
+  host = String(host || '').toLowerCase().replace(/:\d+$/, '');
+  return allowedHosts(env).some(p => p === host || ((p.startsWith('*.') || p.startsWith('*-')) && host.endsWith(p.slice(1)) && host.length > p.length - 1));
+}
+const isLocal = host => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+// Browser calls to the payment API must come from one of our own pages.
+// POST needs a matching Origin; GET is checked only when the browser sends one.
+// The Paddle webhook is server-to-server and is verified by its signature instead.
+function checkOrigin(request, env) {
+  const origin = request.headers.get('origin');
+  if (!origin) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') throw new HttpError(403, 'bad_origin');
+    if ((request.headers.get('sec-fetch-site') || '') === 'cross-site') throw new HttpError(403, 'bad_origin');
+    return;
+  }
+  let u;
+  try { u = new URL(origin); } catch (_) { throw new HttpError(403, 'bad_origin'); }
+  const okScheme = u.protocol === 'https:' || (u.protocol === 'http:' && isLocal(u.host));
+  if (!okScheme || !hostAllowed(u.host, env)) throw new HttpError(403, 'bad_origin');
+}
+
+const PAGE_CSP = SECURITY.pageCsp.join('; ');
+const HASHED_ASSET = /^\/app\.[0-9a-f]{10}\.js$/;
+function secure(res, url) {
+  const h = new Headers(res.headers);
+  for (const [k, v] of Object.entries(SECURITY.common)) h.set(k, v);
+  h.set('Content-Security-Policy', url.pathname.startsWith('/api/') ? SECURITY.apiCsp : PAGE_CSP);
+  if (res.status === 200 && HASHED_ASSET.test(url.pathname)) h.set('Cache-Control', SECURITY.hashedAssetCache);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
-    try {
-      return await route(request, env, url);
-    } catch (e) {
-      if (e instanceof HttpError) return json({ error: e.code, ...(e.extra || {}) }, e.status);
-      console.error('api error', e && e.stack || e);
-      return json({ error: 'server_error' }, 500);
+    if (!hostAllowed(url.host, env)) {
+      return secure(new Response('Forbidden host', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }), url);
     }
+    if (!url.pathname.startsWith('/api/')) {
+      return secure(env.ASSETS ? await env.ASSETS.fetch(request) : new Response('Not found', { status: 404 }), url);
+    }
+    let res;
+    try {
+      res = await route(request, env, url);
+    } catch (e) {
+      if (e instanceof HttpError) res = json({ error: e.code, ...(e.extra || {}) }, e.status);
+      else {
+        console.error('api error', e && e.stack || e);
+        res = json({ error: 'server_error' }, 500);
+      }
+    }
+    return secure(res, url);
   },
 };
 
 async function route(request, env, url) {
   const p = url.pathname, m = request.method;
-  if (p === '/api/config' && m === 'GET') return json(publicConfig(env));
-  if (p === '/api/paddle/webhook' && m === 'POST') return webhook(request, env);
+  if (p === '/api/paddle/webhook' && m === 'POST') return webhook(request, env);  // Paddle signature check
+  checkOrigin(request, env);                                                        // everything else is called by our pages
+  if (p === '/api/config' && m === 'GET') { logMissing(env); return json(publicConfig(env)); }
   if (p === '/api/claim' && m === 'POST') return claim(request, env);
   if (p === '/api/me' && m === 'GET') return me(request, env);
   if (p === '/api/restore' && m === 'POST') return restore(request, env);
@@ -85,12 +136,20 @@ function publicConfig(env) {
     env: env.PADDLE_ENV === 'production' ? 'production' : 'sandbox',
     clientToken: env.PADDLE_CLIENT_TOKEN || '',
     prices: pr,
-    // what is missing, without revealing secret values — helps the owner finish setup
-    missing: [
-      !env.DB && 'DB', !env.PADDLE_CLIENT_TOKEN && 'PADDLE_CLIENT_TOKEN', !env.PADDLE_API_KEY && 'PADDLE_API_KEY',
-      !env.PADDLE_WEBHOOK_SECRET && 'PADDLE_WEBHOOK_SECRET', !pr.monthly && 'PRICE_MONTHLY', !pr.yearly && 'PRICE_YEARLY', !pr.lifetime && 'PRICE_LIFETIME',
-    ].filter(Boolean),
   };
+}
+
+// Setup gaps are written to the Worker logs only (names, never values), not to the public response.
+let loggedMissing = '';
+function logMissing(env) {
+  const pr = prices(env);
+  const missing = [
+    !env.DB && 'DB', !env.PADDLE_CLIENT_TOKEN && 'PADDLE_CLIENT_TOKEN', !env.PADDLE_API_KEY && 'PADDLE_API_KEY',
+    !env.PADDLE_WEBHOOK_SECRET && 'PADDLE_WEBHOOK_SECRET', !pr.monthly && 'PRICE_MONTHLY', !pr.yearly && 'PRICE_YEARLY', !pr.lifetime && 'PRICE_LIFETIME',
+    !String(env.ALLOWED_HOSTS || '').trim() && 'ALLOWED_HOSTS',
+  ].filter(Boolean).join(',');
+  if (missing && missing !== loggedMissing) { loggedMissing = missing; console.warn('payments not ready, missing:', missing); }
+  return missing;
 }
 
 function planForPrice(env, priceId) {
@@ -420,4 +479,5 @@ async function logout(request, env) {
 }
 
 // exported for tests
-export const _test = { verifySignature, normalizeKey, newLicenseKey, isActive, summary, publicConfig };
+// For unit tests only. Not reachable over HTTP: only the default export's fetch() is served.
+export const _test = { verifySignature, normalizeKey, newLicenseKey, isActive, summary, publicConfig, hostAllowed, logMissing };

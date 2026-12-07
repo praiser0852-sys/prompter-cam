@@ -26,7 +26,7 @@ Checkout opens as Paddle's one-page overlay (email and payment on one screen, wa
 
 - Tier limits live in `src/app.html` (`FREE`, `needsPro`, `PRICE`).
 - Purchases are verified on the server (`worker/index.js`, see below). The app keeps the result for 7 days offline.
-- Owner preview: `?pro=preview` unlocks Pro in that tab, `?pro=off` turns it off. Disabled when `PADDLE_ENV` is `production`.
+- Owner preview: `?pro=preview` unlocks Pro in that tab, `?pro=off` turns it off. Dev build only (`python3 build.py --dev`); the release build that gets deployed does not contain it.
 
 ## Payments (Paddle Billing + Cloudflare D1)
 
@@ -68,24 +68,49 @@ src/app.html      app template (UI, styles, logic)
 src/legal/        terms, privacy, refund (ko + en) and seller.json
 worker/index.js   payment API (Cloudflare Worker + D1 + Paddle)
 src/i18n.json     all text in 10 languages: en, zh, es, ar (RTL), id, pt, fr, ja, ru, ko
-build.py          builds site/  →  python3 build.py https://prompter-cam.praiser0852.workers.dev/
-site/             deployable output (committed)
+src/security-headers.json  CSP and other security headers (used by _headers and the Worker)
+build.py          release build → site/      python3 build.py https://prompter-cam.praiser0852.workers.dev/
+                  dev build     → build-dev/ python3 build.py https://prompter-cam.praiser0852.workers.dev/ --dev
+site/             deployable output (committed, release build)
   index.html        auto-detects the visitor's language
   en/ zh/ es/ ar/ id/ pt/ fr/ ja/ ru/ ko/   one page per language (SEO, hreflang)
   legal/terms/ legal/privacy/ legal/refund/
-  manifest.webmanifest, icon-*.png, og.png, robots.txt, sitemap.xml, _headers
+  app.<hash>.js      the app script, shared by every page (cached for a year; new name on every change)
+  manifest.webmanifest, icon-*.png, og.png, robots.txt, sitemap.xml, _headers, sw.js
 ```
 
-Each page is one self-contained HTML file. `build.py` needs Python 3 and Pillow.
+`build.py` needs Python 3 and Pillow; the release build also needs Node and esbuild (`npm i -g esbuild`, or set `ESBUILD_PATH`).
+
+## Release build and checks
+
+- **Release** (default, into `site/`): JS, CSS and HTML minified, local names shortened, `console` calls, comments and dev-only code (owner preview) removed, no source maps.
+- **Dev** (`--dev`, into `build-dev/`, not committed): readable code with console output and the owner preview.
+
+Every build ends with checks and fails (exit code 1) if any is not true:
+
+- the app script calls `Paddle.PricePreview`, and the `priceLocal` text is present for all 10 languages
+- `PADDLE_CLIENT_TOKEN` (test_/live_ matching `PADDLE_ENV`) and the three `pri_…` price IDs are set in `wrangler.jsonc`, exposed by `/api/config`, and passed to `Paddle.Initialize` and the checkout
+- no Paddle API key, webhook secret or private key anywhere in the output or the source, and only public vars in `wrangler.jsonc`
+- no inline scripts or inline event handlers (CSP), no source maps, the copyright line on every page
+- release only: no `console` calls, no dev-only code, no HTML comments
+
+## Security
+
+All requests go through the Worker first (`run_worker_first: true`):
+
+- **Host lock**: requests for any host not in `ALLOWED_HOSTS` (in `wrangler.jsonc`, comma-separated; `*.example.com` allowed) get 403. Add your own domain there when you connect it. Workers preview URLs are refused unless you add `*-prompter-cam.praiser0852.workers.dev`.
+- **Payment API**: `/api/claim`, `/api/restore`, `/api/portal`, `/api/logout` require an `Origin` from an allowed host; GET calls are refused when the browser marks them cross-site. The Paddle webhook is verified by its HMAC signature instead. `/api/config` no longer lists missing settings; those names go to the Worker logs only.
+- **Headers** on every response (from `src/security-headers.json`, also written to `site/_headers`): `Content-Security-Policy` (self, Paddle checkout/API/CDN, font CDNs; `frame-ancestors 'none'`), `Strict-Transport-Security`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin-allow-popups` (Paddle opens pop-ups for Apple Pay on unverified domains and for PayPal), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- Public by design: the Paddle client token and price IDs. Secrets (`PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`) live only in the Cloudflare dashboard.
 
 ## Deploy on Cloudflare (Workers static assets)
 
-`wrangler.jsonc` serves the `site/` folder as static assets and runs `worker/index.js` for `/api/*`.
+`wrangler.jsonc` serves the `site/` folder as static assets through `worker/index.js`, which also runs the payment API under `/api/*`.
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create application** → **Import a repository** → `praiser0852-sys/prompter-cam`.
 2. Project name `prompter-cam` (must match `name` in `wrangler.jsonc`), build command empty, deploy command `npx wrangler deploy`.
 3. **Deploy** → `https://prompter-cam.praiser0852.workers.dev`.
 
-Every push to `main` redeploys automatically. If the site moves to another address (e.g. a custom domain), rebuild with it (`python3 build.py <url>`) so canonical links and the sitemap point there.
+Every push to `main` redeploys automatically. If the site moves to another address (e.g. a custom domain), rebuild with it (`python3 build.py <url>`) so canonical links and the sitemap point there, and add the domain to `ALLOWED_HOSTS`.
 
 The camera only works over **https**, which Cloudflare provides.

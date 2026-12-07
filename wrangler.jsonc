@@ -8,12 +8,18 @@
     "directory": "./site",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    // every request reaches the Worker first: host lock + security headers on pages and files too
+    "run_worker_first": true
   },
   // D1 database for Pro purchases. No database_id: wrangler creates it on first deploy.
   "d1_databases": [{ "binding": "DB", "database_name": "promptercam" }],
   // Public settings. Secrets (PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET) go in the dashboard, never here.
   "vars": {
+    // Hosts this site answers on (comma-separated). When you connect your own domain, add it here, e.g.
+    // "prompter-cam.praiser0852.workers.dev,example.com,www.example.com"
+    // Preview URLs of new versions look like <id>-prompter-cam.praiser0852.workers.dev; add
+    // "*-prompter-cam.praiser0852.workers.dev" only while you want to test previews.
+    "ALLOWED_HOSTS": "prompter-cam.praiser0852.workers.dev",
     "PADDLE_ENV": "sandbox",
     "PADDLE_CLIENT_TOKEN": "test_2b7ff72c1ce15cd24ac75044139",
     "PRICE_MONTHLY": "pri_01m97572ms10j2dercd52x1g0s",
