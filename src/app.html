@@ -295,6 +295,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 .sellerline b{font-weight:600;color:rgba(255,255,255,.86)}
 .sellerline a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:6px 0}
 .sellerline.mor{margin-top:6px}
+.copyline{font-size:14px;color:var(--mute);margin:4px 0 0;text-align:center;line-height:1.5}
 .prolead{margin:2px 0 10px;font-size:15px;color:rgba(255,255,255,.88)}
 .cmp{width:100%;border-collapse:collapse;font-size:14px}
 .cmp th{font-size:13px;color:var(--mute);font-weight:700;text-align:center;padding:6px 4px}
@@ -390,6 +391,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <button class="btn danger wide" id="resetS" data-t="reset">%%t:reset%%</button>
   <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
   <p class="sellerline ka"></p>
+  <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
   <p class="sellerline mor ka" data-t="proLegal">%%t:proLegal%%</p>
  </div>
 </section>
@@ -409,6 +411,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <p class="hint ka" data-t="proLegal">%%t:proLegal%%</p>
   <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
   <p class="sellerline ka"></p>
+  <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
  </div>
  <footer class="sfoot" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p><p class="hint ka" id="priceLocal" data-t="priceLocal" hidden>%%t:priceLocal%%</p></footer>
 </section>
@@ -467,6 +470,7 @@ body.is-rec #toast{top:calc(var(--sat) + 104px)}
   <p class="fine ka" data-t="privacy">%%t:privacy%%</p>
   <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
   <p class="sellerline ka"></p>
+  <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
  </div>
 </div>
 <div id="toast" class="ka" role="status" aria-live="polite"></div>
@@ -522,15 +526,17 @@ const FREE={maxRes:1080,maxFps:30,scripts:3};
 // 미리보기가 실패했을 때만 보여 줄 미국 달러 기본가. 평소 금액은 Paddle이 방문자 IP로 정한 세금 포함 가격.
 const PRICE_USD={monthly:5.99,yearly:24.99,lifetime:69.99};
 const PRESET_COLORS=['#FFFFFF','#FFE14D','#9BF07A','#7FD4FF','#FF9EC4','#FFB04D','#111111'];
+// The DEV flag below is set by build.py: true in the dev build, false in the release build (dev-only code is removed there).
+// ?pro=preview / ?pro=off — owner preview of Pro, dev build only.
 let proPreviewJustOn=false;
-try{const q=new URLSearchParams(location.search).get('pro');
+if(__DEV__){try{const q=new URLSearchParams(location.search).get('pro');
  if(q==='preview'){sessionStorage.setItem('pc.proPreview','1');proPreviewJustOn=true}else if(q==='off')sessionStorage.removeItem('pc.proPreview');
  if(q)history.replaceState(null,'',location.pathname+location.hash);
-}catch(e){}
+}catch(e){}}
 const DAY=86400000;
 let CFG=null,TOK=LS.get('pc.tok',null),ENT=LS.get('pc.ent',null),previewAllowed=true;
 function isPro(){
- if(previewAllowed){try{if(sessionStorage.getItem('pc.proPreview')==='1')return true}catch(e){}}
+ if(__DEV__&&previewAllowed){try{if(sessionStorage.getItem('pc.proPreview')==='1')return true}catch(e){}}
  if(!TOK||!ENT||!ENT.active)return false;
  const now=Date.now();
  if(now-(ENT.checked||0)>7*DAY)return false;          // 7일 넘게 서버 확인을 못 하면 무료로
@@ -1347,7 +1353,7 @@ $('#gNo').addEventListener('click',()=>{gate.hidden=true;if(!isSecureContext)sho
 
 $$('link[href]').forEach(l=>{try{l.href=l.href}catch(e){}}); // 언어 경로로 주소가 바뀌어도 아이콘·매니페스트 경로 유지
 fillLangSelects();applyLang();applyStyle();syncUI();layout();setPlay(false);
-if(proPreviewJustOn)setTimeout(()=>toast(t('proPreviewOn')),700);
+if(__DEV__&&proPreviewJustOn)setTimeout(()=>toast(t('proPreviewOn')),700);
 loadAccount();
 if(document.fonts)document.fonts.ready.then(relayoutKeep);
 requestAnimationFrame(tick);
