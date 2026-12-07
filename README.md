@@ -22,7 +22,7 @@ A teleprompter that runs in the browser. The script scrolls over the live selfie
 
 Pricing: $5.99/month · $24.99/year · $69.99 lifetime; in Korea ₩7,900 · ₩29,000 · ₩89,000 (Paddle country price overrides for KR, which also unlock KakaoPay, Naver Pay, Samsung Pay and Korean local cards). Paddle localizes the rest at checkout.
 
-Checkout opens as Paddle's one-page overlay (email and payment on one screen, wallets such as Apple Pay and Google Pay at the top when enabled). Before Paddle answers, the app shows USD prices, or KRW when the device is on Korea time.
+Checkout opens as Paddle's one-page overlay (email and payment on one screen, wallets such as Apple Pay and Google Pay at the top when enabled). Plan prices come from one `Paddle.PricePreview` call (tax-inclusive, in the visitor's currency by IP; a shimmer shows while it loads). If the preview fails, USD prices are shown with a note that checkout may use local currency.
 
 - Tier limits live in `src/app.html` (`FREE`, `needsPro`, `PRICE`).
 - Purchases are verified on the server (`worker/index.js`, see below). The app keeps the result for 7 days offline.
