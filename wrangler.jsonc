@@ -17,8 +17,8 @@
   "vars": {
     // Hosts this site answers on (comma-separated). When you connect your own domain, add it here, e.g.
     // "prompter-cam.praiser0852.workers.dev,example.com,www.example.com"
-    // Preview URLs of new versions look like <id>-prompter-cam.praiser0852.workers.dev; add
-    // "*-prompter-cam.praiser0852.workers.dev" only while you want to test previews.
+    // Preview URLs look like <id>-prompter-cam.praiser0852.workers.dev; they are allowed
+    // in previews.vars below, not here, so production stays locked to this host.
     "ALLOWED_HOSTS": "prompter-cam.praiser0852.workers.dev",
     "PADDLE_ENV": "sandbox",
     "PADDLE_CLIENT_TOKEN": "test_2b7ff72c1ce15cd24ac75044139",
@@ -26,5 +26,20 @@
     "PRICE_YEARLY": "pri_01m96ztewyt5casff8ky250j0k",
     "PRICE_LIFETIME": "pri_01m97573pbf8vtan3ew5wprx2t"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Preview settings for `npx wrangler preview` and Workers Builds on non-main branches.
+  // Previews do not inherit production vars or bindings, so public vars and the D1
+  // binding are restated here. Secrets are not stored in this file; set them on the
+  // Previews Base with `npx wrangler preview base-config secret put`.
+  "previews": {
+    "vars": {
+      "ALLOWED_HOSTS": "prompter-cam.praiser0852.workers.dev,*-prompter-cam.praiser0852.workers.dev",
+      "PADDLE_ENV": "sandbox",
+      "PADDLE_CLIENT_TOKEN": "test_2b7ff72c1ce15cd24ac75044139",
+      "PRICE_MONTHLY": "pri_01m97572ms10j2dercd52x1g0s",
+      "PRICE_YEARLY": "pri_01m96ztewyt5casff8ky250j0k",
+      "PRICE_LIFETIME": "pri_01m97573pbf8vtan3ew5wprx2t"
+    },
+    "d1_databases": [{ "binding": "DB", "database_name": "promptercam" }]
+  }
 }
