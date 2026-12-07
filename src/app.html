@@ -21,7 +21,7 @@
    PICTURE: 셀카 화면 자체가 그림, 그 위로 흐르는 대본과 노란 읽기 띠.
    COLOUR/TYPE: 검정 유리 패널, 신호 노랑(가이드), 녹화 빨강. Pretendard + 언어별 시스템 글꼴.
    LAYOUT: 전체 화면 카메라, 위 상태 바, 아래 카메라 앱식 독, 설정·대본은 아래에서 올라오는 시트. */
-:root{--acc:#FFD23F;--rec:#FF3B30;--panel:#151518;--panel2:#222227;--line:rgba(255,255,255,.09);--mute:rgba(255,255,255,.6);--glass:rgba(16,16,18,.55);
+:root{--acc:#FFD23F;--rec:#FF3B30;--panel:#151518;--panel2:#222227;--line:rgba(255,255,255,.09);--mute:rgba(255,255,255,.76);--glass:rgba(16,16,18,.55);
 --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);color-scheme:dark;
 --ui:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans Arabic","Malgun Gothic",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -57,6 +57,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></symbol>
  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol>
  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
 </svg>
 
@@ -64,19 +65,18 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #stage{position:fixed;inset:0;overflow:hidden;background:#000;touch-action:none}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #nocam{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,#25242a,#0b0b0d 70%)}
-#nocam .btn{position:absolute;left:50%;top:calc(var(--sat) + 62px);transform:translateX(-50%);z-index:8}
-#camMsg{position:absolute;left:50%;top:calc(var(--sat) + 116px);transform:translateX(-50%);width:min(88vw,420px);margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,69,58,.18);color:#FFC9C3;font-size:14px;line-height:1.5;text-align:center;z-index:8;user-select:text;-webkit-user-select:text}
+#camMsg{position:absolute;left:50%;top:calc(var(--sat) + 66px);transform:translateX(-50%);width:min(88vw,420px);margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,69,58,.18);color:#FFC9C3;font-size:14px;line-height:1.5;text-align:center;z-index:8;user-select:text;-webkit-user-select:text}
 #dim{position:absolute;inset:0;background:#000;pointer-events:none}
 #grid{position:absolute;inset:0;pointer-events:none}
 #grid::before,#grid::after{content:"";position:absolute;border:0 solid rgba(255,255,255,.3)}
 #grid::before{top:0;bottom:0;left:33.333%;right:33.333%;border-width:0 1px}
 #grid::after{left:0;right:0;top:33.333%;bottom:33.333%;border-width:1px 0}
-#vp{position:absolute;inset:0;overflow:hidden;cursor:grab}
+#vp{position:absolute;inset:0;right:var(--dockw,0px);overflow:hidden;cursor:grab}
 #vp.drag{cursor:grabbing}
 #scroller{position:absolute;left:0;right:0;top:0;padding:0 max(14px,var(--sar)) 0 max(14px,var(--sal));will-change:transform}
 #txt{margin:0 auto;white-space:pre-wrap;overflow-wrap:anywhere}
 #txt.empty{color:rgba(255,255,255,.6)!important;font-size:22px!important;font-weight:500!important}
-#guide{position:absolute;left:0;right:0;pointer-events:none;background:rgba(255,210,63,.08);border-block:1px solid rgba(255,210,63,.3)}
+#guide{position:absolute;left:0;right:var(--dockw,0px);pointer-events:none;background:rgba(255,210,63,.08);border-block:1px solid rgba(255,210,63,.3)}
 #guide i{position:absolute;top:50%;margin-top:-9px;border-top:9px solid transparent;border-bottom:9px solid transparent}
 #guide i:first-child{left:max(2px,var(--sal));border-left:12px solid var(--acc)}
 #guide i:last-child{right:max(2px,var(--sar));border-right:12px solid var(--acc)}
@@ -86,7 +86,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 </style>
 <main id="stage">
  <video id="cam" autoplay muted playsinline></video>
- <div id="nocam"><button class="btn pri" id="camRetry" data-t="camOn">%%t:camOn%%</button><p id="camMsg" class="ka" hidden></p></div>
+ <div id="nocam"><p id="camMsg" class="ka" hidden></p></div>
  <div id="dim"></div>
  <div id="grid" hidden></div>
  <div id="vp"><div id="scroller"><div id="txt" class="ka"></div></div></div>
@@ -101,21 +101,24 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #top{position:fixed;z-index:10;top:calc(var(--sat) + 10px);left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);display:flex;align-items:center;gap:8px}
 #top .tr{margin-inline-start:auto;display:flex;gap:6px;align-items:center;flex:none}
 #top .tr>*{flex:none}
-.pill{height:36px;padding:0 12px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
-.pill svg{width:18px;height:18px}
-.pill.icon{width:36px;padding:0;justify-content:center}
+.pill{height:44px;padding:0 14px;border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}
+.pill svg{width:19px;height:19px}
+.pill.icon{width:44px;padding:0;justify-content:center}
 .langp{position:relative;cursor:pointer;padding:0 10px}
 .langp .lc{font-size:12px;letter-spacing:.02em}
 .langp select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0}
 #ttl{max-width:min(40vw,320px);flex:0 1 auto}
 #ttl span{overflow:hidden;text-overflow:ellipsis}
-#badge{font-variant-numeric:tabular-nums;color:rgba(255,255,255,.88)}
+#badge{font-variant-numeric:tabular-nums;color:rgba(255,255,255,.9)}
+#badge .camI{display:none}
+#badge.off{color:var(--acc);border-color:rgba(255,210,63,.7);background:rgba(30,26,10,.6)}
+#badge.off .camI{display:block}
 #meter{position:relative}
-#meter i{position:absolute;left:9px;right:9px;bottom:6px;height:3px;border-radius:2px;background:#34C759;transform-origin:0 50%;transform:scaleX(0)}
-#recPill{position:fixed;z-index:10;top:calc(var(--sat) + 56px);left:50%;transform:translateX(-50%);height:30px;padding:0 12px;border-radius:15px;background:rgba(255,59,48,.92);display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+#meter i{position:absolute;left:11px;right:11px;bottom:8px;height:3px;border-radius:2px;background:#34C759;transform-origin:0 50%;transform:scaleX(0)}
+#recPill{position:fixed;z-index:10;top:calc(var(--sat) + 64px);left:50%;transform:translateX(-50%);height:30px;padding:0 12px;border-radius:15px;background:rgba(255,59,48,.92);display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 #recPill i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink .8s ease-in-out infinite alternate}
 @keyframes blink{to{opacity:.25}}
-@media (max-width:480px){#top{gap:6px}#top .pill{padding:0 9px}#top .pill.icon{padding:0}#badge{font-size:12px}}
+@media (max-width:480px){#top{gap:6px}#top .pill{padding:0 11px}#top .pill.icon{padding:0}#badge{font-size:13px}}
 </style>
 <div id="prog"><i></i></div>
 <header id="top">
@@ -123,8 +126,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
  <div class="tr">
   <button id="takesBtn" class="pill" data-ta="takes" aria-label="%%t:takes%%" hidden><svg><use href="#i-film"/></svg><b id="takesN">0</b></button>
   <span id="meter" class="pill icon" data-tt="micLevel" title="%%t:micLevel%%" hidden><svg><use href="#i-mic"/></svg><i></i></span>
-  <span id="badge" class="pill" data-t="camOff">%%t:camOff%%</span>
-  <label class="pill langp" data-tt="language" title="%%t:language%%"><svg><use href="#i-globe"/></svg><span class="lc"></span><select class="langSel" data-ta="language" aria-label="%%t:language%%"></select></label>
+  <button id="badge" class="pill off"><svg class="camI"><use href="#i-cam"/></svg><span id="badgeTxt">%%t:camOn%%</span></button>
   <button id="fsBtn" class="pill icon" data-ta="fullscreen" aria-label="%%t:fullscreen%%"><svg><use href="#i-full"/></svg></button>
  </div>
 </header>
@@ -132,16 +134,16 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 <style>
 #dock{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:26px calc(14px + var(--sar)) calc(var(--sab) + 14px) calc(14px + var(--sal));background:linear-gradient(180deg,transparent,rgba(0,0,0,.5) 45%,rgba(0,0,0,.7));display:flex;flex-direction:column;align-items:center;gap:12px}
-.spdbar{display:flex;align-items:center;gap:2px;height:46px;padding:0 4px;border-radius:23px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12)}
-.spdbar button{width:42px;height:42px;border-radius:21px;display:grid;place-items:center}
+.spdbar{display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:26px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12)}
+.spdbar button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center}
 .spdbar button:active{background:rgba(255,255,255,.12)}
 .spd{display:flex;align-items:baseline;gap:5px;min-width:70px;justify-content:center}
-.spd small{font-size:12px;color:var(--mute)}
+.spd small{font-size:14px;color:var(--mute)}
 .spd b{font-size:18px;font-variant-numeric:tabular-nums}
 .spdbar .bar{width:1px;height:20px;background:rgba(255,255,255,.18);margin:0 6px}
-#remain{font-size:13px;color:rgba(255,255,255,.82);font-variant-numeric:tabular-nums;min-width:70px;text-align:center;white-space:nowrap}
+#remain{font-size:14px;color:rgba(255,255,255,.88);font-variant-numeric:tabular-nums;min-width:70px;text-align:center;white-space:nowrap}
 .btns{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:18px;width:min(100%,440px)}
-.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;min-width:52px;min-height:52px;justify-self:center;text-shadow:0 1px 3px rgba(0,0,0,.7);text-align:center;line-height:1.15}
+.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;min-width:52px;min-height:52px;justify-self:center;text-shadow:0 1px 3px rgba(0,0,0,.7);text-align:center;line-height:1.15}
 .side svg{width:25px;height:25px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .mid{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14)}
 .mid svg{width:25px;height:25px}
@@ -149,9 +151,28 @@ button.rec{width:78px;height:78px;border-radius:50%;border:4px solid #fff;displa
 .rec>i{display:block;width:60px;height:60px;border-radius:30px;background:var(--rec);transition:width .25s,height .25s,border-radius .25s}
 body.is-rec .rec>i{width:28px;height:28px;border-radius:7px}
 .rec.cd>i{animation:blink .45s ease-in-out infinite alternate}
-@media (max-height:520px) and (orientation:landscape){
- #dock{flex-direction:row;justify-content:center;gap:18px;padding-top:18px;padding-bottom:calc(var(--sab) + 10px)}
- .btns{width:auto;gap:14px}button.rec{width:64px;height:64px}button.rec>i{width:48px;height:48px}.mid{width:48px;height:48px}
+/* 재생 중에는 조작부를 줄임 — 화면을 누르면 다시 보임 */
+body.calm #dock{background:none;padding-top:8px;gap:0}
+body.calm .spdbar,body.calm .side,body.calm #bFlip{display:none}
+body.calm .btns{display:flex;justify-content:center;gap:18px;width:auto}
+body.calm .mid{width:48px;height:48px;opacity:.85}
+body.calm button.rec{width:60px;height:60px;border-width:3px}
+body.calm button.rec>i{width:46px;height:46px;border-radius:23px}
+body.calm.is-rec button.rec>i{width:22px;height:22px;border-radius:6px}
+/* 가로 화면(휴대폰): 조작부를 오른쪽 세로 줄로 */
+@media (orientation:landscape) and (max-height:600px){
+ :root{--dockw:calc(150px + var(--sar))}
+ #dock{left:auto;top:calc(var(--sat) + 62px);width:var(--dockw);flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;padding:6px calc(10px + var(--sar)) calc(6px + var(--sab)) 8px;background:linear-gradient(270deg,rgba(0,0,0,.62),rgba(0,0,0,.4) 70%,transparent)}
+ .spdbar{flex-direction:column;height:auto;width:52px;padding:4px 0;border-radius:26px}
+ #spdUp{order:1}.spd{order:2;flex-direction:column;align-items:center;gap:0;min-width:0}#spdDn{order:3}.spdbar .bar{order:4;width:24px;height:1px;margin:4px 0}#remain{order:5}#toStart{order:6}
+ .spd small{font-size:12px}.spd b{font-size:16px}
+ #remain{min-width:0;width:50px;white-space:normal;font-size:12px;line-height:1.25;padding:2px 0}
+ .btns{display:flex;flex-direction:column;width:auto;gap:6px}
+ .side{min-height:46px;min-width:60px;font-size:12px}.side svg{width:22px;height:22px}
+ button.rec{width:62px;height:62px}button.rec>i{width:46px;height:46px}.mid{width:48px;height:48px}
+ body.calm #dock{background:none;padding-top:6px}
+ body.calm .btns{flex-direction:column;gap:12px}
+ #toast{max-width:min(60vw,460px)}
 }
 </style>
 <footer id="dock">
@@ -177,8 +198,10 @@ body.is-rec .rec>i{width:28px;height:28px;border-radius:7px}
 #scrim.clear{background:transparent}
 .sheet{position:fixed;z-index:30;left:0;right:0;bottom:0;max-height:62vh;display:flex;flex-direction:column;background:var(--panel);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;padding-bottom:var(--sab);user-select:text;-webkit-user-select:text}
 .sheet.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.sheet>header{display:flex;align-items:center;gap:8px;padding:10px 10px 4px 18px;flex:none}
-[dir=rtl] .sheet>header{padding:10px 18px 4px 10px}
+.sheet>header{position:relative;display:flex;align-items:center;gap:8px;padding:16px 10px 4px 18px;flex:none;touch-action:none}
+[dir=rtl] .sheet>header{padding:16px 18px 4px 10px}
+.sheet>header::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,255,255,.28)}
+.sheet.dragging{transition:none}
 .sheet>header h2{margin:0;font-size:18px;font-weight:700;flex:1}
 .x{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
 .x:hover{background:rgba(255,255,255,.07)}
@@ -187,11 +210,11 @@ body.is-rec .rec>i{width:28px;height:28px;border-radius:7px}
 .body h3:first-child{margin-top:6px}
 .row{display:flex;align-items:center;gap:10px 12px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .row>span:first-child{flex:1 1 auto;font-size:15px}
-.row small{display:block;font-size:12px;color:var(--mute)}
+.row small{display:block;font-size:14px;color:var(--mute)}
 .row output{width:50px;text-align:end;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
-input[type=range]{flex:1 1 130px;max-width:220px;accent-color:var(--acc);height:32px;margin:0}
+input[type=range]{flex:1 1 130px;max-width:220px;accent-color:var(--acc);height:44px;margin:0}
 .seg{display:flex;background:var(--panel2);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg button{min-height:36px;padding:0 11px;border-radius:8px;font-size:14px;color:rgba(255,255,255,.68);font-weight:600}
+.seg button{min-height:44px;min-width:44px;padding:0 12px;border-radius:8px;font-size:14px;color:rgba(255,255,255,.68);font-weight:600}
 .seg button.on{background:#3d3d45;color:#fff}
 .tg{cursor:pointer}
 .tg input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#3a3a40;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
@@ -201,12 +224,12 @@ input[type=range]{flex:1 1 130px;max-width:220px;accent-color:var(--acc);height:
 [dir=rtl] .tg input::after{left:auto;right:3px}
 [dir=rtl] .tg input:checked::after{transform:translateX(-20px)}
 .sw{display:flex;flex-wrap:wrap;gap:10px;padding:2px 0}
-.sw>*{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.sw>*{width:44px;height:44px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 .sw>.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--acc)}
 .sw label{background:conic-gradient(#f44,#fd3,#5e5,#3cf,#55f,#e4e,#f44);position:relative;overflow:hidden;cursor:pointer}
 .sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
-select{height:42px;max-width:62%;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
-.hint{font-size:13px;color:var(--mute);margin:8px 0 2px;line-height:1.55}
+select{height:44px;max-width:62%;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 2px;line-height:1.55}
 .locked{opacity:.4;pointer-events:none}
 .btn{min-height:44px;padding:0 15px;border-radius:12px;background:var(--panel2);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 .btn svg{width:19px;height:19px}
@@ -226,7 +249,7 @@ select{height:42px;max-width:62%;background:var(--panel2);color:#fff;border:1px 
 #rVid{width:100%;max-height:48vh;background:#000;border-radius:12px;display:block}
 .meta{font-size:14px;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums;margin:10px 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.chip{height:34px;padding:0 12px;border-radius:17px;background:var(--panel2);font-size:13px;font-weight:600}
+.chip{height:44px;padding:0 14px;border-radius:22px;background:var(--panel2);font-size:14px;font-weight:600}
 .chip.on{background:var(--acc);color:#141414}
 .pro-tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1;padding:3px 5px;border-radius:5px;background:var(--acc);color:#141414;vertical-align:middle;margin-inline-start:6px}
 body:not(.is-pro) .seg button.pro::after{content:"PRO";font-size:8.5px;font-weight:800;letter-spacing:.03em;padding:2px 4px;border-radius:4px;background:var(--acc);color:#141414;margin-inline-start:5px;vertical-align:2px}
@@ -234,14 +257,20 @@ body.is-pro .pro-tag.lock{display:none}
 .sw label .pro-tag{position:absolute;top:-6px;inset-inline-end:-10px;margin:0;font-size:8px;padding:2px 3px}
 .sw label{overflow:visible}
 body.is-pro .sw label .pro-tag{display:none}
-#proChip{height:34px;padding:0 12px;border-radius:17px;background:var(--acc);color:#141414;font-weight:800;font-size:13px}
+#proChip{height:44px;padding:0 14px;border-radius:22px;background:var(--acc);color:#141414;font-weight:800;font-size:13px}
 body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
-#sPro{max-height:88vh}
-.plans{display:grid;gap:8px;margin:16px 0 10px}
+#sPro{max-height:90vh;max-height:90dvh}
+.sfoot{flex:none;padding:10px 18px 12px;border-top:1px solid var(--line);background:var(--panel)}
+.sfoot .btn{width:100%;min-height:52px;font-size:16px;border-radius:14px}
+.sfoot .hint{margin:6px 0 0;text-align:center}
+.sfoot .hint:empty{display:none}
+#proTitle{overflow-wrap:anywhere}
+.plans{display:grid;gap:8px;margin:14px 0 6px}
 .plan{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:12px;background:var(--panel2);border:2px solid transparent;text-align:start}
 .plan.on{border-color:var(--acc);background:rgba(255,210,63,.08)}
 .plan b{font-size:15px}
-.plan small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.plan small{display:block;color:var(--mute);font-size:13px;font-weight:500}
+.plan small.save{color:#8fe3a0;font-weight:600}
 .plan .pp{margin-inline-start:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:end}
 .plan .badge{font-size:10px;font-weight:800;background:var(--acc);color:#141414;border-radius:5px;padding:2px 5px;margin-inline-start:6px;vertical-align:2px}
 .mine{margin:16px 0 6px;padding:14px;border-radius:12px;background:rgba(52,199,89,.1);border:1px solid rgba(52,199,89,.3)}
@@ -252,14 +281,14 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 .restore{margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
 .restore .erow{margin-top:8px}
 #keyIn{flex:1;min-width:0;height:44px;background:#0f0f11;color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:600 16px ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr}
-.legal{font-size:13px;color:var(--mute);margin:16px 0 0;text-align:center;line-height:1.9}
-.legal a{color:inherit;text-decoration:underline;text-underline-offset:2px;margin:0 4px}
+.legal{font-size:14px;color:var(--mute);margin:12px 0 0;text-align:center;line-height:1.4}
+.legal a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:12px 6px}
 #gate .legal{margin-top:2px}
-.prolead{margin:2px 0 14px;font-size:16px;color:rgba(255,255,255,.85)}
+.prolead{margin:2px 0 10px;font-size:15px;color:rgba(255,255,255,.88)}
 .cmp{width:100%;border-collapse:collapse;font-size:14px}
-.cmp th{font-size:12px;color:var(--mute);font-weight:700;text-align:center;padding:6px 4px}
+.cmp th{font-size:13px;color:var(--mute);font-weight:700;text-align:center;padding:6px 4px}
 .cmp th:last-child{color:var(--acc)}
-.cmp td{padding:11px 4px;border-top:1px solid var(--line);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp td{padding:9px 4px;border-top:1px solid var(--line);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cmp td:first-child{text-align:start;white-space:normal;padding-inline-end:10px;line-height:1.4}
 .cmp td:nth-child(2){color:var(--mute)}
 .cmp td:last-child{color:#fff;font-weight:700}
@@ -276,9 +305,9 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 <div id="scrim" hidden></div>
 
 <section id="sEdit" class="sheet" aria-label="%%t:script%%">
- <header><h2 data-t="script">%%t:script%%</h2><button class="btn" id="eNew"><svg><use href="#i-plus"/></svg><span data-t="newScript">%%t:newScript%%</span></button><button class="x" data-close data-ta="close" aria-label="%%t:close%%"><svg><use href="#i-x"/></svg></button></header>
+ <header><h2 data-t="script">%%t:script%%</h2><button class="x" data-close data-ta="close" aria-label="%%t:close%%"><svg><use href="#i-x"/></svg></button></header>
  <div class="body ed">
-  <div class="erow"><select id="eSel" data-ta="savedScripts" aria-label="%%t:savedScripts%%"></select><button class="btn danger" id="eDel" data-ta="delScript" aria-label="%%t:delScript%%"><svg><use href="#i-trash"/></svg></button></div>
+  <div class="erow"><select id="eSel" data-ta="savedScripts" aria-label="%%t:savedScripts%%"></select><button class="btn" id="eNew"><svg><use href="#i-plus"/></svg><span data-t="newScript">%%t:newScript%%</span></button><button class="btn danger" id="eDel" data-ta="delScript" aria-label="%%t:delScript%%"><svg><use href="#i-trash"/></svg></button></div>
   <input id="eTitle" maxlength="80" data-tp="titlePh" placeholder="%%t:titlePh%%" data-ta="titlePh" aria-label="%%t:titlePh%%">
   <textarea id="eText" spellcheck="false" data-tp="textPh" placeholder="%%t:textPh%%" data-ta="script" aria-label="%%t:script%%"></textarea>
   <p class="hint" id="eStat"></p>
@@ -353,22 +382,21 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 </section>
 
 <section id="sPro" class="sheet" aria-label="PrompterCam Pro">
- <header><h2>PrompterCam <span class="pro-tag" style="font-size:13px;padding:4px 7px">PRO</span></h2><button class="x" data-close data-ta="close" aria-label="%%t:close%%"><svg><use href="#i-x"/></svg></button></header>
+ <header><h2><span id="proTitle">PrompterCam</span> <span class="pro-tag" style="font-size:13px;padding:4px 7px">PRO</span></h2><button class="x" data-close data-ta="close" aria-label="%%t:close%%"><svg><use href="#i-x"/></svg></button></header>
  <div class="body">
-  <p class="prolead ka" data-t="proLead">%%t:proLead%%</p>
+  <p class="prolead ka" id="proLead">%%t:proLead%%</p>
   <table class="cmp ka"><thead><tr><th></th><th data-t="colFree">%%t:colFree%%</th><th data-t="colPro">%%t:colPro%%</th></tr></thead><tbody id="cmpBody"></tbody></table>
-  <p class="hint ka" data-t="proNote">%%t:proNote%%</p>
   <div class="mine" id="proMine" hidden></div>
-  <div class="plans" id="proPlans"></div>
-  <button class="btn pri wide" id="proBuy" style="margin-top:4px"></button>
-  <p class="hint ka" id="proBuyNote"></p>
+  <div class="plans" id="proPlans" role="radiogroup"></div>
   <div class="restore" id="proRestore">
    <h3 data-t="restoreTitle">%%t:restoreTitle%%</h3>
    <div class="erow"><input id="keyIn" autocomplete="off" autocapitalize="characters" spellcheck="false" data-tp="keyPh" placeholder="%%t:keyPh%%" data-ta="keyPh" aria-label="%%t:keyPh%%"><button class="btn" id="keyBtn" data-t="restoreBtn">%%t:restoreBtn%%</button></div>
   </div>
+  <p class="hint ka" data-t="proNote">%%t:proNote%%</p>
   <p class="hint ka" data-t="proLegal">%%t:proLegal%%</p>
   <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
  </div>
+ <footer class="sfoot" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p></footer>
 </section>
 
 <section id="sRes" class="sheet" aria-label="%%t:takes%%">
@@ -388,7 +416,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 
 <style>
 #gate{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 70% at 50% 0%,#2b2820 0%,#0b0b0d 62%);display:grid;place-items:center;padding:calc(var(--sat) + 60px) 24px calc(var(--sab) + 24px);overflow:auto}
-#gate .langp{position:absolute;top:calc(var(--sat) + 14px);inset-inline-end:calc(var(--sar) + 14px);height:40px;border-radius:20px}
+#gate .langp{position:absolute;top:calc(var(--sat) + 14px);inset-inline-end:calc(var(--sar) + 14px);height:44px;border-radius:22px}
 #gate .langp .lc{font-size:14px}
 .gwrap{width:min(100%,380px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 .demo{width:156px;height:228px;border-radius:28px;border:2px solid rgba(255,255,255,.2);background:linear-gradient(160deg,#3b3833,#17171b);position:relative;overflow:hidden;margin-bottom:8px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
@@ -404,10 +432,11 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 #gate h1{font-size:36px;line-height:1.05;font-weight:800;margin:4px 0 0;letter-spacing:-.02em}
 #gate .lead{margin:0 0 10px;color:rgba(255,255,255,.78);font-size:16px;text-wrap:balance}
 #gate .big{width:100%;min-height:54px;font-size:17px;border-radius:14px;white-space:normal}
-#gate .fine{font-size:13px;color:var(--mute);margin:6px 0 0;text-wrap:pretty}
+#gate .fine{font-size:14px;color:var(--mute);margin:6px 0 0;text-wrap:pretty}
 #gate .warn{font-size:14px;color:#FFC2BB;background:rgba(255,69,58,.14);border-radius:12px;padding:10px 12px;margin:2px 0 0;text-wrap:pretty}
-#toast{position:fixed;z-index:50;left:50%;bottom:calc(var(--sab) + 196px);transform:translate(-50%,12px);max-width:min(92vw,460px);padding:11px 16px;border-radius:14px;background:rgba(30,30,34,.95);border:1px solid rgba(255,255,255,.12);font-size:14px;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast{position:fixed;z-index:50;left:50%;top:calc(var(--sat) + 64px);transform:translate(-50%,-8px);max-width:min(92vw,460px);padding:11px 16px;border-radius:14px;background:rgba(30,30,34,.95);border:1px solid rgba(255,255,255,.12);font-size:14px;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+body.is-rec #toast{top:calc(var(--sat) + 104px)}
 .rc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
 </style>
 <div id="gate">
@@ -563,7 +592,7 @@ function layout(){
  maxPos=Math.max(0,txt.offsetHeight-lineH);
  pos=clamp(pos,0,maxPos);
  guide.style.top=(guideY-lineH/2)+'px';guide.style.height=lineH+'px';
- const dh=dock.offsetHeight,top=Math.max(2,S.guide-10),b2=clamp((vh-dh*.55)/vh*100,40,100),b1=Math.max(top+5,b2-16);
+ const dh=colMQ.matches?0:dock.offsetHeight,top=Math.max(2,S.guide-10),b2=clamp((vh-dh*.55)/vh*100,40,100),b1=Math.max(top+5,b2-16);
  const m=`linear-gradient(180deg,transparent 0%,#000 ${top}%,#000 ${b1}%,transparent ${b2}%)`;
  vp.style.webkitMaskImage=m;vp.style.maskImage=m;
  render(true);
@@ -577,11 +606,15 @@ function render(force){
 function setPlay(on){
  if(on&&!textOf(cur()).trim()){toast(t('tEmpty'));on=false}
  if(on&&pos>=maxPos-.5){pos=0;jumpT=null;render(true)}
- playing=on;
+ playing=on;wake();
  playUse.setAttribute('href',on?'#i-pause':'#i-play');
  bPlay.setAttribute('aria-label',on?t('pause'):t('play'));
 }
 const togglePlay=()=>setPlay(!playing);
+let calmT=0;
+const colMQ=matchMedia('(orientation:landscape) and (max-height:600px)');
+function goCalm(){if(!playing||openId||counting||document.body.classList.contains('calm'))return;document.body.classList.add('calm');layout()}
+function wake(){clearTimeout(calmT);if(document.body.classList.contains('calm')){document.body.classList.remove('calm');layout()}if(playing)calmT=setTimeout(goCalm,3000)}
 function reachedEnd(){
  setPlay(false);toast(t('tEnd'));
  if(S.autoStop&&recording) setTimeout(()=>{if(recording)stopRec()},1500);
@@ -675,13 +708,15 @@ function plan(){
  return {w:cam.videoWidth||st.width||0,h:cam.videoHeight||st.height||0,fps:Math.round(st.frameRate||S.fps),cv:false};
 }
 const bitsFor=d=>clamp(Math.round(d.w*d.h*d.fps*Q[S.quality]),1.5e6,60e6);
+const badgeTxt=$('#badgeTxt');
 function updateInfo(){
  modeHint.textContent=S.mode==='canvas'?t('hintCanvas'):t('hintDirect');
- if(!camOn){badge.textContent=t('camOff');recInfo.textContent=t('infoNoCam');return}
+ badge.classList.toggle('off',!camOn);
+ if(!camOn){badgeTxt.textContent=t('camOn');badge.setAttribute('aria-label',t('camOn'));badge.title='';recInfo.textContent=t('infoNoCam');return}
  const st=vtrack()?.getSettings?.()||{},cw=cam.videoWidth||st.width||0,ch=cam.videoHeight||st.height||0,cf=Math.round(st.frameRate||0);
  const d=plan(),m=pickMime();
- badge.textContent=innerWidth<=480?`${Math.min(d.w,d.h)}p · ${d.fps}`:`${d.w}×${d.h} · ${d.fps}p`;
- badge.title=`${d.w}×${d.h} · ${d.fps}fps`;
+ badgeTxt.textContent=innerWidth<=480?`${Math.min(d.w,d.h)}p · ${d.fps}`:`${d.w}×${d.h} · ${d.fps}p`;
+ badge.title=`${d.w}×${d.h} · ${d.fps}fps`;badge.setAttribute('aria-label',`${t('settings')} · ${d.w}×${d.h} · ${d.fps}fps`);
  const extra=[];
  if(d.cv&&Math.min(cw,ch)&&Math.min(cw,ch)<Math.min(d.w,d.h)*.95) extra.push(t('infoUpscale'));
  if(cf&&cf<S.fps-1) extra.push(t('infoFpsCap',{f:cf}));
@@ -812,7 +847,7 @@ function showTake(tk){
 /* ---------- 시트 ---------- */
 let openId=null;
 function openSheet(id){
- if(openId===id)return;closeSheet();openId=id;
+ if(openId===id)return;closeSheet();openId=id;wake();
  $('#'+id).classList.add('open');
  scrim.hidden=false;scrim.classList.toggle('clear',id==='sSet');
  if(id==='sEdit'){fillEditor();if(playing&&!recording)setPlay(false)}
@@ -823,7 +858,8 @@ function closeSheet(){
  $('#'+id).classList.remove('open');scrim.hidden=true;
  if(id==='sEdit'){saveLib();renderText();relayoutKeep()}
  if(id==='sRes')rVid.pause();
- if(id==='sPro'&&proReturn){const r=proReturn;proReturn=null;setTimeout(()=>{if(!openId)openSheet(r)},0)}
+ wake();
+ if(id==='sPro'){proFeat=null;if(proReturn){const r=proReturn;proReturn=null;setTimeout(()=>{if(!openId)openSheet(r)},0)}}
 }
 
 /* ---------- 설정 UI ---------- */
@@ -841,7 +877,7 @@ function syncUI(){
 }
 function set(k,v){
  if(recording&&LOCK.includes(k)){toast(t('tLocked'));syncUI();return}
- if(!isPro()&&needsPro(k,v)){toast(t('tProOnly'));openPro();syncUI();return}
+ if(!isPro()&&needsPro(k,v)){openPro({k,v});syncUI();return}
  if(S[k]===v)return;
  S[k]=v;saveS();syncUI();applyStyle();
  if(RELAYOUT.includes(k)){relayoutKeep();if(k==='font'&&document.fonts)document.fonts.load(`${S.weight} 40px ${FONTS_CANVAS[S.font]}`,'가나다Abc').then(relayoutKeep).catch(()=>{})}
@@ -854,25 +890,55 @@ sSet.addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(k&&el.type
 sSet.addEventListener('change',e=>{const el=e.target,k=el.dataset.k;if(!k)return;if(el.type==='checkbox')set(k,el.checked);else if(el.tagName==='SELECT')set(k,el.value)});
 sSet.addEventListener('click',e=>{const b=e.target.closest('button[data-val]');if(!b)return;const g=b.closest('[data-k]');if(!g)return;const v=b.dataset.val;set(g.dataset.k,/^\d+(\.\d+)?$/.test(v)?+v:v)});
 colorIn.addEventListener('input',()=>set('color',colorIn.value.toUpperCase()));
-$('#colorLbl').addEventListener('click',e=>{if(!isPro()){e.preventDefault();toast(t('tProOnly'));openPro()}},true);
+$('#colorLbl').addEventListener('click',e=>{if(!isPro()){e.preventDefault();openPro({k:'color'})}},true);
 
 /* ---------- Pro 안내 · 결제 ---------- */
-let proReturn=null,selPlan='yearly',prePrices={},paddleP=null;
+let proReturn=null,proFeat=null,selPlan='yearly',prePrices={},paddleP=null;
 const SITE_ROOT=new URL(root.dataset.root||'./',location.href).pathname;
-const FALLBACK_PRICE={monthly:PRICE.m,yearly:PRICE.y,lifetime:PRICE.l};
+const FALLBACK_PRICE={monthly:PRICE.m,yearly:PRICE.y,lifetime:PRICE.l},FALLBACK_AMT={monthly:5.99,yearly:24.99,lifetime:69.99};
 const payReady=()=>!!(CFG&&CFG.ready);
 function fmtDate(ms){try{return new Date(ms).toLocaleDateString(HTML_LANG[LANG],{year:'numeric',month:'short',day:'numeric'})}catch(e){return new Date(ms).toISOString().slice(0,10)}}
 function planName(p){return t({monthly:'planMonthly',yearly:'planYearly',lifetime:'planLifetime'}[p]||'planMonthly')}
-function priceOf(plan){const id=CFG&&CFG.prices&&CFG.prices[plan];return (id&&prePrices[id])||FALLBACK_PRICE[plan]}
+function priceInfo(plan){const id=CFG&&CFG.prices&&CFG.prices[plan];return (id&&prePrices[id])||{fmt:FALLBACK_PRICE[plan],amt:FALLBACK_AMT[plan],cur:'USD'}}
+const priceOf=plan=>priceInfo(plan).fmt;
+// 연간 요금 아래: "월 $2.08 꼴, 65% 할인" (현지 통화 가격이 오면 그 값으로 계산)
+function yearNote(){
+ const m=priceInfo('monthly'),y=priceInfo('yearly');
+ if(!(m.amt>0&&y.amt>0)||m.cur!==y.cur)return '';
+ let pm;try{pm=new Intl.NumberFormat(HTML_LANG[LANG],{style:'currency',currency:y.cur,currencyDisplay:'narrowSymbol'}).format(y.amt/12)}catch(e){pm=(y.amt/12).toFixed(2)}
+ const d=Math.round((1-y.amt/(m.amt*12))*100);
+ return d>0?t('yearNote',{pm,d}):'';
+}
+// Pro 창 제목에 넣을 기능 이름
+function featName(f){
+ if(!f)return '';const {k,v}=f;
+ switch(k){
+  case 'res':return `${t('res')} ${v>=2160?'4K':v+'p'}`;
+  case 'fps':return `${t('fps')} ${v}fps`;
+  case 'quality':return `${t('quality')} · ${t('qMax')}`;
+  case 'mode':return `${t('mode')} · ${t('mCanvas')}`;
+  case 'mirrorText':return t('mirrorText');
+  case 'burnText':return t('burn');
+  case 'mirrorOut':return t('mirrorOut');
+  case 'aspect':return `${t('aspect')} ${v}`;
+  case 'color':return `${t('rowColor')} · ${t('custom')}`;
+  case 'scripts':return `${t('rowScripts')} · ${t('unlimited')}`;
+ }
+ return '';
+}
 function renderPro(){
  const pro=isPro();
  document.body.classList.toggle('is-pro',pro);
- const rows=[[t('res'),'1080p','4K'],[t('fps'),'30fps','60fps'],[t('quality'),t('qHigh'),t('qMax')],[t('rowExact'),'—','✓'],
-  [t('rowScripts'),String(FREE.scripts),t('unlimited')],[t('rowColor'),t('c7'),t('cAll')],[t('mirrorText'),'—','✓'],[t('rowSoon'),'—','✓']];
+ const rows=[[`${t('res')} · ${t('fps')}`,'1080p · 30','4K · 60'],[t('rowScripts'),String(FREE.scripts),t('unlimited')],
+  [t('rowExact'),'—','✓'],[t('rowColor'),t('c7'),t('cAll')]];
+ const fn=pro?'':featName(proFeat);
+ $('#proTitle').textContent=fn||'PrompterCam';
+ const cjk=LANG==='ja'||LANG==='zh',po=t('tProOnly'),poEnd=/[.。!！?？]$/.test(po)?po:po+(cjk?'。':'.');
+ $('#proLead').textContent=fn?poEnd+(cjk?'':' ')+t('proLead'):t('proLead');
  $('#cmpBody').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
  const mine=$('#proMine'),plans=$('#proPlans'),pb=$('#proBuy'),note=$('#proBuyNote');
  const real=pro&&ENT&&ENT.active&&TOK;
- mine.hidden=!pro;plans.hidden=pro;pb.hidden=pro;$('#proRestore').hidden=pro;
+ mine.hidden=!pro;plans.hidden=pro;$('#proFoot').hidden=pro;$('#proRestore').hidden=pro;
  if(pro){
   note.textContent='';
   if(real){
@@ -883,16 +949,16 @@ function renderPro(){
   }else mine.innerHTML=`<div class="st">${esc(t('proActive'))}</div><p class="hint ka">${esc(t('proPreviewOn'))}</p>`;
  }else{
   plans.innerHTML=['yearly','monthly','lifetime'].map(p=>`<button class="plan${p===selPlan?' on':''}" data-plan="${p}" role="radio" aria-checked="${p===selPlan}">
-    <span><b>${esc(planName(p))}</b>${p==='yearly'?`<span class="badge">${esc(t('best'))}</span>`:''}<small>${esc(p==='lifetime'?t('oneTime'):'')}</small></span>
+    <span><b>${esc(planName(p))}</b>${p==='yearly'?`<span class="badge">${esc(t('best'))}</span>`:''}${p==='yearly'&&yearNote()?`<small class="save">${esc(yearNote())}</small>`:p==='lifetime'?`<small>${esc(t('oneTime'))}</small>`:''}</span>
     <span class="pp">${esc(priceOf(p))}${p==='monthly'?esc(t('perMonth')):p==='yearly'?esc(t('perYear')):''}</span></button>`).join('');
   if(payReady()){pb.textContent=t('proBuy');pb.disabled=false;note.textContent=''}
   else{pb.textContent=t('proSoon');pb.disabled=true;note.textContent=t('proSoonNote')}
  }
  $('#proChip').textContent=pro?'PRO ✓':'PRO';
 }
-function openPro(){proReturn=openId==='sSet'?'sSet':null;renderPro();openSheet('sPro');if(payReady()&&!isPro())loadPrices()}
-function canAddScript(){if(isPro()||lib.length<FREE.scripts)return true;toast(t('tScriptLimit',{n:FREE.scripts}));openPro();return false}
-$('#proChip').addEventListener('click',openPro);
+function openPro(feat){proFeat=feat&&feat.k?feat:null;proReturn=openId==='sSet'?'sSet':null;renderPro();openSheet('sPro');$('#sPro .body').scrollTop=0;if(payReady()&&!isPro())loadPrices()}
+function canAddScript(){if(isPro()||lib.length<FREE.scripts)return true;openPro({k:'scripts'});return false}
+$('#proChip').addEventListener('click',()=>openPro());
 $('#proPlans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;selPlan=b.dataset.plan;renderPro()});
 $('#proBuy').addEventListener('click',()=>{if(payReady()&&!isPro())buy(selPlan)});
 $('#proMine').addEventListener('click',async e=>{
@@ -947,7 +1013,11 @@ async function loadPrices(){
  try{
   const P=await loadPaddle(),ids=['monthly','yearly','lifetime'].map(k=>CFG.prices[k]);
   const r=await P.PricePreview({items:ids.map(id=>({priceId:id,quantity:1}))});
-  for(const li of (r&&r.data&&r.data.details&&r.data.details.lineItems)||[]){const id=li.price&&li.price.id,v=li.formattedTotals&&li.formattedTotals.total;if(id&&v)prePrices[id]=v}
+  const cur=r&&r.data&&r.data.currencyCode;let dg=2;try{dg=new Intl.NumberFormat('en',{style:'currency',currency:cur}).resolvedOptions().maximumFractionDigits}catch(_){}
+  for(const li of (r&&r.data&&r.data.details&&r.data.details.lineItems)||[]){
+   const id=li.price&&li.price.id,v=li.formattedTotals&&li.formattedTotals.total,raw=li.totals&&li.totals.total;
+   if(id&&v)prePrices[id]={fmt:v,amt:raw!=null&&raw!==''?Number(raw)/10**dg:null,cur};
+  }
   if(openId==='sPro')renderPro();
  }catch(_){}
 }
@@ -1072,7 +1142,7 @@ vp.addEventListener('pointermove',e=>{
  if(!moved&&Math.abs(dy)>8){moved=true;jumpT=null;vp.classList.add('drag')}
  if(moved){pos=clamp(dPos-dy,0,maxPos);render()}
 });
-const endDrag=e=>{if(!dragging)return;dragging=false;vp.classList.remove('drag');if(!moved&&e.type==='pointerup')togglePlay()};
+const endDrag=e=>{if(!dragging)return;dragging=false;vp.classList.remove('drag');if(!moved&&e.type==='pointerup'){if(document.body.classList.contains('calm'))wake();else togglePlay()}};
 vp.addEventListener('pointerup',endDrag);vp.addEventListener('pointercancel',endDrag);
 vp.addEventListener('wheel',e=>{e.preventDefault();jumpT=null;pos=clamp(pos+e.deltaY*.6,0,maxPos);render()},{passive:false});
 vp.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1092,7 +1162,7 @@ $('#ttl').addEventListener('click',()=>openSheet('sEdit'));
 $('#bSet').addEventListener('click',()=>openId==='sSet'?closeSheet():openSheet('sSet'));
 scrim.addEventListener('click',closeSheet);
 $$('[data-close]').forEach(b=>b.addEventListener('click',closeSheet));
-$('#camRetry').addEventListener('click',()=>startCamera());
+badge.addEventListener('click',()=>{if(!camOn)startCamera();else openSheet('sSet')});
 takesBtn.addEventListener('click',()=>{if(takes.length){showTake(takes.includes(curTake)?curTake:takes[0]);openSheet('sRes')}});
 rList.addEventListener('click',e=>{const b=e.target.closest('[data-n]');const tk=b&&takes.find(x=>String(x.n)===b.dataset.n);if(tk)showTake(tk)});
 $('#rSave').addEventListener('click',()=>{const tk=curTake;if(!tk)return;saveTake(tk);toast(t('tSaving'))});
@@ -1132,7 +1202,39 @@ addEventListener('keydown',e=>{
   case 'KeyR':toggleRec();break;
  }
 });
-document.addEventListener('pointerdown',()=>{if(actx&&actx.state!=='running')actx.resume().catch(()=>{})},{passive:true});
+document.addEventListener('pointerdown',e=>{if(actx&&actx.state!=='running')actx.resume().catch(()=>{});if(e.target.closest('#dock,#top'))wake()},{passive:true});
+colMQ.addEventListener&&colMQ.addEventListener('change',()=>setTimeout(relayoutKeep,60));
+
+/* ---------- 시트를 아래로 끌어 닫기 ---------- */
+function sheetDrag(sh){
+ const body=sh.querySelector('.body');let y0=0,dy=0,t0=0,cand=false,on=false;
+ sh.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||!sh.classList.contains('open'))return;
+  if(matchMedia('(min-width:900px)').matches&&sh.id==='sSet')return;
+  const tg=e.target;
+  if(tg.closest('input,textarea,select,video'))return;
+  if(body&&body.contains(tg)&&body.scrollTop>0)return;
+  cand=true;on=false;dy=0;y0=e.touches[0].clientY;t0=performance.now();
+ },{passive:true});
+ sh.addEventListener('touchmove',e=>{
+  if(!cand)return;const d=e.touches[0].clientY-y0;
+  if(!on){if(d<-6){cand=false;return}if(d<10)return;if(body&&body.contains(e.target)&&body.scrollTop>0){cand=false;return}on=true;sh.classList.add('dragging')}
+  dy=Math.max(0,d);sh.style.transform=`translateY(${dy}px)`;e.preventDefault();
+ },{passive:false});
+ const end=()=>{
+  if(!cand)return;cand=false;if(!on)return;on=false;
+  const fast=dy/Math.max(1,performance.now()-t0)>.6;
+  sh.classList.remove('dragging');sh.style.transform='';
+  if(dy>Math.min(140,sh.offsetHeight*.25)||(fast&&dy>40))closeSheet();
+ };
+ sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+}
+$$('.sheet').forEach(sheetDrag);
+
+/* ---------- 오프라인 · 앱 설치 (서비스 워커) ---------- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ addEventListener('load',()=>{const base=new URL(root.dataset.root||'./',location.href);navigator.serviceWorker.register(base.pathname+'sw.js',{scope:base.pathname}).catch(()=>{})});
+}
 let rT=0;
 addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{relayoutKeep();updateInfo()},80)});
 cam.addEventListener('resize',updateInfo);

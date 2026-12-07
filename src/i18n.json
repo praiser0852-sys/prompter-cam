@@ -196,7 +196,8 @@
 "legalPrivacy": "개인정보처리방침",
 "legalRefund": "환불정책",
 "proLegal": "결제와 영수증은 판매 대행사 Paddle이 처리해요.",
-"tShareSaved": "공유가 안 돼서 파일로 저장했어요. 갤러리나 다운로드 폴더에서 보내 주세요."
+"tShareSaved": "공유가 안 돼서 파일로 저장했어요. 갤러리나 다운로드 폴더에서 보내 주세요.",
+"yearNote": "월 {pm} 꼴, {d}% 할인"
 },
 "en": {
 "appName": "PrompterCam",
@@ -395,7 +396,8 @@
 "legalPrivacy": "Privacy Policy",
 "legalRefund": "Refund Policy",
 "proLegal": "Payments and receipts are handled by our reseller, Paddle.",
-"tShareSaved": "Sharing didn't work, so the video was saved instead. Send it from your gallery or Downloads."
+"tShareSaved": "Sharing didn't work, so the video was saved instead. Send it from your gallery or Downloads.",
+"yearNote": "{pm}/mo · save {d}%"
 },
 "zh": {
 "appName": "PrompterCam",
@@ -594,7 +596,8 @@
 "legalPrivacy": "隐私政策",
 "legalRefund": "退款政策",
 "proLegal": "付款和收据由我们的经销商 Paddle 处理。",
-"tShareSaved": "无法分享，已改为保存视频。请从相册或下载文件夹发送。"
+"tShareSaved": "无法分享，已改为保存视频。请从相册或下载文件夹发送。",
+"yearNote": "每月仅 {pm} · 省 {d}%"
 },
 "es": {
 "appName": "PrompterCam",
@@ -793,7 +796,8 @@
 "legalPrivacy": "Política de privacidad",
 "legalRefund": "Política de reembolso",
 "proLegal": "Los pagos y recibos los gestiona nuestro revendedor, Paddle.",
-"tShareSaved": "No se pudo compartir, así que guardamos el video. Envíalo desde la galería o Descargas."
+"tShareSaved": "No se pudo compartir, así que guardamos el video. Envíalo desde la galería o Descargas.",
+"yearNote": "{pm}/mes · ahorra un {d} %"
 },
 "ar": {
 "appName": "PrompterCam",
@@ -992,7 +996,8 @@
 "legalPrivacy": "سياسة الخصوصية",
 "legalRefund": "سياسة الاسترداد",
 "proLegal": "تتولى Paddle، الموزّع المعتمد لدينا، معالجة المدفوعات والإيصالات.",
-"tShareSaved": "تعذّرت المشاركة، لذا حفظنا الفيديو. أرسله من المعرض أو مجلد التنزيلات."
+"tShareSaved": "تعذّرت المشاركة، لذا حفظنا الفيديو. أرسله من المعرض أو مجلد التنزيلات.",
+"yearNote": "{pm} شهريًا · وفّر {d}%"
 },
 "id": {
 "appName": "PrompterCam",
@@ -1191,7 +1196,8 @@
 "legalPrivacy": "Kebijakan Privasi",
 "legalRefund": "Kebijakan Pengembalian Dana",
 "proLegal": "Pembayaran dan tanda terima diproses oleh reseller kami, Paddle.",
-"tShareSaved": "Gagal membagikan, jadi video disimpan. Kirim dari galeri atau folder Download."
+"tShareSaved": "Gagal membagikan, jadi video disimpan. Kirim dari galeri atau folder Download.",
+"yearNote": "{pm}/bulan · hemat {d}%"
 },
 "pt": {
 "appName": "PrompterCam",
@@ -1390,7 +1396,8 @@
 "legalPrivacy": "Política de Privacidade",
 "legalRefund": "Política de Reembolso",
 "proLegal": "Pagamentos e recibos são processados pela nossa revendedora, a Paddle.",
-"tShareSaved": "Não deu para compartilhar, então o vídeo foi salvo. Envie pela galeria ou pela pasta Downloads."
+"tShareSaved": "Não deu para compartilhar, então o vídeo foi salvo. Envie pela galeria ou pela pasta Downloads.",
+"yearNote": "{pm}/mês · economize {d}%"
 },
 "fr": {
 "appName": "PrompterCam",
@@ -1589,7 +1596,8 @@
 "legalPrivacy": "Politique de confidentialité",
 "legalRefund": "Politique de remboursement",
 "proLegal": "Les paiements et les reçus sont gérés par notre revendeur, Paddle.",
-"tShareSaved": "Le partage n’a pas fonctionné, la vidéo a donc été enregistrée. Envoyez-la depuis la galerie ou Téléchargements."
+"tShareSaved": "Le partage n’a pas fonctionné, la vidéo a donc été enregistrée. Envoyez-la depuis la galerie ou Téléchargements.",
+"yearNote": "{pm}/mois · −{d} %"
 },
 "ja": {
 "appName": "PrompterCam",
@@ -1788,7 +1796,8 @@
 "legalPrivacy": "プライバシーポリシー",
 "legalRefund": "返金ポリシー",
 "proLegal": "お支払いと領収書は販売代理店の Paddle が処理します。",
-"tShareSaved": "共有できなかったため、動画を保存しました。ギャラリーかダウンロードフォルダから送ってください。"
+"tShareSaved": "共有できなかったため、動画を保存しました。ギャラリーかダウンロードフォルダから送ってください。",
+"yearNote": "月あたり {pm}・{d}% お得"
 },
 "ru": {
 "appName": "PrompterCam",
@@ -1987,6 +1996,7 @@
 "legalPrivacy": "Политика конфиденциальности",
 "legalRefund": "Политика возврата",
 "proLegal": "Платежи и чеки обрабатывает наш реселлер Paddle.",
-"tShareSaved": "Поделиться не получилось, поэтому видео сохранено. Отправьте его из галереи или папки «Загрузки»."
+"tShareSaved": "Поделиться не получилось, поэтому видео сохранено. Отправьте его из галереи или папки «Загрузки».",
+"yearNote": "{pm} в месяц · скидка {d}%"
 }
 }

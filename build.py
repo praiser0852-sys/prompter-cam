@@ -264,6 +264,71 @@ def build_legal():
         print('legal: optional seller fields omitted ->', ', '.join(blanks))
 
 
+SW_JS = """// PrompterCam service worker — lets the app open offline and be installed.
+// Pages: network first (always fresh online), cached copy offline. Icons etc.: cache first.
+// Never touches /api/* or other sites (payments, fonts).
+const VER = '%%VER%%', CACHE = 'pc-' + VER;
+const SCOPE = new URL(self.registration.scope).pathname;
+const SHELL = ['', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'].map(p => SCOPE + p);
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.addAll(SHELL);
+    // also keep the page that installed us (e.g. /ko/) so it opens offline
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const pages = [...new Set(wins.map(w => new URL(w.url)).filter(u => u.origin === location.origin && u.pathname.startsWith(SCOPE)).map(u => u.pathname))];
+    await Promise.all(pages.map(p => c.add(p).catch(() => {})));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith('pc-') && k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
+  const isPage = r.mode === 'navigate' || (r.headers.get('accept') || '').includes('text/html');
+  e.respondWith(isPage ? page(r, u) : asset(r));
+});
+
+async function page(r, u) {
+  const c = await caches.open(CACHE);
+  try {
+    const res = await fetch(r);
+    if (res.ok) c.put(u.pathname, res.clone());
+    return res;
+  } catch (err) {
+    return (await c.match(u.pathname)) || (await c.match(SCOPE)) ||
+      new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="background:#000;color:#fff;font:16px system-ui;padding:40px;text-align:center">Offline · 오프라인</body>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  }
+}
+
+async function asset(r) {
+  const c = await caches.open(CACHE), hit = await c.match(r, { ignoreSearch: true });
+  if (hit) return hit;
+  const res = await fetch(r);
+  if (res.ok && res.type === 'basic') c.put(r, res.clone());
+  return res;
+}
+"""
+
+
+def write_sw():
+    import hashlib
+    h = hashlib.sha256()
+    for dp, _, fs in sorted(os.walk(OUT)):
+        for f in sorted(fs):
+            if f != 'sw.js':
+                h.update(f.encode()); h.update(open(os.path.join(dp, f), 'rb').read())
+    open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(SW_JS.replace('%%VER%%', h.hexdigest()[:12]))
+
+
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
@@ -281,7 +346,7 @@ def main():
     build_legal()
     manifest = {
         "name": "PrompterCam — Selfie Teleprompter", "short_name": "PrompterCam",
-        "description": I18N['en']['metaDesc'], "start_url": "./", "scope": "./", "display": "standalone",
+        "description": I18N['en']['metaDesc'], "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
         "orientation": "any", "background_color": "#000000", "theme_color": "#000000", "lang": "en", "dir": "auto",
         "categories": ["photo", "productivity", "utilities"],
         "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
@@ -293,7 +358,8 @@ def main():
     # Cloudflare Pages headers
     open(os.path.join(OUT, '_headers'), 'w').write(
         "/*\n  Permissions-Policy: camera=(self), microphone=(self), display-capture=()\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
-        "/*.png\n  Cache-Control: public, max-age=604800\n")
+        "/*.png\n  Cache-Control: public, max-age=604800\n"
+        "/sw.js\n  Cache-Control: no-cache\n  Service-Worker-Allowed: /\n")
     if BASE:
         alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{HREFLANG[l]}" href="{BASE}{l}/"/>' for l in LANGS) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}"/>'
         urls = ''.join(f'<url><loc>{BASE}{p}</loc>{alts}</url>' for p in [''] + [l + '/' for l in LANGS])
@@ -304,6 +370,7 @@ def main():
         rp = urlparse(BASE).path or '/'
         open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(
             f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>PrompterCam</title><meta http-equiv="refresh" content="0;url={rp}"><a href="{rp}">PrompterCam</a></html>\n')
+    write_sw()
     print('built', OUT, 'BASE=' + (BASE or '(none)'))
 
 

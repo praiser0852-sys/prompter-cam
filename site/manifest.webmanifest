@@ -2,6 +2,7 @@
  "name": "PrompterCam — Selfie Teleprompter",
  "short_name": "PrompterCam",
  "description": "A free teleprompter that runs in your browser. Your script scrolls over your selfie camera so you can read naturally and record right away — no install, no sign-up.",
+ "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
