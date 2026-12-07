@@ -49,7 +49,7 @@ Setup:
 3. Paddle → Developer tools → Notifications → destination `https://<site>/api/paddle/webhook`, events `transaction.*`, `subscription.*`, `adjustment.*`.
 4. The D1 database `promptercam` is created on first deploy; tables are created on first request.
 
-`GET /api/config` lists anything still missing in `missing`.
+`GET /api/config` returns only public settings (client token, price IDs, and whether payments are ready). Names of missing secrets are written to the Worker logs, not to the response.
 
 ## Offline and install
 
@@ -98,7 +98,7 @@ Every build ends with checks and fails (exit code 1) if any is not true:
 
 All requests go through the Worker first (`run_worker_first: true`):
 
-- **Host lock**: requests for any host not in `ALLOWED_HOSTS` (in `wrangler.jsonc`, comma-separated; `*.example.com` allowed) get 403. Add your own domain there when you connect it. Workers preview URLs are refused unless you add `*-prompter-cam.praiser0852.workers.dev`.
+- **Host lock**: requests for any host not in `ALLOWED_HOSTS` (in `wrangler.jsonc`, comma-separated; `*.example.com` and `*-prefix` patterns allowed) get 403. Add your own domain there when you connect it. Production `ALLOWED_HOSTS` stays limited to `prompter-cam.praiser0852.workers.dev`. Preview URLs (`<id>-prompter-cam.praiser0852.workers.dev`) are allowed only in the `previews` block, so `npx wrangler preview` and Workers Builds preview URLs can be opened without unlocking production.
 - **Payment API**: `/api/claim`, `/api/restore`, `/api/portal`, `/api/logout` require an `Origin` from an allowed host; GET calls are refused when the browser marks them cross-site. The Paddle webhook is verified by its HMAC signature instead. `/api/config` no longer lists missing settings; those names go to the Worker logs only.
 - **Headers** on every response (from `src/security-headers.json`, also written to `site/_headers`): `Content-Security-Policy` (self, Paddle checkout/API/CDN, font CDNs; `frame-ancestors 'none'`), `Strict-Transport-Security`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin-allow-popups` (Paddle opens pop-ups for Apple Pay on unverified domains and for PayPal), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - Public by design: the Paddle client token and price IDs. Secrets (`PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`) live only in the Cloudflare dashboard.
