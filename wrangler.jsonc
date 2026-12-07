@@ -15,10 +15,10 @@
   // Public settings. Secrets (PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET) go in the dashboard, never here.
   "vars": {
     "PADDLE_ENV": "sandbox",
-    "PADDLE_CLIENT_TOKEN": "",
-    "PRICE_MONTHLY": "",
-    "PRICE_YEARLY": "",
-    "PRICE_LIFETIME": ""
+    "PADDLE_CLIENT_TOKEN": "test_2b7ff72c1ce15cd24ac75044139",
+    "PRICE_MONTHLY": "pri_01m97572ms10j2dercd52x1g0s",
+    "PRICE_YEARLY": "pri_01m96ztewyt5casff8ky250j0k",
+    "PRICE_LIFETIME": "pri_01m97573pbf8vtan3ew5wprx2t"
   },
   "observability": { "enabled": true }
 }

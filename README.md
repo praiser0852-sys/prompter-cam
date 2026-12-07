@@ -20,7 +20,7 @@ A teleprompter that runs in the browser. The script scrolls over the live selfie
 | Mirror text (beam-splitter rigs) | — | ✓ |
 | Voice-follow scrolling, phone remote, script sync | — | planned |
 
-Pricing: $3.99/month · $24.99/year · $39.99 lifetime (localized by Paddle at checkout).
+Pricing: $5.99/month · $24.99/year · $69.99 lifetime (localized by Paddle at checkout).
 
 - Tier limits live in `src/app.html` (`FREE`, `needsPro`, `PRICE`).
 - Purchases are verified on the server (`worker/index.js`, see below). The app keeps the result for 7 days offline.
