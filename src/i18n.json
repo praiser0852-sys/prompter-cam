@@ -205,7 +205,8 @@
 "bizNoL": "사업자등록번호",
 "mailOrderL": "통신판매업 신고번호",
 "addrL": "주소",
-"phoneL": "전화"
+"phoneL": "전화",
+"proTrust": "14일 안에는 이유 없이 전액 환불 · 언제든 해지할 수 있어요"
 },
 "en": {
 "appName": "PrompterCam",
@@ -413,7 +414,8 @@
 "bizNoL": "Business reg. no.",
 "mailOrderL": "Mail-order reg. no.",
 "addrL": "Address",
-"phoneL": "Phone"
+"phoneL": "Phone",
+"proTrust": "Full refund within 14 days, no questions asked · Cancel anytime"
 },
 "zh": {
 "appName": "PrompterCam",
@@ -621,7 +623,8 @@
 "bizNoL": "营业登记号",
 "mailOrderL": "通信销售业申报号",
 "addrL": "地址",
-"phoneL": "电话"
+"phoneL": "电话",
+"proTrust": "14 天内无理由全额退款 · 可随时取消"
 },
 "es": {
 "appName": "PrompterCam",
@@ -829,7 +832,8 @@
 "bizNoL": "N.º de registro mercantil",
 "mailOrderL": "N.º de registro de venta a distancia",
 "addrL": "Dirección",
-"phoneL": "Teléfono"
+"phoneL": "Teléfono",
+"proTrust": "Reembolso completo en 14 días, sin preguntas · Cancela cuando quieras"
 },
 "ar": {
 "appName": "PrompterCam",
@@ -1037,7 +1041,8 @@
 "bizNoL": "رقم السجل التجاري",
 "mailOrderL": "رقم تسجيل البيع عن بُعد",
 "addrL": "العنوان",
-"phoneL": "الهاتف"
+"phoneL": "الهاتف",
+"proTrust": "استرداد كامل خلال 14 يومًا دون أسئلة · ألغِ في أي وقت"
 },
 "id": {
 "appName": "PrompterCam",
@@ -1245,7 +1250,8 @@
 "bizNoL": "No. registrasi usaha",
 "mailOrderL": "No. registrasi penjualan jarak jauh",
 "addrL": "Alamat",
-"phoneL": "Telepon"
+"phoneL": "Telepon",
+"proTrust": "Uang kembali penuh dalam 14 hari tanpa alasan · Batalkan kapan saja"
 },
 "pt": {
 "appName": "PrompterCam",
@@ -1453,7 +1459,8 @@
 "bizNoL": "Nº de registro empresarial",
 "mailOrderL": "Nº de registro de venda a distância",
 "addrL": "Endereço",
-"phoneL": "Telefone"
+"phoneL": "Telefone",
+"proTrust": "Reembolso total em até 14 dias, sem perguntas · Cancele quando quiser"
 },
 "fr": {
 "appName": "PrompterCam",
@@ -1661,7 +1668,8 @@
 "bizNoL": "N° d’immatriculation",
 "mailOrderL": "N° de déclaration de vente à distance",
 "addrL": "Adresse",
-"phoneL": "Téléphone"
+"phoneL": "Téléphone",
+"proTrust": "Remboursement intégral sous 14 jours, sans justification · Résiliable à tout moment"
 },
 "ja": {
 "appName": "PrompterCam",
@@ -1869,7 +1877,8 @@
 "bizNoL": "事業者登録番号",
 "mailOrderL": "通信販売業届出番号",
 "addrL": "住所",
-"phoneL": "電話"
+"phoneL": "電話",
+"proTrust": "14 日以内なら理由を問わず全額返金・いつでも解約できます"
 },
 "ru": {
 "appName": "PrompterCam",
@@ -2077,6 +2086,7 @@
 "bizNoL": "Рег. номер компании",
 "mailOrderL": "Номер регистрации дистанционной торговли",
 "addrL": "Адрес",
-"phoneL": "Телефон"
+"phoneL": "Телефон",
+"proTrust": "Полный возврат в течение 14 дней без объяснений · Отмена в любой момент"
 }
 }

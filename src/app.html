@@ -512,7 +512,9 @@ const Q={std:.07,high:.12,max:.2};
 
 /* ---------- 무료 / Pro ---------- */
 const FREE={maxRes:1080,maxFps:30,scripts:3};
-const PRICE={m:'$5.99',y:'$24.99',l:'$69.99'};
+// 결제창 가격을 받기 전 잠깐 보여 줄 기본 가격 (한국 시간대면 원화). 실제 금액은 Paddle이 방문자 위치로 정함
+const PRICE_FB={USD:{monthly:5.99,yearly:24.99,lifetime:69.99},KRW:{monthly:7900,yearly:29000,lifetime:89000}};
+const IN_KR=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone==='Asia/Seoul'}catch(e){return false}})();
 const PRESET_COLORS=['#FFFFFF','#FFE14D','#9BF07A','#7FD4FF','#FF9EC4','#FFB04D','#111111'];
 let proPreviewJustOn=false;
 try{const q=new URLSearchParams(location.search).get('pro');
@@ -904,11 +906,12 @@ $('#colorLbl').addEventListener('click',e=>{if(!isPro()){e.preventDefault();open
 /* ---------- Pro 안내 · 결제 ---------- */
 let proReturn=null,proFeat=null,selPlan='yearly',prePrices={},paddleP=null;
 const SITE_ROOT=new URL(root.dataset.root||'./',location.href).pathname;
-const FALLBACK_PRICE={monthly:PRICE.m,yearly:PRICE.y,lifetime:PRICE.l},FALLBACK_AMT={monthly:5.99,yearly:24.99,lifetime:69.99};
+const FB_CUR=IN_KR?'KRW':'USD';
+function fmtMoney(amt,cur){try{return new Intl.NumberFormat(HTML_LANG[LANG],{style:'currency',currency:cur,currencyDisplay:'narrowSymbol'}).format(amt)}catch(e){return cur+' '+amt}}
 const payReady=()=>!!(CFG&&CFG.ready);
 function fmtDate(ms){try{return new Date(ms).toLocaleDateString(HTML_LANG[LANG],{year:'numeric',month:'short',day:'numeric'})}catch(e){return new Date(ms).toISOString().slice(0,10)}}
 function planName(p){return t({monthly:'planMonthly',yearly:'planYearly',lifetime:'planLifetime'}[p]||'planMonthly')}
-function priceInfo(plan){const id=CFG&&CFG.prices&&CFG.prices[plan];return (id&&prePrices[id])||{fmt:FALLBACK_PRICE[plan],amt:FALLBACK_AMT[plan],cur:'USD'}}
+function priceInfo(plan){const id=CFG&&CFG.prices&&CFG.prices[plan];if(id&&prePrices[id])return prePrices[id];const amt=PRICE_FB[FB_CUR][plan];return {fmt:fmtMoney(amt,FB_CUR),amt,cur:FB_CUR}}
 const priceOf=plan=>priceInfo(plan).fmt;
 // 연간 요금 아래: "월 $2.08 꼴, 65% 할인" (현지 통화 가격이 오면 그 값으로 계산)
 function yearNote(){
@@ -960,7 +963,7 @@ function renderPro(){
   plans.innerHTML=['yearly','monthly','lifetime'].map(p=>`<button class="plan${p===selPlan?' on':''}" data-plan="${p}" role="radio" aria-checked="${p===selPlan}">
     <span><b>${esc(planName(p))}</b>${p==='yearly'?`<span class="badge">${esc(t('best'))}</span>`:''}${p==='yearly'&&yearNote()?`<small class="save">${esc(yearNote())}</small>`:p==='lifetime'?`<small>${esc(t('oneTime'))}</small>`:''}</span>
     <span class="pp">${esc(priceOf(p))}${p==='monthly'?esc(t('perMonth')):p==='yearly'?esc(t('perYear')):''}</span></button>`).join('');
-  if(payReady()){pb.textContent=t('proBuy');pb.disabled=false;note.textContent=''}
+  if(payReady()){pb.textContent=t('proBuy');pb.disabled=false;note.textContent=t('proTrust')}
   else{pb.textContent=t('proSoon');pb.disabled=true;note.textContent=t('proSoonNote')}
  }
  $('#proChip').textContent=pro?'PRO ✓':'PRO';
@@ -1043,7 +1046,7 @@ async function claimTxn(id){
 async function buy(plan){
  try{
   const P=await loadPaddle();
-  P.Checkout.open({items:[{priceId:CFG.prices[plan],quantity:1}],settings:{displayMode:'overlay',theme:'dark',locale:paddleLocale()},customData:{app:'promptercam',lang:LANG}});
+  P.Checkout.open({items:[{priceId:CFG.prices[plan],quantity:1}],settings:{displayMode:'overlay',variant:'one-page',theme:'dark',locale:paddleLocale()},customData:{app:'promptercam',lang:LANG}});
  }catch(_){toast(t('payFail'))}
 }
 
