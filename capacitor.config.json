@@ -1,0 +1,9 @@
+{
+  "appId": "com.curiouskoo.promptercam",
+  "appName": "PrompterCam",
+  "webDir": "site",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
