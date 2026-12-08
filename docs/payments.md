@@ -4,7 +4,9 @@
 세금·법률 항목은 일반 정보이며, 실제 신고 방식은 세무사와 확인해야 합니다.
 
 > **구현 현황 (2026-12-07)** — 결제 서버(`worker/index.js`), 앱 결제·복원 화면, 약관 3종(`/legal/terms/`, `/legal/privacy/`, `/legal/refund/`)까지 만들었습니다.
-> 설계와 달라진 점: 구매 복원은 이메일 코드 대신 **라이선스 키**(`PCAM-XXXX-XXXX-XXXX-XXXX`)로 합니다. 그래서 `login_codes` 테이블과 메일 발송이 필요 없습니다.
+> 설계와 달라진 점(2026-12-07): 구매 복원은 처음에 **라이선스 키**(`PCAM-XXXX-XXXX-XXXX-XXXX`)로만 했습니다.
+>
+> **업데이트 (2026-12-08)** — 설계대로 **이메일 인증 코드 복원**(`POST /api/restore/start`, `POST /api/restore/verify`)을 추가했습니다. 라이선스 키 복원도 그대로 쓸 수 있습니다. 결제 직후 감사 화면에는 라이선스 키를 보여 주고, 결제 이메일로도 복원할 수 있다고 안내합니다. 메일 발송은 아직 설정되지 않았습니다(아래 "이메일 인증 코드 복원" 참고).
 > 판매자 정보는 `src/legal/seller.json`에 있습니다(현재 개인 판매자, 연락처는 이메일만 공개). 사업자등록 후 `sellerType`을 `business`로 바꾸고 사업자등록번호·주소·전화 등을 채워 `python3 build.py <주소>`로 다시 빌드하면 약관·푸터·앱에 자동으로 표시됩니다.
 
 ## 1. 결론
@@ -90,11 +92,21 @@ CREATE TABLE webhook_events (
   type TEXT NOT NULL,
   received_at INTEGER NOT NULL
 );
+-- 구현: 이메일 원문 대신 이메일 해시(HMAC)를 키로 씁니다. 재발송 간격·시간당 발송 수를 위해 열이 더 있습니다.
 CREATE TABLE login_codes (
-  email TEXT PRIMARY KEY,
-  code_hash TEXT NOT NULL,
-  expires_at INTEGER NOT NULL,
-  tries INTEGER NOT NULL DEFAULT 0
+  email_hash TEXT PRIMARY KEY,     -- HMAC(이메일을 소문자·공백 정리한 값)
+  code_hash TEXT NOT NULL,         -- HMAC(이메일 + 6자리 코드)
+  expires_at INTEGER NOT NULL,     -- 발송 후 10분
+  tries INTEGER NOT NULL DEFAULT 0,-- 틀린 횟수, 5회면 코드 폐기
+  sent_at INTEGER NOT NULL,
+  sends INTEGER NOT NULL DEFAULT 1,-- 현재 1시간 동안 보낸 코드 수 (최대 5)
+  window_start INTEGER NOT NULL,
+  resend_at INTEGER NOT NULL       -- 다음 발송 가능 시각 (1분 간격)
+);
+CREATE TABLE restore_limits (      -- IP별 요청 수 (IP도 해시로 저장)
+  k TEXT PRIMARY KEY,
+  n INTEGER NOT NULL,
+  window_start INTEGER NOT NULL
 );
 ```
 
@@ -166,3 +178,25 @@ CREATE TABLE login_codes (
 - 통신판매업 신고 면제: https://www.watax.kr/37b6b0d2-2682-81c9-b8a0-e137fe279e46
 - Google Play에 PWA 올리기: https://developers.google.com/codelabs/pwa-in-play
 - 한국 개인 개발자 Apple 유료 계약: https://developer.apple.com/forums/thread/829386
+
+## 8. 이메일 인증 코드 복원 (2026-12-08 구현)
+
+다른 기기나 브라우저에서 라이선스 키 없이 Pro를 되살리는 방법입니다. 앱의 Pro 화면 → "구매 복원"에서 라이선스 키 입력 아래에 "또는" 구분선과 이메일 입력이 있습니다.
+
+1. 사용자가 결제할 때 쓴 이메일을 넣고 "인증 코드 받기"를 누릅니다 → `POST /api/restore/start {email, lang}`.
+2. 서버는 이메일을 소문자로 정리하고, 구매 이력이 있으면 6자리 코드를 만들어 메일로 보냅니다. **구매 이력이 있든 없든 응답은 똑같이 `{ok:true}`** 이고, 메일 발송은 응답을 보낸 뒤(`waitUntil`) 처리해서 응답 시간으로도 구분되지 않습니다.
+3. 사용자가 코드를 넣습니다 → `POST /api/restore/verify {email, code}`. 맞으면 `/api/restore`와 같은 응답(세션 토큰 + 라이선스 키 + Pro 상태)을 돌려주고, 이 기기가 Pro로 열립니다.
+
+보안 규칙
+- 코드는 10분 유효, 틀리면 5회까지, 한 번 쓰면 폐기합니다. 시도 횟수는 확인 전에 원자적으로 올립니다.
+- 같은 이메일로는 1분에 한 번, 1시간에 5번까지 새 코드를 보냅니다. IP별로는 1시간에 코드 요청 20번, 코드 확인 40번까지입니다(넘으면 429).
+- 코드와 이메일은 원문으로 저장하지 않고 HMAC 해시만 저장합니다(키: `RESTORE_CODE_SECRET`, 없으면 `PADDLE_WEBHOOK_SECRET`). 비교는 상수 시간 비교입니다.
+- 두 경로 모두 기존 `/api/restore`처럼 우리 페이지의 `Origin`이 있어야 합니다.
+
+메일 발송 (설정 필요)
+- 발신 주소 `EMAIL_FROM`(예: `PrompterCam <no-reply@내도메인>`)이 있어야 하고, 발송 방법은 둘 중 하나입니다.
+  - **Cloudflare Email Service**: `wrangler.jsonc`에 `"send_email": [{ "name": "EMAIL" }]` 바인딩을 추가합니다. 도메인이 Cloudflare DNS에 있어야 하고 Email Sending에 등록해야 합니다. 아무 수신자에게나 보내려면 Workers 유료 플랜(월 $5, 월 3,000통 포함)이 필요합니다. 무료 플랜은 계정에 인증된 주소로만 보낼 수 있습니다.
+  - **Resend**: 비밀값 `RESEND_API_KEY`를 대시보드에 넣습니다. Resend에서도 보내는 도메인을 인증해야 합니다(인증 전에는 가입한 본인 주소로만 보낼 수 있음).
+- `EMAIL_PROVIDER`(`cloudflare` | `resend`)로 고를 수 있고, 없으면 바인딩이 있으면 Cloudflare, 아니면 Resend를 씁니다.
+- `workers.dev` 주소만으로는 메일을 보낼 수 없습니다. **내 도메인이 필요합니다.**
+- 설정이 없으면 두 API는 그대로 응답하고, Worker 로그에만 "no mail provider configured"를 남깁니다. 라이선스 키 복원은 영향이 없습니다.

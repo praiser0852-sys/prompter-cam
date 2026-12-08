@@ -266,6 +266,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 .sfoot .btn{width:100%;min-height:52px;font-size:16px;border-radius:14px}
 .sfoot .hint{margin:6px 0 0;text-align:center}
 .sfoot .hint:empty{display:none}
+.sfoot .popuphint{font-size:12.5px;opacity:.8}
 #proTitle{overflow-wrap:anywhere}
 .plans{display:grid;gap:8px;margin:14px 0 6px}
 .plan{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:12px;background:var(--panel2);border:2px solid transparent;text-align:start}
@@ -290,6 +291,14 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 .restore{margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
 .restore .erow{margin-top:8px}
 #keyIn{flex:1;min-width:0;height:44px;background:#0f0f11;color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:600 16px ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr}
+#emailIn,#codeIn{flex:1;min-width:0;height:44px;background:#0f0f11;color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;direction:ltr}
+#codeIn{font:600 18px ui-monospace,SFMono-Regular,Menlo,monospace}
+#codeIn:not(:placeholder-shown){letter-spacing:.3em}
+.restore .orline{display:flex;align-items:center;gap:10px;margin:14px 0 0;color:var(--mute);font-size:13px}
+.restore .orline::before,.restore .orline::after{content:"";flex:1;height:1px;background:var(--line)}
+#codeStep .hint{margin:10px 0 0}
+.linkbtn{margin-top:8px;padding:8px 2px;background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.linkbtn:disabled{opacity:.5;cursor:default}
 .legal{font-size:14px;color:var(--mute);margin:12px 0 0;text-align:center;line-height:1.4}
 .legal a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:12px 6px}
 #gate .legal{margin-top:2px}
@@ -410,6 +419,13 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <div class="restore" id="proRestore">
    <h3 data-t="restoreTitle">%%t:restoreTitle%%</h3>
    <div class="erow"><input id="keyIn" autocomplete="off" autocapitalize="characters" spellcheck="false" data-tp="keyPh" placeholder="%%t:keyPh%%" data-ta="keyPh" aria-label="%%t:keyPh%%"><button class="btn" id="keyBtn" data-t="restoreBtn">%%t:restoreBtn%%</button></div>
+   <p class="orline" data-t="restoreOr">%%t:restoreOr%%</p>
+   <div class="erow"><input id="emailIn" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" data-tp="emailPh" placeholder="%%t:emailPh%%" data-ta="emailPh" aria-label="%%t:emailPh%%"><button class="btn" id="emailBtn" data-t="sendCode">%%t:sendCode%%</button></div>
+   <div id="codeStep" hidden>
+    <p class="hint ka" id="codeSent" role="status" data-t="codeSent">%%t:codeSent%%</p>
+    <div class="erow"><input id="codeIn" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" data-tp="codePh" placeholder="%%t:codePh%%" data-ta="codePh" aria-label="%%t:codePh%%"><button class="btn pri" id="codeBtn" data-t="codeBtn">%%t:codeBtn%%</button></div>
+    <button class="linkbtn" id="resendBtn" data-t="resendCode">%%t:resendCode%%</button>
+   </div>
   </div>
   <p class="hint ka" data-t="proNote">%%t:proNote%%</p>
   <p class="hint ka" data-t="proLegal">%%t:proLegal%%</p>
@@ -417,7 +433,7 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <p class="sellerline ka"></p>
   <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
  </div>
- <footer class="sfoot" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p><p class="hint ka" id="priceLocal" data-t="priceLocal" hidden>%%t:priceLocal%%</p></footer>
+ <footer class="sfoot" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p><p class="hint ka popuphint" id="popupHint" data-t="popupHint" hidden>%%t:popupHint%%</p><p class="hint ka" id="priceLocal" data-t="priceLocal" hidden>%%t:priceLocal%%</p></footer>
 </section>
 
 <section id="sRes" class="sheet" aria-label="%%t:takes%%">
@@ -1003,6 +1019,7 @@ function renderPro(){
   }).join('');
   if(payReady()){pb.textContent=t('proBuy');pb.disabled=false;note.textContent=t('proTrust')}
   else{pb.textContent=t('proSoon');pb.disabled=true;note.textContent=t('proSoonNote')}
+  $('#popupHint').hidden=!payReady();
  }
  plans.setAttribute('aria-busy',(!pro&&priceState==='loading')?'true':'false');
  const loc=$('#priceLocal');if(loc)loc.hidden=pro||priceState!=='fallback';
@@ -1028,6 +1045,35 @@ $('#keyBtn').addEventListener('click',async()=>{
  catch(e){toast(t('restoreFail'))}
  $('#keyBtn').disabled=false;
 });
+$('#keyIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#keyBtn').click()}});
+
+/* 이메일 인증 코드로 복원 */
+let codeEmail='';
+async function sendRestoreCode(){
+ const email=$('#emailIn').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast(t('emailBad'));$('#emailIn').focus();return}
+ const btns=[$('#emailBtn'),$('#resendBtn')];btns.forEach(b=>b.disabled=true);
+ try{
+  await api('restore/start',{method:'POST',body:{email,lang:LANG}});
+  codeEmail=email;$('#codeStep').hidden=false;toast(t('codeSent'),5000);
+  setTimeout(()=>$('#codeIn').focus(),50);
+ }catch(e){toast(t(e.status===429?'tooMany':e.data&&e.data.error==='bad_email'?'emailBad':'payFail'))}
+ btns.forEach(b=>b.disabled=false);
+}
+$('#emailBtn').addEventListener('click',sendRestoreCode);
+$('#resendBtn').addEventListener('click',sendRestoreCode);
+$('#emailIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendRestoreCode()}});
+$('#codeIn').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,6)});
+$('#codeBtn').addEventListener('click',async()=>{
+ const code=$('#codeIn').value.trim();if(!/^\d{6}$/.test(code)){toast(t('codeFail'));return}
+ $('#codeBtn').disabled=true;
+ try{
+  saveAccount(await api('restore/verify',{method:'POST',body:{email:codeEmail||$('#emailIn').value.trim(),code}}));
+  $('#codeIn').value='';$('#emailIn').value='';$('#codeStep').hidden=true;codeEmail='';toast(t('restoreOk'));
+ }catch(e){toast(t(e.status===429?'tooMany':'codeFail'))}
+ $('#codeBtn').disabled=false;
+});
+$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#codeBtn').click()}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-legal]');if(!a)return;e.preventDefault();location.href=`${SITE_ROOT}legal/${a.dataset.legal}/?lang=${LANG}`});
 
 /* ---------- 결제 서버 연결 ---------- */
@@ -1098,7 +1144,10 @@ function onPaddle(ev){if(ev&&ev.name==='checkout.completed'&&ev.data&&ev.data.tr
 async function claimTxn(id){
  toast(t('claimWait'),8000);
  for(let i=0;i<10;i++){
-  try{saveAccount(await api('claim',{method:'POST',body:{transactionId:id}}));toast(t('thanks'),4500);return}
+  try{
+   const a=await api('claim',{method:'POST',body:{transactionId:id}});saveAccount(a);
+   if(a.licenseKey){openPro();$('#sPro .body').scrollTop=0;toast(t('thanksSaved'),6000)}else toast(t('thanks'),4500);
+   return}
   catch(e){if(e.status&&e.status<500&&e.status!==409)break}
   await new Promise(r=>setTimeout(r,2000+i*1000));
  }

@@ -5,8 +5,11 @@
 //
 // Config (wrangler.jsonc vars): ALLOWED_HOSTS, PADDLE_ENV ("sandbox" | "production"), PADDLE_CLIENT_TOKEN,
 //   PRICE_MONTHLY, PRICE_YEARLY, PRICE_LIFETIME
-// Secrets (dashboard → Settings → Variables and Secrets): PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET
-// Binding: DB (D1), ASSETS (static files)
+// Secrets (dashboard → Settings → Variables and Secrets): PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET,
+//   RESEND_API_KEY (optional, for email-code restore)
+// Email-code restore (optional): EMAIL_FROM (sender, e.g. "PrompterCam <no-reply@example.com>"), EMAIL_PROVIDER
+//   ("cloudflare" | "resend"), RESTORE_CODE_SECRET (optional pepper for code hashes)
+// Binding: DB (D1), ASSETS (static files), EMAIL (optional, Cloudflare Email Service send_email binding)
 
 import SECURITY from '../src/security-headers.json' with { type: 'json' };
 
@@ -38,6 +41,23 @@ const SCHEMA = [
      event_id TEXT PRIMARY KEY,
      type TEXT NOT NULL,
      received_at INTEGER NOT NULL)`,
+  // email-code restore: one pending 6-digit code per email, stored as a keyed hash of the email
+  // (no address in this table). resend_at = earliest next send, sends = sends in the current hour.
+  `CREATE TABLE IF NOT EXISTS login_codes (
+     email_hash TEXT PRIMARY KEY,
+     code_hash TEXT NOT NULL,
+     expires_at INTEGER NOT NULL,
+     tries INTEGER NOT NULL DEFAULT 0,
+     sent_at INTEGER NOT NULL,
+     sends INTEGER NOT NULL DEFAULT 1,
+     window_start INTEGER NOT NULL,
+     resend_at INTEGER NOT NULL)`,
+  // per-IP counters for the email-code endpoints (hashed IP, hour window)
+  `CREATE TABLE IF NOT EXISTS restore_limits (
+     k TEXT PRIMARY KEY,
+     n INTEGER NOT NULL,
+     window_start INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS customers_email ON customers(email)`,
 ];
 
 class HttpError extends Error {
@@ -87,7 +107,7 @@ function secure(res, url) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!hostAllowed(url.host, env)) {
       return secure(new Response('Forbidden host', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }), url);
@@ -97,7 +117,7 @@ export default {
     }
     let res;
     try {
-      res = await route(request, env, url);
+      res = await route(request, env, url, ctx);
     } catch (e) {
       if (e instanceof HttpError) res = json({ error: e.code, ...(e.extra || {}) }, e.status);
       else {
@@ -109,7 +129,7 @@ export default {
   },
 };
 
-async function route(request, env, url) {
+async function route(request, env, url, ctx) {
   const p = url.pathname, m = request.method;
   if (p === '/api/paddle/webhook' && m === 'POST') return webhook(request, env);  // Paddle signature check
   checkOrigin(request, env);                                                        // everything else is called by our pages
@@ -117,6 +137,8 @@ async function route(request, env, url) {
   if (p === '/api/claim' && m === 'POST') return claim(request, env);
   if (p === '/api/me' && m === 'GET') return me(request, env);
   if (p === '/api/restore' && m === 'POST') return restore(request, env);
+  if (p === '/api/restore/start' && m === 'POST') return restoreStart(request, env, ctx);
+  if (p === '/api/restore/verify' && m === 'POST') return restoreVerify(request, env);
   if (p === '/api/portal' && m === 'POST') return portal(request, env);
   if (p === '/api/logout' && m === 'POST') return logout(request, env);
   throw new HttpError(404, 'not_found');
@@ -170,11 +192,11 @@ function planOfItems(env, items) {
 
 /* ---------------- database ---------------- */
 
-let schemaReady = null;
+const schemaReady = new WeakMap(); // per D1 binding
 function db(env) {
   if (!env.DB) throw new HttpError(503, 'not_configured');
-  if (!schemaReady) schemaReady = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).catch((e) => { schemaReady = null; throw e; });
-  return schemaReady.then(() => env.DB);
+  if (!schemaReady.has(env.DB)) schemaReady.set(env.DB, env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).catch((e) => { schemaReady.delete(env.DB); throw e; }));
+  return schemaReady.get(env.DB).then(() => env.DB);
 }
 
 /* ---------------- Paddle API ---------------- */
@@ -478,6 +500,195 @@ async function logout(request, env) {
   return json({ ok: true });
 }
 
+/* ---------------- email-code restore ---------------- */
+// POST /api/restore/start {email, lang}  → always the same answer; if the email bought Pro, a 6-digit code is mailed
+// POST /api/restore/verify {email, code} → checks the code and signs this device in (same response as /api/restore)
+//
+// Codes: 6 digits, valid 10 minutes, 5 wrong tries, at most one new code per minute and 5 per hour per email.
+// Only keyed hashes are stored (HMAC with RESTORE_CODE_SECRET, else PADDLE_WEBHOOK_SECRET), never the code or the
+// email itself in login_codes. Mail goes out through the Cloudflare Email Service binding (EMAIL) or Resend
+// (RESEND_API_KEY); with neither configured the endpoints still answer normally and only log that mail is off.
+
+const CODE_TTL = 10 * 60 * 1000;
+const CODE_MAX_TRIES = 5;
+const CODE_RESEND_GAP = 60 * 1000;
+const CODE_MAX_SENDS_HOUR = 5;
+const HOUR = 3600000;
+const IP_START_PER_HOUR = 20;
+const IP_VERIFY_PER_HOUR = 40;
+
+function normalizeEmail(e) {
+  const s = String(e || '').trim().toLowerCase();
+  if (s.length < 6 || s.length > 254) return null;
+  return /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(s) ? s : null;
+}
+
+async function hmacHex(secret, msg) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return toHex(await crypto.subtle.sign('HMAC', key, enc.encode(msg)));
+}
+const codePepper = (env) => String(env.RESTORE_CODE_SECRET || env.PADDLE_WEBHOOK_SECRET || 'promptercam-restore');
+const emailHash = (env, email) => hmacHex(codePepper(env), 'email:' + email);
+const codeHash = (env, email, code) => hmacHex(codePepper(env), 'code:' + email + ':' + code);
+
+function sixDigits() {
+  // rejection sampling: uniform over 000000–999999
+  const b = new Uint32Array(1);
+  do { crypto.getRandomValues(b); } while (b[0] >= 4294000000);
+  return String(b[0] % 1000000).padStart(6, '0');
+}
+
+// returns true when the caller is over the limit
+async function ipLimited(env, request, bucket, max) {
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  const k = bucket + ':' + (await hmacHex(codePepper(env), 'ip:' + ip));
+  const d = await db(env), now = Date.now();
+  const row = await d.prepare(
+    `INSERT INTO restore_limits (k, n, window_start) VALUES (?, 1, ?)
+     ON CONFLICT(k) DO UPDATE SET
+       n = CASE WHEN ? - restore_limits.window_start >= ? THEN 1 ELSE restore_limits.n + 1 END,
+       window_start = CASE WHEN ? - restore_limits.window_start >= ? THEN ? ELSE restore_limits.window_start END
+     RETURNING n`,
+  ).bind(k, now, now, HOUR, now, HOUR, now).first();
+  return !!row && row.n > max;
+}
+
+async function customersByEmail(env, email) {
+  const d = await db(env);
+  const { results } = await d.prepare('SELECT * FROM customers WHERE lower(trim(email)) = ? ORDER BY created_at DESC LIMIT 10').bind(email).all();
+  return results || [];
+}
+
+// the customer with an active Pro plan; otherwise the newest one (it then shows "no active plan" like a key restore)
+async function bestCustomer(env, list) {
+  for (const c of list) if ((await summary(env, c.id)).active) return c;
+  return list[0] || null;
+}
+
+function mailProvider(env) {
+  const want = String(env.EMAIL_PROVIDER || '').trim().toLowerCase();
+  const cf = !!(env.EMAIL && typeof env.EMAIL.send === 'function');
+  const rs = !!env.RESEND_API_KEY;
+  if (!String(env.EMAIL_FROM || '').trim()) return null;
+  if (want === 'cloudflare') return cf ? 'cloudflare' : null;
+  if (want === 'resend') return rs ? 'resend' : null;
+  return cf ? 'cloudflare' : rs ? 'resend' : null;
+}
+
+const MAIL_TEXT = {
+  ko: { subject: (c) => `[PrompterCam] Pro 복원 인증 코드 ${c}`, body: (c) => `PrompterCam Pro 복원 인증 코드: ${c}\n\n앱의 "구매 복원"에서 이 코드를 입력해 주세요. 코드는 10분 동안 유효해요.\n\n요청하지 않으셨다면 이 메일은 무시하셔도 돼요.` },
+  en: { subject: (c) => `[PrompterCam] Your Pro restore code: ${c}`, body: (c) => `Your PrompterCam Pro restore code: ${c}\n\nEnter this code under "Restore purchase" in the app. It is valid for 10 minutes.\n\nIf you didn't ask for this, you can ignore this email.` },
+  zh: { subject: (c) => `[PrompterCam] Pro 恢复验证码 ${c}`, body: (c) => `您的 PrompterCam Pro 恢复验证码：${c}\n\n请在应用的"恢复购买"中输入此验证码。验证码 10 分钟内有效。\n\n如果这不是您本人的操作，请忽略此邮件。` },
+  es: { subject: (c) => `[PrompterCam] Tu código para restaurar Pro: ${c}`, body: (c) => `Tu código para restaurar PrompterCam Pro: ${c}\n\nEscríbelo en "Restaurar compra" dentro de la app. Es válido durante 10 minutos.\n\nSi no lo pediste, puedes ignorar este correo.` },
+  ar: { subject: (c) => `[PrompterCam] رمز استعادة Pro: ${c}`, body: (c) => `رمز استعادة PrompterCam Pro الخاص بك: ${c}\n\nأدخل هذا الرمز في "استعادة الشراء" داخل التطبيق. الرمز صالح لمدة 10 دقائق.\n\nإذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة.` },
+  id: { subject: (c) => `[PrompterCam] Kode pemulihan Pro: ${c}`, body: (c) => `Kode pemulihan PrompterCam Pro Anda: ${c}\n\nMasukkan kode ini di "Pulihkan pembelian" pada aplikasi. Kode berlaku selama 10 menit.\n\nJika Anda tidak memintanya, abaikan email ini.` },
+  pt: { subject: (c) => `[PrompterCam] Seu código para restaurar o Pro: ${c}`, body: (c) => `Seu código para restaurar o PrompterCam Pro: ${c}\n\nDigite este código em "Restaurar compra" no app. Ele vale por 10 minutos.\n\nSe você não pediu isso, pode ignorar este e-mail.` },
+  fr: { subject: (c) => `[PrompterCam] Votre code de restauration Pro : ${c}`, body: (c) => `Votre code de restauration PrompterCam Pro : ${c}\n\nSaisissez ce code dans « Restaurer un achat » dans l'application. Il est valable 10 minutes.\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.` },
+  ja: { subject: (c) => `[PrompterCam] Pro 復元用の認証コード ${c}`, body: (c) => `PrompterCam Pro 復元用の認証コード：${c}\n\nアプリの「購入を復元」でこのコードを入力してください。コードの有効期限は 10 分です。\n\n心当たりがない場合は、このメールを無視してください。` },
+  ru: { subject: (c) => `[PrompterCam] Код для восстановления Pro: ${c}`, body: (c) => `Ваш код для восстановления PrompterCam Pro: ${c}\n\nВведите этот код в разделе «Восстановить покупку» в приложении. Код действует 10 минут.\n\nЕсли вы не запрашивали код, просто проигнорируйте это письмо.` },
+};
+
+function mailContent(lang, code) {
+  const m = MAIL_TEXT[lang] || MAIL_TEXT.en;
+  const text = m.body(code);
+  const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const html = `<div dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="font-family:sans-serif;font-size:16px;line-height:1.6">` +
+    escHtml(text).replace(/\n/g, '<br>') .replace(code, `<b style="font-size:28px;letter-spacing:.15em">${code}</b>`) + '</div>';
+  return { subject: m.subject(code), text, html };
+}
+
+async function sendMail(env, to, msg) {
+  const provider = mailProvider(env);
+  const from = String(env.EMAIL_FROM || '').trim();
+  if (!provider) { console.warn('restore code email not sent: no mail provider configured (EMAIL binding / RESEND_API_KEY, EMAIL_FROM)'); return false; }
+  if (provider === 'cloudflare') {
+    await env.EMAIL.send({ to, from: parseFrom(from), subject: msg.subject, text: msg.text, html: msg.html });
+    return true;
+  }
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ from, to: [to], subject: msg.subject, text: msg.text, html: msg.html }),
+  });
+  if (!res.ok) throw new Error('resend_http_' + res.status);
+  return true;
+}
+function parseFrom(from) {
+  const m = from.match(/^(.*?)\s*<([^>]+)>$/);
+  return m ? { name: m[1].replace(/^"|"$/g, ''), email: m[2] } : from;
+}
+
+async function restoreStart(request, env, ctx) {
+  const body = await readJson(request);
+  const email = normalizeEmail(body.email);
+  if (!email) throw new HttpError(400, 'bad_email');
+  const lang = typeof body.lang === 'string' && MAIL_TEXT[body.lang] ? body.lang : 'en';
+  if (await ipLimited(env, request, 'start', IP_START_PER_HOUR)) throw new HttpError(429, 'too_many');
+
+  const d = await db(env), now = Date.now();
+  const eh = await emailHash(env, email);
+  const code = sixDigits();
+  const ch = await codeHash(env, email, code);
+  // one statement decides whether a new code may be issued (none pending in the last minute, < 5 in the hour)
+  const row = await d.prepare(
+    `INSERT INTO login_codes (email_hash, code_hash, expires_at, tries, sent_at, sends, window_start, resend_at)
+     VALUES (?, ?, ?, 0, ?, 1, ?, ?)
+     ON CONFLICT(email_hash) DO UPDATE SET
+       code_hash = excluded.code_hash, expires_at = excluded.expires_at, tries = 0, sent_at = excluded.sent_at,
+       sends = CASE WHEN ? - login_codes.window_start >= ? THEN 1 ELSE login_codes.sends + 1 END,
+       window_start = CASE WHEN ? - login_codes.window_start >= ? THEN ? ELSE login_codes.window_start END,
+       resend_at = excluded.resend_at
+     WHERE login_codes.resend_at <= ?
+       AND (? - login_codes.window_start >= ? OR login_codes.sends < ?)
+     RETURNING email_hash`,
+  ).bind(eh, ch, now + CODE_TTL, now, now, now + CODE_RESEND_GAP,
+    now, HOUR, now, HOUR, now,
+    now, now, HOUR, CODE_MAX_SENDS_HOUR).first();
+
+  if (row) {
+    const work = (async () => {
+      try {
+        const buyers = await customersByEmail(env, email);
+        if (!buyers.length) return;                  // unknown email: same answer, no mail
+        await sendMail(env, email, mailContent(lang, code));
+      } catch (e) {
+        console.error('restore code email failed', e && (e.code || e.message) || e);
+      }
+    })();
+    // send after answering, so known and unknown emails take the same time
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(work); else await work;
+  }
+  return json({ ok: true });
+}
+
+async function restoreVerify(request, env) {
+  const body = await readJson(request);
+  const email = normalizeEmail(body.email);
+  const code = String(body.code || '').replace(/[\s-]/g, '');
+  if (!email) throw new HttpError(400, 'bad_email');
+  if (!/^\d{6}$/.test(code)) throw new HttpError(400, 'bad_code');
+  if (await ipLimited(env, request, 'verify', IP_VERIFY_PER_HOUR)) throw new HttpError(429, 'too_many');
+
+  const d = await db(env), now = Date.now();
+  const eh = await emailHash(env, email);
+  // count this try first (atomic), so parallel guesses can't exceed the limit
+  const row = await d.prepare('UPDATE login_codes SET tries = tries + 1 WHERE email_hash = ? RETURNING code_hash, expires_at, tries')
+    .bind(eh).first();
+  const given = await codeHash(env, email, code);
+  const ok = !!row && row.expires_at > now && row.tries <= CODE_MAX_TRIES && safeEqual(row.code_hash, given);
+  if (!ok) {
+    if (row && (row.tries >= CODE_MAX_TRIES || row.expires_at <= now)) await d.prepare('DELETE FROM login_codes WHERE email_hash = ?').bind(eh).run();
+    throw new HttpError(400, 'bad_code');
+  }
+  // single use
+  const used = await d.prepare('DELETE FROM login_codes WHERE email_hash = ? AND code_hash = ?').bind(eh, row.code_hash).run();
+  if (used.meta && used.meta.changes === 0) throw new HttpError(400, 'bad_code');
+  const customer = await bestCustomer(env, await customersByEmail(env, email));
+  if (!customer) throw new HttpError(400, 'bad_code');
+  const token = await newSession(env, customer.id);
+  return json(await account(env, customer, token));
+}
+
 // exported for tests
 // For unit tests only. Not reachable over HTTP: only the default export's fetch() is served.
-export const _test = { verifySignature, normalizeKey, newLicenseKey, isActive, summary, publicConfig, hostAllowed, logMissing };
+export const _test = { verifySignature, normalizeKey, newLicenseKey, isActive, summary, publicConfig, hostAllowed, logMissing, normalizeEmail, mailProvider, mailContent };
