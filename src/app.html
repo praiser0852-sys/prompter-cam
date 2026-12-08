@@ -261,8 +261,6 @@ body.is-pro .sw label .pro-tag{display:none}
 body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 #sPro{max-height:90vh;max-height:90dvh}
 .sfoot{flex:none;padding:10px 18px 12px;border-top:1px solid var(--line);background:var(--panel)}
-.sfoot .legal,.sfoot .sellerline,.sfoot .copyline{margin-top:4px}
-.sfoot .legal{font-size:13px}
 .sfoot .btn{width:100%;min-height:52px;font-size:16px;border-radius:14px}
 .sfoot .hint{margin:6px 0 0;text-align:center}
 .sfoot .hint:empty{display:none}
@@ -307,6 +305,12 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 .sellerline a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:6px 0}
 .sellerline.mor{margin-top:6px}
 .copyline{font-size:14px;color:var(--mute);margin:4px 0 0;text-align:center;line-height:1.5}
+/* 설정 맨 아래(스크롤 끝)의 약관·판매자 정보 — 화면에 고정하지 않음 */
+.legalbox{margin:22px 0 4px;padding-top:6px;border-top:1px solid var(--line)}
+.legalbox .legal{margin-top:2px}
+.legalbox .sellerline,.legalbox .copyline{margin-top:0}
+.legalbox .sellerline a{padding:4px 0}
+.legalbox .mor{line-height:1.45;margin-top:6px}
 .prolead{margin:2px 0 10px;font-size:15px;color:rgba(255,255,255,.88)}
 .cmp{width:100%;border-collapse:collapse;font-size:14px}
 .cmp th{font-size:13px;color:var(--mute);font-weight:700;text-align:center;padding:6px 4px}
@@ -400,13 +404,13 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <h3 data-t="secKeys">%%t:secKeys%%</h3>
   <p class="hint ka" data-t="keysHint">%%t:keysHint%%</p>
   <button class="btn danger wide" id="resetS" data-t="reset">%%t:reset%%</button>
- </div>
- <footer class="sfoot">
+  <div class="legalbox">
   <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
   <p class="sellerline ka"></p>
   <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
   <p class="sellerline mor ka" data-t="proLegal">%%t:proLegal%%</p>
- </footer>
+  </div>
+ </div>
 </section>
 
 <section id="sPro" class="sheet" aria-label="PrompterCam Pro">
