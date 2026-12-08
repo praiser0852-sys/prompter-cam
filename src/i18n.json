@@ -219,7 +219,15 @@
 "mailOrderL": "통신판매업 신고번호",
 "addrL": "주소",
 "phoneL": "전화",
-"proTrust": "14일 안에는 이유 없이 전액 환불 · 언제든 해지할 수 있어요"
+"proTrust": "14일 안에는 이유 없이 전액 환불 · 언제든 해지할 수 있어요",
+"adProBtn": "광고 보고 24시간 Pro 쓰기",
+"adProNote": "광고를 끝까지 보면 24시간 동안 Pro 기능이 열려요. 오늘 {n}번 더 볼 수 있어요.",
+"adProOn": "Pro 사용 중 · {d}까지",
+"adProLimit": "오늘은 더 볼 수 없어요. 내일 다시 해 주세요.",
+"adProFail": "지금은 광고를 불러올 수 없어요. 잠시 후 다시 해 주세요.",
+"adProDone": "24시간 동안 Pro가 열렸어요.",
+"adProSkip": "광고를 끝까지 보지 않아서 Pro가 열리지 않았어요.",
+"tSaveFail": "저장하지 못했어요. 다시 해 주세요."
 },
 "en": {
 "appName": "PrompterCam",
@@ -441,7 +449,15 @@
 "mailOrderL": "Mail-order reg. no.",
 "addrL": "Address",
 "phoneL": "Phone",
-"proTrust": "Full refund within 14 days, no questions asked · Cancel anytime"
+"proTrust": "Full refund within 14 days, no questions asked · Cancel anytime",
+"adProBtn": "Watch an ad for 24 hours of Pro",
+"adProNote": "Watch the whole ad to unlock Pro features for 24 hours. {n} left today.",
+"adProOn": "Pro active · until {d}",
+"adProLimit": "No more today. Please try again tomorrow.",
+"adProFail": "Could not load an ad right now. Please try again later.",
+"adProDone": "Pro is unlocked for 24 hours.",
+"adProSkip": "The ad was not watched to the end, so Pro was not unlocked.",
+"tSaveFail": "Could not save. Please try again."
 },
 "zh": {
 "appName": "PrompterCam",
@@ -663,7 +679,15 @@
 "mailOrderL": "通信销售业申报号",
 "addrL": "地址",
 "phoneL": "电话",
-"proTrust": "14 天内无理由全额退款 · 可随时取消"
+"proTrust": "14 天内无理由全额退款 · 可随时取消",
+"adProBtn": "看广告，免费用 Pro 24 小时",
+"adProNote": "完整看完广告即可解锁 Pro 功能 24 小时。今天还可以看 {n} 次。",
+"adProOn": "Pro 使用中 · 至 {d}",
+"adProLimit": "今天的次数已用完，请明天再试。",
+"adProFail": "暂时无法加载广告，请稍后再试。",
+"adProDone": "Pro 已解锁 24 小时。",
+"adProSkip": "广告未看完，Pro 未解锁。",
+"tSaveFail": "无法保存，请重试。"
 },
 "es": {
 "appName": "PrompterCam",
@@ -885,7 +909,15 @@
 "mailOrderL": "N.º de registro de venta a distancia",
 "addrL": "Dirección",
 "phoneL": "Teléfono",
-"proTrust": "Reembolso completo en 14 días, sin preguntas · Cancela cuando quieras"
+"proTrust": "Reembolso completo en 14 días, sin preguntas · Cancela cuando quieras",
+"adProBtn": "Mira un anuncio y usa Pro 24 horas",
+"adProNote": "Mira el anuncio completo para desbloquear Pro durante 24 horas. Te quedan {n} hoy.",
+"adProOn": "Pro activo · hasta {d}",
+"adProLimit": "No quedan más por hoy. Vuelve a intentarlo mañana.",
+"adProFail": "No se pudo cargar un anuncio. Inténtalo más tarde.",
+"adProDone": "Pro desbloqueado durante 24 horas.",
+"adProSkip": "No viste el anuncio completo, así que Pro no se desbloqueó.",
+"tSaveFail": "No se pudo guardar. Inténtalo de nuevo."
 },
 "ar": {
 "appName": "PrompterCam",
@@ -1107,7 +1139,15 @@
 "mailOrderL": "رقم تسجيل البيع عن بُعد",
 "addrL": "العنوان",
 "phoneL": "الهاتف",
-"proTrust": "استرداد كامل خلال 14 يومًا دون أسئلة · ألغِ في أي وقت"
+"proTrust": "استرداد كامل خلال 14 يومًا دون أسئلة · ألغِ في أي وقت",
+"adProBtn": "شاهد إعلانًا واستخدم Pro لمدة 24 ساعة",
+"adProNote": "شاهد الإعلان كاملًا لفتح ميزات Pro لمدة 24 ساعة. متبقٍ اليوم: {n}.",
+"adProOn": "Pro مفعّل · حتى {d}",
+"adProLimit": "لا مزيد اليوم. حاول مرة أخرى غدًا.",
+"adProFail": "تعذّر تحميل إعلان الآن. حاول لاحقًا.",
+"adProDone": "تم فتح Pro لمدة 24 ساعة.",
+"adProSkip": "لم تتم مشاهدة الإعلان حتى النهاية، لذا لم يُفتح Pro.",
+"tSaveFail": "تعذّر الحفظ. حاول مرة أخرى."
 },
 "id": {
 "appName": "PrompterCam",
@@ -1329,7 +1369,15 @@
 "mailOrderL": "No. registrasi penjualan jarak jauh",
 "addrL": "Alamat",
 "phoneL": "Telepon",
-"proTrust": "Uang kembali penuh dalam 14 hari tanpa alasan · Batalkan kapan saja"
+"proTrust": "Uang kembali penuh dalam 14 hari tanpa alasan · Batalkan kapan saja",
+"adProBtn": "Tonton iklan untuk Pro 24 jam",
+"adProNote": "Tonton iklan sampai selesai untuk membuka fitur Pro selama 24 jam. Sisa {n} hari ini.",
+"adProOn": "Pro aktif · sampai {d}",
+"adProLimit": "Sudah habis untuk hari ini. Coba lagi besok.",
+"adProFail": "Iklan tidak dapat dimuat sekarang. Coba lagi nanti.",
+"adProDone": "Pro terbuka selama 24 jam.",
+"adProSkip": "Iklan tidak ditonton sampai selesai, jadi Pro tidak terbuka.",
+"tSaveFail": "Gagal menyimpan. Coba lagi."
 },
 "pt": {
 "appName": "PrompterCam",
@@ -1551,7 +1599,15 @@
 "mailOrderL": "Nº de registro de venda a distância",
 "addrL": "Endereço",
 "phoneL": "Telefone",
-"proTrust": "Reembolso total em até 14 dias, sem perguntas · Cancele quando quiser"
+"proTrust": "Reembolso total em até 14 dias, sem perguntas · Cancele quando quiser",
+"adProBtn": "Assista a um anúncio e use o Pro por 24 horas",
+"adProNote": "Assista ao anúncio até o fim para liberar o Pro por 24 horas. Restam {n} hoje.",
+"adProOn": "Pro ativo · até {d}",
+"adProLimit": "Acabou por hoje. Tente de novo amanhã.",
+"adProFail": "Não foi possível carregar um anúncio agora. Tente mais tarde.",
+"adProDone": "Pro liberado por 24 horas.",
+"adProSkip": "O anúncio não foi assistido até o fim, então o Pro não foi liberado.",
+"tSaveFail": "Não foi possível salvar. Tente de novo."
 },
 "fr": {
 "appName": "PrompterCam",
@@ -1773,7 +1829,15 @@
 "mailOrderL": "N° de déclaration de vente à distance",
 "addrL": "Adresse",
 "phoneL": "Téléphone",
-"proTrust": "Remboursement intégral sous 14 jours, sans justification · Résiliable à tout moment"
+"proTrust": "Remboursement intégral sous 14 jours, sans justification · Résiliable à tout moment",
+"adProBtn": "Regardez une pub pour 24 h de Pro",
+"adProNote": "Regardez la pub jusqu’au bout pour débloquer Pro pendant 24 heures. Encore {n} aujourd’hui.",
+"adProOn": "Pro actif · jusqu’à {d}",
+"adProLimit": "Plus rien pour aujourd’hui. Réessayez demain.",
+"adProFail": "Impossible de charger une pub pour le moment. Réessayez plus tard.",
+"adProDone": "Pro est débloqué pour 24 heures.",
+"adProSkip": "La pub n’a pas été regardée jusqu’au bout, Pro n’est pas débloqué.",
+"tSaveFail": "Enregistrement impossible. Réessayez."
 },
 "ja": {
 "appName": "PrompterCam",
@@ -1995,7 +2059,15 @@
 "mailOrderL": "通信販売業届出番号",
 "addrL": "住所",
 "phoneL": "電話",
-"proTrust": "14 日以内なら理由を問わず全額返金・いつでも解約できます"
+"proTrust": "14 日以内なら理由を問わず全額返金・いつでも解約できます",
+"adProBtn": "広告を見て Pro を24時間使う",
+"adProNote": "広告を最後まで見ると、Pro 機能が24時間使えます。今日はあと{n}回。",
+"adProOn": "Pro 利用中 · {d}まで",
+"adProLimit": "今日はこれ以上見られません。明日またお試しください。",
+"adProFail": "いまは広告を読み込めません。しばらくしてからお試しください。",
+"adProDone": "Pro が24時間使えるようになりました。",
+"adProSkip": "広告を最後まで見なかったため、Pro は開きませんでした。",
+"tSaveFail": "保存できませんでした。もう一度お試しください。"
 },
 "ru": {
 "appName": "PrompterCam",
@@ -2217,6 +2289,14 @@
 "mailOrderL": "Номер регистрации дистанционной торговли",
 "addrL": "Адрес",
 "phoneL": "Телефон",
-"proTrust": "Полный возврат в течение 14 дней без объяснений · Отмена в любой момент"
+"proTrust": "Полный возврат в течение 14 дней без объяснений · Отмена в любой момент",
+"adProBtn": "Смотреть рекламу — Pro на 24 часа",
+"adProNote": "Досмотрите рекламу до конца, чтобы открыть Pro на 24 часа. Сегодня осталось: {n}.",
+"adProOn": "Pro активен · до {d}",
+"adProLimit": "На сегодня всё. Попробуйте завтра.",
+"adProFail": "Сейчас не удалось загрузить рекламу. Попробуйте позже.",
+"adProDone": "Pro открыт на 24 часа.",
+"adProSkip": "Реклама не досмотрена, Pro не открыт.",
+"tSaveFail": "Не удалось сохранить. Попробуйте ещё раз."
 }
 }
