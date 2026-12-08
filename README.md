@@ -39,6 +39,8 @@ Paddle is the Merchant of Record: it charges the customer, handles sales tax/VAT
 | `POST /api/claim` | After checkout: confirms the transaction with Paddle, returns a sign-in token + license key |
 | `GET /api/me` | Current entitlement for the signed-in device |
 | `POST /api/restore` | Restore Pro on another device with the license key |
+| `POST /api/restore/start` | Email-code restore, step 1: `{email, lang}` → always `{ok:true}`; if the email bought Pro, a 6-digit code (10 min) is mailed |
+| `POST /api/restore/verify` | Email-code restore, step 2: `{email, code}` → signs this device in (same response as `/api/restore`) |
 | `POST /api/portal` | Link to Paddle's customer portal (cancel, change card, invoices) |
 | `POST /api/logout` | Sign this device out |
 
@@ -50,6 +52,19 @@ Setup:
 4. The D1 database `promptercam` is created on first deploy; tables are created on first request.
 
 `GET /api/config` returns only public settings (client token, price IDs, and whether payments are ready). Names of missing secrets are written to the Worker logs, not to the response.
+
+### Email-code restore
+
+In the Pro sheet, "Restore purchase" offers the license key **or** the purchase email: the user enters the email, gets a 6-digit code by mail and enters it. Codes are valid 10 minutes, allow 5 wrong tries, are single-use, and are stored only as keyed hashes (the email is stored hashed too). Limits: one new code per minute and 5 per hour per email; per IP 20 code requests and 40 code checks per hour. After checkout the Pro sheet opens showing the license key and notes that the purchase email can restore Pro too.
+
+The popup hint under the buy button ("finish paying in the new pop-up window…") is shown whenever checkout is available.
+
+Sending mail needs a sender on **your own domain** (`EMAIL_FROM`), plus one of:
+
+- **Cloudflare Email Service**: add `"send_email": [{ "name": "EMAIL" }]` to `wrangler.jsonc`; the domain must use Cloudflare DNS and be onboarded to Email Sending. Sending to any recipient needs the Workers Paid plan (the Free plan only sends to verified destination addresses).
+- **Resend**: add the secret `RESEND_API_KEY` in the dashboard; verify the sending domain in Resend.
+
+`EMAIL_PROVIDER` (`cloudflare` / `resend`) optionally picks one. Until one is configured, both endpoints still answer normally and the Worker only logs that mail is off; license-key restore keeps working. `workers.dev` alone cannot send mail.
 
 ## Offline and install
 
@@ -99,7 +114,7 @@ Every build ends with checks and fails (exit code 1) if any is not true:
 All requests go through the Worker first (`run_worker_first: true`):
 
 - **Host lock**: requests for any host not in `ALLOWED_HOSTS` (in `wrangler.jsonc`, comma-separated; `*.example.com` and `*-prefix` patterns allowed) get 403. Add your own domain there when you connect it. Production `ALLOWED_HOSTS` stays limited to `prompter-cam.praiser0852.workers.dev`. Preview URLs (`<id>-prompter-cam.praiser0852.workers.dev`) are allowed only in the `previews` block, so `npx wrangler preview` and Workers Builds preview URLs can be opened without unlocking production.
-- **Payment API**: `/api/claim`, `/api/restore`, `/api/portal`, `/api/logout` require an `Origin` from an allowed host; GET calls are refused when the browser marks them cross-site. The Paddle webhook is verified by its HMAC signature instead. `/api/config` no longer lists missing settings; those names go to the Worker logs only.
+- **Payment API**: `/api/claim`, `/api/restore`, `/api/restore/start`, `/api/restore/verify`, `/api/portal`, `/api/logout` require an `Origin` from an allowed host; GET calls are refused when the browser marks them cross-site. The Paddle webhook is verified by its HMAC signature instead. `/api/config` no longer lists missing settings; those names go to the Worker logs only.
 - **Headers** on every response (from `src/security-headers.json`, also written to `site/_headers`): `Content-Security-Policy` (self, Paddle checkout/API/CDN, font CDNs; `frame-ancestors 'none'`), `Strict-Transport-Security`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin-allow-popups` (Paddle opens pop-ups for Apple Pay on unverified domains and for PayPal), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - Public by design: the Paddle client token and price IDs. Secrets (`PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`) live only in the Cloudflare dashboard.
 
