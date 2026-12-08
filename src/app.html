@@ -405,10 +405,10 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <p class="hint ka" data-t="keysHint">%%t:keysHint%%</p>
   <button class="btn danger wide" id="resetS" data-t="reset">%%t:reset%%</button>
   <div class="legalbox">
-  <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
+  <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a><span class="pay">·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></span></p>
   <p class="sellerline ka"></p>
   <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
-  <p class="sellerline mor ka" data-t="proLegal">%%t:proLegal%%</p>
+  <p class="sellerline mor ka pay" data-t="proLegal">%%t:proLegal%%</p>
   </div>
  </div>
 </section>
@@ -419,8 +419,9 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <p class="prolead ka" id="proLead">%%t:proLead%%</p>
   <table class="cmp ka"><thead><tr><th></th><th data-t="colFree">%%t:colFree%%</th><th data-t="colPro">%%t:colPro%%</th></tr></thead><tbody id="cmpBody"></tbody></table>
   <div class="mine" id="proMine" hidden></div>
-  <div class="plans" id="proPlans" role="radiogroup"></div>
-  <div class="restore" id="proRestore">
+  <div class="plans pay" id="proPlans" role="radiogroup"></div>
+  <div id="adPro" hidden><button class="btn pri wide" id="adProBtn" data-t="adProBtn">%%t:adProBtn%%</button><p class="hint ka" id="adProNote"></p></div>
+  <div class="restore pay" id="proRestore">
    <h3 data-t="restoreTitle">%%t:restoreTitle%%</h3>
    <div class="erow"><input id="keyIn" autocomplete="off" autocapitalize="characters" spellcheck="false" data-tp="keyPh" placeholder="%%t:keyPh%%" data-ta="keyPh" aria-label="%%t:keyPh%%"><button class="btn" id="keyBtn" data-t="restoreBtn">%%t:restoreBtn%%</button></div>
    <p class="orline" data-t="restoreOr">%%t:restoreOr%%</p>
@@ -432,12 +433,12 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
    </div>
   </div>
   <p class="hint ka" data-t="proNote">%%t:proNote%%</p>
-  <p class="hint ka" data-t="proLegal">%%t:proLegal%%</p>
-  <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
+  <p class="hint ka pay" data-t="proLegal">%%t:proLegal%%</p>
+  <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a><span class="pay">·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></span></p>
   <p class="sellerline ka"></p>
   <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
  </div>
- <footer class="sfoot" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p><p class="hint ka popuphint" id="popupHint" data-t="popupHint" hidden>%%t:popupHint%%</p><p class="hint ka" id="priceLocal" data-t="priceLocal" hidden>%%t:priceLocal%%</p></footer>
+ <footer class="sfoot pay" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p><p class="hint ka popuphint" id="popupHint" data-t="popupHint" hidden>%%t:popupHint%%</p><p class="hint ka" id="priceLocal" data-t="priceLocal" hidden>%%t:priceLocal%%</p></footer>
 </section>
 
 <section id="sRes" class="sheet" aria-label="%%t:takes%%">
@@ -480,6 +481,10 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 body.is-rec #toast{top:calc(var(--sat) + 104px)}
 .rc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+/* 안드로이드 앱 안: 결제 동선 숨김, 배너 광고 높이만큼 시트 아래 여백 */
+body.native .pay{display:none!important}
+body.has-ad #sEdit,body.has-ad #sSet{padding-bottom:calc(var(--sab) + var(--adh,0px))}
+#adPro{margin:14px 0 6px}#adPro .btn.wide{margin-top:0}
 </style>
 <div id="gate">
  <label class="pill langp" data-tt="language" title="%%t:language%%"><svg><use href="#i-globe"/></svg><span class="lc"></span><select class="langSel" data-ta="language" aria-label="%%t:language%%"></select></label>
@@ -493,7 +498,7 @@ body.is-rec #toast{top:calc(var(--sat) + 104px)}
   <button class="btn big" id="gNo" data-t="noCam">%%t:noCam%%</button>
   <p class="warn ka" id="gWarn" hidden></p>
   <p class="fine ka" data-t="privacy">%%t:privacy%%</p>
-  <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a>·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></p>
+  <p class="legal"><a data-legal="terms" href="%%ROOT%%legal/terms/" data-t="legalTerms">%%t:legalTerms%%</a>·<a data-legal="privacy" href="%%ROOT%%legal/privacy/" data-t="legalPrivacy">%%t:legalPrivacy%%</a><span class="pay">·<a data-legal="refund" href="%%ROOT%%legal/refund/" data-t="legalRefund">%%t:legalRefund%%</a></span></p>
   <p class="sellerline ka"></p>
   <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
  </div>
@@ -514,6 +519,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const mmss=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const clock=s=>{s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ---------- 안드로이드 앱(Capacitor) 안에서 실행 중인지 ---------- */
+// 앱 안: Paddle.js·/api 결제 호출·서비스 워커를 쓰지 않고, 결제 대신 보상형 광고로 Pro를 연다. 웹 브라우저에서는 false라서 아무것도 바뀌지 않는다.
+const NATIVE=(()=>{try{return !!window.Capacitor?.isNativePlatform?.()}catch(e){return false}})();
+const PLUG=n=>NATIVE&&window.Capacitor.Plugins?window.Capacitor.Plugins[n]:null;
+if(NATIVE)document.body.classList.add('native');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`};
 
@@ -560,7 +570,9 @@ if(__DEV__){try{const q=new URLSearchParams(location.search).get('pro');
 }catch(e){}}
 const DAY=86400000;
 let CFG=null,TOK=LS.get('pc.tok',null),ENT=LS.get('pc.ent',null),previewAllowed=true;
+const rewardUntil=()=>{const u=+LS.get('pc.adPro',0)||0;return NATIVE&&u>Date.now()?u:0};
 function isPro(){
+ if(rewardUntil())return true;                         // 앱 안: 보상형 광고로 연 24시간
  if(__DEV__&&previewAllowed){try{if(sessionStorage.getItem('pc.proPreview')==='1')return true}catch(e){}}
  if(!TOK||!ENT||!ENT.active)return false;
  const now=Date.now();
@@ -825,6 +837,7 @@ function finishRec(){
  const ext=/mp4/.test(type)?'mp4':'webm';
  const tk={n:(takes[0]?takes[0].n:0)+1,blob,url:URL.createObjectURL(blob),ext,dur:recDur,w:recDims.w,h:recDims.h,fps:recDims.fps,name:`prompter_${stamp()}.${ext}`,saved:false};
  takes.unshift(tk);takesN.textContent=takes.length;takesBtn.hidden=false;
+ if(NATIVE){LS.set('pc.recN',(+LS.get('pc.recN',0)||0)+1);preloadInterstitial()}
  showTake(tk);openSheet('sRes');
 }
 function uiRec(){
@@ -832,6 +845,7 @@ function uiRec(){
  bRec.setAttribute('aria-label',recording?t('recStop'):t('rec'));
  $$('#sSet .camk').forEach(el=>el.classList.toggle('locked',recording));
  if(recording)recTime.textContent='00:00';
+ bannerSync();
 }
 function drawLoop(now){
  if(!recording||!useCv)return;
@@ -884,7 +898,29 @@ function canShare(tk){
  if(!navigator.canShare||!navigator.share)return false;
  try{return navigator.canShare({files:[shareFile(tk)]})}catch(e){return false}
 }
-function saveTake(tk){const a=document.createElement('a');a.href=tk.url;a.download=tk.name;document.body.appendChild(a);a.click();a.remove();tk.saved=true}
+function saveTake(tk){const a=document.createElement('a');a.href=tk.url;a.download=tk.name;document.body.appendChild(a);a.click();a.remove();tk.saved=true;exported=true}
+// 앱 안: WebView는 blob 다운로드·파일 공유를 못 하므로, 캐시에 파일을 쓰고 안드로이드 공유 시트를 연다(사진·파일·드라이브에 저장 가능)
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).slice(String(r.result).indexOf(',')+1));r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+async function nativeSaveTake(tk){
+ const FS=PLUG('Filesystem'),SH=PLUG('Share');
+ if(!FS||!SH){adLog('saveFail');toast(t('tSaveFail'));return}
+ try{
+  if(!tk.fileUri){
+   const path='takes/'+tk.name,CH=3*1024*1024;let uri='';
+   for(let o=0;o<tk.blob.size;o+=CH){
+    const data=await blobB64(tk.blob.slice(o,o+CH));
+    if(!o)uri=(await FS.writeFile({path,data,directory:'CACHE',recursive:true})).uri;
+    else await FS.appendFile({path,data,directory:'CACHE'});
+   }
+   tk.fileUri=uri;
+  }
+  await SH.share({files:[tk.fileUri],dialogTitle:t('share')});
+  tk.saved=true;exported=true;adLog('saveOk');
+ }catch(e){
+  if(/cancel/i.test(String(e&&e.message)))return;   // 사용자가 공유 시트를 닫음
+  adLog('saveFail');toast(t('tSaveFail'));
+ }
+}
 function showTake(tk){
  curTake=tk;if(rVid.getAttribute('src')!==tk.url)rVid.src=tk.url;
  rMeta.textContent=`${t('take',{n:tk.n})} · ${tk.w}×${tk.h} · ${tk.fps}fps · ${mmss(tk.dur)} · ${(tk.blob.size/1048576).toFixed(1)}MB · ${tk.ext.toUpperCase()}`;
@@ -900,13 +936,14 @@ function openSheet(id){
  scrim.hidden=false;scrim.classList.toggle('clear',id==='sSet');
  if(id==='sEdit'){fillEditor();if(playing&&!recording)setPlay(false)}
  if(id==='sSet'){syncUI();updateInfo()}
+ bannerSync();
 }
 function closeSheet(){
  if(!openId)return;const id=openId;openId=null;
  $('#'+id).classList.remove('open');scrim.hidden=true;
  if(id==='sEdit'){saveLib();renderText();relayoutKeep()}
- if(id==='sRes')rVid.pause();
- wake();
+ if(id==='sRes'){rVid.pause();if(exported){exported=false;maybeInterstitial()}}
+ wake();bannerSync();
  if(id==='sPro'){proFeat=null;if(proReturn){const r=proReturn;proReturn=null;setTimeout(()=>{if(!openId)openSheet(r)},0)}}
 }
 
@@ -968,6 +1005,7 @@ function yearNote(){
  return d>0?t('yearNote',{pm:fmtMoney(y.amt/12,y.cur),d}):'';
 }
 function beginPrices(){
+ if(NATIVE)return;
  if(isPro()||priceState==='live'||priceState==='fallback')return;
  if(!cfgLoaded){priceState='loading';return}
  if(!payReady()){priceState='fallback';return}
@@ -1001,6 +1039,7 @@ function renderPro(){
  const cjk=LANG==='ja'||LANG==='zh',po=t('tProOnly'),poEnd=/[.。!！?？]$/.test(po)?po:po+(cjk?'。':'.');
  $('#proLead').textContent=fn?poEnd+(cjk?'':' ')+t('proLead'):t('proLead');
  $('#cmpBody').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+ if(NATIVE){renderProApp(pro);return}
  const mine=$('#proMine'),plans=$('#proPlans'),pb=$('#proBuy'),note=$('#proBuyNote');
  const real=pro&&ENT&&ENT.active&&TOK;
  mine.hidden=!pro;plans.hidden=pro;$('#proFoot').hidden=pro;$('#proRestore').hidden=pro;
@@ -1029,6 +1068,14 @@ function renderPro(){
  const loc=$('#priceLocal');if(loc)loc.hidden=pro||priceState!=='fallback';
  $('#proChip').textContent=pro?'PRO ✓':'PRO';
 }
+function renderProApp(pro){
+ const ru=rewardUntil(),left=Math.max(0,ADS.rewardPerDay-adDay().reward),mine=$('#proMine');
+ mine.hidden=!ru;mine.innerHTML=ru?`<div class="st">${esc(t('adProOn',{d:fmtDateTime(ru)}))}</div>`:'';
+ $('#adPro').hidden=!!ru;$('#adProBtn').disabled=!left||rewardBusy;
+ $('#adProNote').textContent=left?t('adProNote',{n:left}):t('adProLimit');
+ $('#proChip').textContent=pro?'PRO ✓':'PRO';
+}
+function fmtDateTime(ms){try{return new Date(ms).toLocaleString(HTML_LANG[LANG],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return new Date(ms).toISOString().slice(0,16).replace('T',' ')}}
 function openPro(feat){
  proFeat=feat&&feat.k?feat:null;proReturn=openId==='sSet'?'sSet':null;
  if(!isPro()&&priceState==='fallback'&&payReady()){priceGen++;priceJob=null;priceState='idle';prePrices={}}
@@ -1037,7 +1084,7 @@ function openPro(feat){
 function canAddScript(){if(isPro()||lib.length<FREE.scripts)return true;openPro({k:'scripts'});return false}
 $('#proChip').addEventListener('click',()=>openPro());
 $('#proPlans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;selPlan=b.dataset.plan;renderPro()});
-$('#proBuy').addEventListener('click',()=>{if(payReady()&&!isPro())buy(selPlan)});
+$('#proBuy').addEventListener('click',()=>{if(!NATIVE&&payReady()&&!isPro())buy(selPlan)});
 $('#proMine').addEventListener('click',async e=>{
  if(e.target.id==='copyKey'){try{await navigator.clipboard.writeText(ENT.key);toast(t('copied'))}catch(_){const r=document.createRange();r.selectNodeContents($('#myKey'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}}
  if(e.target.id==='manageSub'){e.target.disabled=true;try{const r=await api('portal',{method:'POST'});location.href=r.url}catch(_){toast(t('payFail'));e.target.disabled=false}}
@@ -1078,10 +1125,12 @@ $('#codeBtn').addEventListener('click',async()=>{
  $('#codeBtn').disabled=false;
 });
 $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#codeBtn').click()}});
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-legal]');if(!a)return;e.preventDefault();location.href=`${SITE_ROOT}legal/${a.dataset.legal}/?lang=${LANG}`});
+const WEB_BASE=(()=>{try{return new URL(root.dataset.root||'./',document.querySelector('link[rel=canonical]').href).href}catch(e){return 'https://prompter-cam.praiser0852.workers.dev/'}})();  // 앱 안에서 약관을 열 웹사이트 주소
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-legal]');if(!a)return;e.preventDefault();location.href=NATIVE?`${WEB_BASE}legal/${a.dataset.legal}/?lang=${LANG}`:`${SITE_ROOT}legal/${a.dataset.legal}/?lang=${LANG}`});
 
 /* ---------- 결제 서버 연결 ---------- */
 async function api(path,opt={}){
+ if(NATIVE)throw new Error('app_no_api');            // 앱 안에서는 결제 서버(/api)를 부르지 않음
  const h={'content-type':'application/json'};if(TOK)h.authorization='Bearer '+TOK;
  const r=await fetch('/api/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,cache:'no-store'});
  let j=null;try{j=await r.json()}catch(_){}
@@ -1099,6 +1148,7 @@ function proChanged(){
  syncUI();renderPro();updateInfo();
 }
 async function loadAccount(){
+ if(NATIVE){cfgLoaded=true;proChanged();return}      // 앱 안: 결제 설정·계정 확인 없음 (Paddle.js도 불러오지 않음)
  try{CFG=await api('config');previewAllowed=CFG.env!=='production'}catch(_){CFG=null}
  cfgLoaded=true;
  if(TOK){try{saveAccount(await api('me'));return}catch(e){if(e.status===401){signOut();return}}}
@@ -1106,7 +1156,7 @@ async function loadAccount(){
 }
 const paddleLocale=()=>({zh:'zh-Hans',pt:'pt-BR',id:'en'}[LANG]||LANG);
 function loadPaddle(){
- if(!payReady())return Promise.reject(new Error('not_ready'));
+ if(NATIVE||!payReady())return Promise.reject(new Error('not_ready'));
  if(paddleP)return paddleP;
  paddleP=new Promise((res,rej)=>{
   const sc=document.createElement('script');sc.src='https://cdn.paddle.com/paddle/v2/paddle.js';sc.async=true;
@@ -1256,7 +1306,7 @@ function applyLang(){
 function setLang(l){
  if(!I18N[l]||l===LANG)return;
  LANG=l;LS.set('pc.lang',l);applyLang();
- try{const base=new URL(root.dataset.root||'./',location.href);if(base.protocol.startsWith('http'))history.replaceState(null,'',base.pathname+l+'/'+location.hash)}catch(e){}
+ if(!NATIVE)try{const base=new URL(root.dataset.root||'./',location.href);if(base.protocol.startsWith('http'))history.replaceState(null,'',base.pathname+l+'/'+location.hash)}catch(e){}
 }
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('langSel'))setLang(e.target.value)});
 
@@ -1301,10 +1351,10 @@ $$('[data-close]').forEach(b=>b.addEventListener('click',closeSheet));
 badge.addEventListener('click',()=>{if(!camOn)startCamera();else openSheet('sSet')});
 takesBtn.addEventListener('click',()=>{if(takes.length){showTake(takes.includes(curTake)?curTake:takes[0]);openSheet('sRes')}});
 rList.addEventListener('click',e=>{const b=e.target.closest('[data-n]');const tk=b&&takes.find(x=>String(x.n)===b.dataset.n);if(tk)showTake(tk)});
-$('#rSave').addEventListener('click',()=>{const tk=curTake;if(!tk)return;saveTake(tk);toast(t('tSaving'))});
+$('#rSave').addEventListener('click',()=>{const tk=curTake;if(!tk)return;if(NATIVE){nativeSaveTake(tk);return}saveTake(tk);toast(t('tSaving'))});
 rShare.addEventListener('click',async()=>{
  const tk=curTake;if(!tk)return;
- try{await navigator.share({files:[shareFile(tk)]});tk.saved=true}
+ try{await navigator.share({files:[shareFile(tk)]});tk.saved=true;exported=true}
  catch(e){
   if(e.name==='AbortError')return;            // 사용자가 공유창을 닫음
   console.warn('share failed',e.name,e.message);
@@ -1368,13 +1418,108 @@ function sheetDrag(sh){
 $$('.sheet').forEach(sheetDrag);
 
 /* ---------- 오프라인 · 앱 설치 (서비스 워커) ---------- */
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+if(!NATIVE&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  addEventListener('load',()=>{const base=new URL(root.dataset.root||'./',location.href);navigator.serviceWorker.register(base.pathname+'sw.js',{scope:base.pathname}).catch(()=>{})});
 }
 let rT=0;
 addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{relayoutKeep();updateInfo()},80)});
 cam.addEventListener('resize',updateInfo);
 addEventListener('beforeunload',e=>{if(recording||takes.some(x=>!x.saved)){e.preventDefault();e.returnValue=''}});
+
+/* ---------- 광고 (안드로이드 앱 안에서만 · 지금은 Google 공식 테스트 ID) ---------- */
+// 광고 ID·빈도 한도는 이 상수 한곳에서만 바꾼다. 광고를 못 불러오면 조용히 건너뛰고 앱 흐름을 막지 않는다.
+const ADS={
+ testing:true,
+ ids:{banner:'ca-app-pub-3940256099942544/6300978111',inter:'ca-app-pub-3940256099942544/1033173712',reward:'ca-app-pub-3940256099942544/5224354917'},
+ bannerSheets:['sEdit','sSet'],     // 배너: 대본 목록·설정 시트에서만 (카메라·녹화·카운트다운·프롬프터 화면에서는 숨김)
+ interMinGapMs:3*60*1000,           // 전면: 최소 3분 간격
+ interPerSession:2,                 // 전면: 앱 실행(세션)당 2회
+ interPerDay:5,                     // 전면: 하루 5회
+ interSkipRecs:1,                   // 전면: 첫 실행 후 첫 녹화에는 띄우지 않음
+ rewardPerDay:3,                    // 보상형: 하루 3회
+ rewardProMs:24*60*60*1000          // 보상형: 끝까지 보면 24시간 Pro
+};
+const ADM=()=>PLUG('AdMob');
+let exported=false,adInitP=null,bannerQ=Promise.resolve(),bannerOn=false,bannerMade=false,interSession=0,interLoaded=false,rewardBusy=false,rewardEarned=false;
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function adDay(){const d=LS.get('pc.adDay',null);return d&&d.day===dayKey()?d:{day:dayKey(),inter:0,reward:0}}
+// 최소 실행 로그: 성공/실패 건수를 기기에 남김(localStorage 'pc.adLog'). 서버 전송은 아직 없음.
+function adLog(k){const L=LS.get('pc.adLog',{});L[k]=(L[k]||0)+1;LS.set('pc.adLog',L)}
+function adInit(){
+ if(adInitP)return adInitP;
+ const A=ADM();if(!A)return adInitP=Promise.resolve(false);
+ // TODO(UMP): 실제 광고 ID로 바꾸기 전에 Google UMP 동의 흐름을 넣는다.
+ //   const c=await A.requestConsentInfo(); if(c.isConsentFormAvailable&&c.status==='REQUIRED') await A.showConsentForm();
+ //   그 다음 initialize. 지금은 Google 테스트 ID라서 생략.
+ adInitP=A.initialize({initializeForTesting:ADS.testing}).then(()=>{
+  A.addListener('bannerAdSizeChanged',s=>{root.style.setProperty('--adh',(bannerOn&&s&&s.height?s.height:0)+'px')});
+  A.addListener('bannerAdFailedToLoad',()=>{adLog('bannerFail');bannerMade=false;root.style.setProperty('--adh','0px')});
+  A.addListener('onRewardedVideoAdReward',()=>{rewardEarned=true});
+  adLog('initOk');return true;
+ }).catch(()=>{adLog('initFail');return false});
+ return adInitP;
+}
+function bannerSync(){if(!NATIVE)return;bannerQ=bannerQ.then(bannerStep,bannerStep)}
+async function bannerStep(){
+ const A=ADM();if(!A||!(await adInit()))return;
+ const want=!!openId&&ADS.bannerSheets.includes(openId)&&!recording&&!counting;
+ try{
+  if(want&&!bannerOn){
+   bannerOn=true;document.body.classList.add('has-ad');
+   if(bannerMade)await A.resumeBanner();
+   else{bannerMade=true;await A.showBanner({adId:ADS.ids.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:ADS.testing});adLog('bannerShow')}
+  }else if(!want&&bannerOn){
+   bannerOn=false;document.body.classList.remove('has-ad');root.style.setProperty('--adh','0px');
+   await A.hideBanner();
+  }
+ }catch(e){adLog('bannerFail');bannerMade=false;bannerOn=false;document.body.classList.remove('has-ad');root.style.setProperty('--adh','0px')}
+}
+function interAllowed(){
+ const d=adDay(),last=+LS.get('pc.adLast',0)||0;
+ return (+LS.get('pc.recN',0)||0)>ADS.interSkipRecs&&interSession<ADS.interPerSession&&d.inter<ADS.interPerDay&&Date.now()-last>=ADS.interMinGapMs;
+}
+async function preloadInterstitial(){
+ const A=ADM();if(!A||interLoaded||!interAllowed()||!(await adInit()))return;
+ try{await A.prepareInterstitial({adId:ADS.ids.inter,isTesting:ADS.testing});interLoaded=true}catch(e){adLog('interFail')}
+}
+// 녹화를 저장·공유한 뒤 결과 화면을 닫을 때만 호출됨
+async function maybeInterstitial(){
+ const A=ADM();if(!A||!interAllowed())return;
+ if(!interLoaded)await preloadInterstitial();
+ if(!interLoaded||recording||counting||openId)return;   // 그새 녹화·다른 화면으로 갔으면 건너뜀
+ interLoaded=false;
+ try{
+  await A.showInterstitial();
+  interSession++;const d=adDay();d.inter++;LS.set('pc.adDay',d);LS.set('pc.adLast',Date.now());adLog('interShow');
+ }catch(e){adLog('interFail')}
+}
+async function watchRewardAd(){
+ if(rewardBusy)return;
+ if(adDay().reward>=ADS.rewardPerDay){toast(t('adProLimit'));renderPro();return}
+ const A=ADM();if(!A){toast(t('adProFail'));return}
+ rewardBusy=true;rewardEarned=false;renderPro();
+ let item=null,failed=false;
+ try{
+  if(!(await adInit()))throw new Error('init');
+  await A.prepareRewardVideoAd({adId:ADS.ids.reward,isTesting:ADS.testing});
+  item=await A.showRewardVideoAd();
+  await new Promise(r=>setTimeout(r,300));          // 보상 이벤트가 닫힘보다 늦게 올 때를 기다림
+ }catch(e){failed=true;adLog('rewardFail')}
+ rewardBusy=false;
+ if(rewardEarned||(item&&+item.amount>0)){
+  const d=adDay();d.reward++;LS.set('pc.adDay',d);
+  LS.set('pc.adPro',Date.now()+ADS.rewardProMs);adLog('rewardGrant');
+  const f=proFeat;proChanged();closeSheet();toast(t('adProDone'),4000);
+  if(f&&f.v!==undefined)set(f.k,f.v);                  // 막혔던 기능을 바로 켜 줌
+ }else{renderPro();toast(t(failed?'adProFail':'adProSkip'))}
+}
+$('#adProBtn').addEventListener('click',watchRewardAd);
+if(NATIVE){
+ adInit();
+ PLUG('Filesystem')?.rmdir({path:'takes',directory:'CACHE',recursive:true}).catch(()=>{});  // 지난 실행에서 공유한 임시 파일 정리
+ let wasPro=null;
+ setInterval(()=>{const p=isPro();if(wasPro===null)wasPro=p;else if(p!==wasPro&&!recording){wasPro=p;proChanged()}},30000);  // 24시간이 끝나면 무료로 되돌림
+}
 
 /* ---------- 메인 루프 ---------- */
 let last=performance.now(),lastMeter=0;
