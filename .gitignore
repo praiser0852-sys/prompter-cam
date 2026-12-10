@@ -6,3 +6,11 @@ __pycache__/
 .wrangler/
 node_modules/
 build-dev/
+# Android / Capacitor (never commit signing material or build output)
+*.jks
+*.keystore
+keystore.properties
+android/local.properties
+android/build
+android/app/build
+android/.gradle

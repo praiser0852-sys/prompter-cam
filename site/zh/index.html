@@ -172,10 +172,10 @@
 <p class="hint ka" data-t="keysHint">Space 播放/暂停 · ↑↓ 速度 · ←→ 移动一行 · PgUp/PgDn 移动三行 · Home 回到开头 · R 录制 · Esc 关闭。也可使用发送 PgUp/PgDn 的蓝牙翻页笔。</p>
 <button class="btn danger wide" id="resetS" data-t="reset">恢复默认设置</button>
 <div class="legalbox">
-<p class="legal"><a data-legal="terms" href="../legal/terms/" data-t="legalTerms">服务条款</a>·<a data-legal="privacy" href="../legal/privacy/" data-t="legalPrivacy">隐私政策</a>·<a data-legal="refund" href="../legal/refund/" data-t="legalRefund">退款政策</a></p>
+<p class="legal"><a data-legal="terms" href="../legal/terms/" data-t="legalTerms">服务条款</a>·<a data-legal="privacy" href="../legal/privacy/" data-t="legalPrivacy">隐私政策</a><span class="pay">·<a data-legal="refund" href="../legal/refund/" data-t="legalRefund">退款政策</a></span></p>
 <p class="sellerline ka"></p>
 <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
-<p class="sellerline mor ka" data-t="proLegal">付款、账单和退款由 Paddle（Paddle.com Market Ltd）作为记录商户（Merchant of Record）代为处理。</p>
+<p class="sellerline mor ka pay" data-t="proLegal">付款、账单和退款由 Paddle（Paddle.com Market Ltd）作为记录商户（Merchant of Record）代为处理。</p>
 </div>
 </div>
 </section>
@@ -185,8 +185,9 @@
 <p class="prolead ka" id="proLead">用更高画质和专业功能来拍摄。</p>
 <table class="cmp ka"><thead><tr><th></th><th data-t="colFree">免费</th><th data-t="colPro">Pro</th></tr></thead><tbody id="cmpBody"></tbody></table>
 <div class="mine" id="proMine" hidden></div>
-<div class="plans" id="proPlans" role="radiogroup"></div>
-<div class="restore" id="proRestore">
+<div class="plans pay" id="proPlans" role="radiogroup"></div>
+<div id="adPro" hidden><button class="btn pri wide" id="adProBtn" data-t="adProBtn">看广告，免费用 Pro 24 小时</button><p class="hint ka" id="adProNote"></p></div>
+<div class="restore pay" id="proRestore">
 <h3 data-t="restoreTitle">恢复购买</h3>
 <div class="erow"><input id="keyIn" autocomplete="off" autocapitalize="characters" spellcheck="false" data-tp="keyPh" placeholder="许可证密钥 (PCAM-…)" data-ta="keyPh" aria-label="许可证密钥 (PCAM-…)"><button class="btn" id="keyBtn" data-t="restoreBtn">恢复</button></div>
 <p class="orline" data-t="restoreOr">或</p>
@@ -198,12 +199,12 @@
 </div>
 </div>
 <p class="hint ka" data-t="proNote">免费版录制也没有水印。</p>
-<p class="hint ka" data-t="proLegal">付款、账单和退款由 Paddle（Paddle.com Market Ltd）作为记录商户（Merchant of Record）代为处理。</p>
-<p class="legal"><a data-legal="terms" href="../legal/terms/" data-t="legalTerms">服务条款</a>·<a data-legal="privacy" href="../legal/privacy/" data-t="legalPrivacy">隐私政策</a>·<a data-legal="refund" href="../legal/refund/" data-t="legalRefund">退款政策</a></p>
+<p class="hint ka pay" data-t="proLegal">付款、账单和退款由 Paddle（Paddle.com Market Ltd）作为记录商户（Merchant of Record）代为处理。</p>
+<p class="legal"><a data-legal="terms" href="../legal/terms/" data-t="legalTerms">服务条款</a>·<a data-legal="privacy" href="../legal/privacy/" data-t="legalPrivacy">隐私政策</a><span class="pay">·<a data-legal="refund" href="../legal/refund/" data-t="legalRefund">退款政策</a></span></p>
 <p class="sellerline ka"></p>
 <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
 </div>
-<footer class="sfoot" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p><p class="hint ka popuphint" id="popupHint" data-t="popupHint" hidden>点击付款按钮后，请在新打开的弹出窗口中完成付款。如果看不到窗口，请允许此网站的弹出窗口。</p><p class="hint ka" id="priceLocal" data-t="priceLocal" hidden>结账时价格可能会以当地货币显示</p></footer>
+<footer class="sfoot pay" id="proFoot"><button class="btn pri" id="proBuy"></button><p class="hint ka" id="proBuyNote"></p><p class="hint ka popuphint" id="popupHint" data-t="popupHint" hidden>点击付款按钮后，请在新打开的弹出窗口中完成付款。如果看不到窗口，请允许此网站的弹出窗口。</p><p class="hint ka" id="priceLocal" data-t="priceLocal" hidden>结账时价格可能会以当地货币显示</p></footer>
 </section>
 <section id="sRes" class="sheet" aria-label="录像">
 <header><h2 data-t="takes">录像</h2><button class="x" data-close data-ta="close" aria-label="关闭"><svg><use href="#i-x"/></svg></button></header>
@@ -219,7 +220,7 @@
 <p class="hint ka" data-t="resHint">录像只保存在本设备内存中，关闭页面前请务必保存。iPhone 上点“分享”→“存储视频”即可存入相册。</p>
 </div>
 </section>
-<style>#gate{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 70% at 50% 0%,#2b2820,#0b0b0d 62%);display:grid;place-items:safe center;align-content:safe center;padding:calc(var(--sat) + 60px) 24px calc(var(--sab) + 24px);overflow:auto}@media(max-height:780px){#gate .demo{display:none}#gate .gwrap{gap:8px}}#gate .langp{position:absolute;top:calc(var(--sat) + 14px);inset-inline-end:calc(var(--sar) + 14px);height:44px;border-radius:22px}#gate .langp .lc{font-size:14px}.gwrap{width:min(100%,380px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}.demo{width:156px;height:228px;border-radius:28px;border:2px solid rgba(255,255,255,.2);background:linear-gradient(160deg,#3b3833,#17171b);position:relative;overflow:hidden;margin-bottom:8px;box-shadow:0 24px 60px #0000008c}.demo:before{content:"";position:absolute;left:50%;bottom:-36px;width:124px;height:96px;margin-left:-62px;border-radius:62px 62px 0 0;background:#ffffff14}.demo:after{content:"";position:absolute;left:50%;bottom:58px;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:#ffffff14}.demo .cam{position:absolute;top:11px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#0a0a0a;box-shadow:0 0 0 2px #ffffff29;z-index:2}.demo .band{position:absolute;left:0;right:0;top:54px;height:18px;background:#ffd23f29;border-block:1px solid rgba(255,210,63,.55);z-index:2}.demo .lines{position:absolute;left:18px;right:18px;top:100%;display:flex;flex-direction:column;align-items:center;gap:10px;animation:roll 10s linear infinite;z-index:1}.demo .lines i{display:block;height:6px;border-radius:3px;background:#ffffffe0}.demo .rb{position:absolute;bottom:12px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:2px solid #fff;z-index:2}.demo .rb:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--rec)}@keyframes roll{to{transform:translateY(calc(-100% - 232px))}}#gate h1{font-size:36px;line-height:1.05;font-weight:800;margin:4px 0 0;letter-spacing:-.02em}#gate .lead{margin:0 0 10px;color:#ffffffc7;font-size:16px;text-wrap:balance}#gate .big{width:100%;min-height:54px;font-size:17px;border-radius:14px;white-space:normal}#gate .fine{font-size:14px;color:var(--mute);margin:6px 0 0;text-wrap:pretty}#gate .warn{font-size:14px;color:#ffc2bb;background:#ff453a24;border-radius:12px;padding:10px 12px;margin:2px 0 0;text-wrap:pretty}#toast{position:fixed;z-index:50;left:50%;top:calc(var(--sat) + 64px);transform:translate(-50%,-8px);max-width:min(92vw,460px);padding:11px 16px;border-radius:14px;background:#1e1e22f2;border:1px solid rgba(255,255,255,.12);font-size:14px;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}#toast.on{opacity:1;transform:translate(-50%)}body.is-rec #toast{top:calc(var(--sat) + 104px)}.rc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}</style>
+<style>#gate{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 70% at 50% 0%,#2b2820,#0b0b0d 62%);display:grid;place-items:safe center;align-content:safe center;padding:calc(var(--sat) + 60px) 24px calc(var(--sab) + 24px);overflow:auto}@media(max-height:780px){#gate .demo{display:none}#gate .gwrap{gap:8px}}#gate .langp{position:absolute;top:calc(var(--sat) + 14px);inset-inline-end:calc(var(--sar) + 14px);height:44px;border-radius:22px}#gate .langp .lc{font-size:14px}.gwrap{width:min(100%,380px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}.demo{width:156px;height:228px;border-radius:28px;border:2px solid rgba(255,255,255,.2);background:linear-gradient(160deg,#3b3833,#17171b);position:relative;overflow:hidden;margin-bottom:8px;box-shadow:0 24px 60px #0000008c}.demo:before{content:"";position:absolute;left:50%;bottom:-36px;width:124px;height:96px;margin-left:-62px;border-radius:62px 62px 0 0;background:#ffffff14}.demo:after{content:"";position:absolute;left:50%;bottom:58px;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:#ffffff14}.demo .cam{position:absolute;top:11px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#0a0a0a;box-shadow:0 0 0 2px #ffffff29;z-index:2}.demo .band{position:absolute;left:0;right:0;top:54px;height:18px;background:#ffd23f29;border-block:1px solid rgba(255,210,63,.55);z-index:2}.demo .lines{position:absolute;left:18px;right:18px;top:100%;display:flex;flex-direction:column;align-items:center;gap:10px;animation:roll 10s linear infinite;z-index:1}.demo .lines i{display:block;height:6px;border-radius:3px;background:#ffffffe0}.demo .rb{position:absolute;bottom:12px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:2px solid #fff;z-index:2}.demo .rb:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--rec)}@keyframes roll{to{transform:translateY(calc(-100% - 232px))}}#gate h1{font-size:36px;line-height:1.05;font-weight:800;margin:4px 0 0;letter-spacing:-.02em}#gate .lead{margin:0 0 10px;color:#ffffffc7;font-size:16px;text-wrap:balance}#gate .big{width:100%;min-height:54px;font-size:17px;border-radius:14px;white-space:normal}#gate .fine{font-size:14px;color:var(--mute);margin:6px 0 0;text-wrap:pretty}#gate .warn{font-size:14px;color:#ffc2bb;background:#ff453a24;border-radius:12px;padding:10px 12px;margin:2px 0 0;text-wrap:pretty}#toast{position:fixed;z-index:50;left:50%;top:calc(var(--sat) + 64px);transform:translate(-50%,-8px);max-width:min(92vw,460px);padding:11px 16px;border-radius:14px;background:#1e1e22f2;border:1px solid rgba(255,255,255,.12);font-size:14px;line-height:1.45;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}#toast.on{opacity:1;transform:translate(-50%)}body.is-rec #toast{top:calc(var(--sat) + 104px)}.rc{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}body.native .pay{display:none!important}body.has-ad #sEdit,body.has-ad #sSet{padding-bottom:calc(var(--sab) + var(--adh,0px))}#adPro{margin:14px 0 6px}#adPro .btn.wide{margin-top:0}</style>
 <div id="gate">
 <label class="pill langp" data-tt="language" title="语言"><svg><use href="#i-globe"/></svg><span class="lc"></span><select class="langSel" data-ta="language" aria-label="语言"></select></label>
 <div class="gwrap">
@@ -232,13 +233,13 @@
 <button class="btn big" id="gNo" data-t="noCam">不用摄像头，只看台词</button>
 <p class="warn ka" id="gWarn" hidden></p>
 <p class="fine ka" data-t="privacy">首次使用时请允许访问摄像头和麦克风。视频和台词只在本设备上处理，不会上传到任何地方。</p>
-<p class="legal"><a data-legal="terms" href="../legal/terms/" data-t="legalTerms">服务条款</a>·<a data-legal="privacy" href="../legal/privacy/" data-t="legalPrivacy">隐私政策</a>·<a data-legal="refund" href="../legal/refund/" data-t="legalRefund">退款政策</a></p>
+<p class="legal"><a data-legal="terms" href="../legal/terms/" data-t="legalTerms">服务条款</a>·<a data-legal="privacy" href="../legal/privacy/" data-t="legalPrivacy">隐私政策</a><span class="pay">·<a data-legal="refund" href="../legal/refund/" data-t="legalRefund">退款政策</a></span></p>
 <p class="sellerline ka"></p>
 <p class="copyline">© 2026 Hamicho Koo. All rights reserved.</p>
 </div>
 </div>
 <div id="toast" class="ka" role="status" aria-live="polite"></div>
 <input type="file" id="fileIn" accept=".txt,text/plain" hidden>
-<script src="../app.9239dcde1c.js"></script>
+<script src="../app.35ad65362c.js"></script>
 </body>
 </html>
