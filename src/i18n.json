@@ -181,8 +181,8 @@
 "copy": "복사",
 "copied": "복사했어요",
 "manage": "구독 관리",
-"restoreTitle": "구매 복원",
-"keyPh": "라이선스 키 (PCAM-…)",
+"restoreTitle": "구매 복원 · Pro 코드",
+"keyPh": "라이선스 키(PCAM-…) 또는 Pro 코드(PROMO-…)",
 "restoreBtn": "복원",
 "thanks": "결제가 완료됐어요. Pro가 열렸어요!",
 "restoreOk": "Pro를 복원했어요",
@@ -219,7 +219,10 @@
 "mailOrderL": "통신판매업 신고번호",
 "addrL": "주소",
 "phoneL": "전화",
-"proTrust": "14일 안에는 이유 없이 전액 환불 · 언제든 해지할 수 있어요"
+"proTrust": "14일 안에는 이유 없이 전액 환불 · 언제든 해지할 수 있어요",
+"codeOk": "코드가 적용됐어요. Pro를 평생 쓸 수 있어요!",
+"codeUsed": "이미 사용된 코드예요",
+"codeBad": "코드를 확인할 수 없어요. 다시 확인해 주세요"
 },
 "en": {
 "appName": "PrompterCam",
@@ -403,8 +406,8 @@
 "copy": "Copy",
 "copied": "Copied",
 "manage": "Manage subscription",
-"restoreTitle": "Restore purchase",
-"keyPh": "License key (PCAM-…)",
+"restoreTitle": "Restore purchase · Pro code",
+"keyPh": "License key (PCAM-…) or Pro code (PROMO-…)",
 "restoreBtn": "Restore",
 "thanks": "Payment complete. Pro is unlocked!",
 "restoreOk": "Pro restored",
@@ -441,7 +444,10 @@
 "mailOrderL": "Mail-order reg. no.",
 "addrL": "Address",
 "phoneL": "Phone",
-"proTrust": "Full refund within 14 days, no questions asked · Cancel anytime"
+"proTrust": "Full refund within 14 days, no questions asked · Cancel anytime",
+"codeOk": "Code applied. Pro is yours for life!",
+"codeUsed": "This code has already been used",
+"codeBad": "That code wasn't recognized. Please check it"
 },
 "zh": {
 "appName": "PrompterCam",
@@ -625,8 +631,8 @@
 "copy": "复制",
 "copied": "已复制",
 "manage": "管理订阅",
-"restoreTitle": "恢复购买",
-"keyPh": "许可证密钥 (PCAM-…)",
+"restoreTitle": "恢复购买 · Pro 兑换码",
+"keyPh": "许可证密钥 (PCAM-…) 或 Pro 兑换码 (PROMO-…)",
 "restoreBtn": "恢复",
 "thanks": "付款完成，Pro 已开通！",
 "restoreOk": "Pro 已恢复",
@@ -663,7 +669,10 @@
 "mailOrderL": "通信销售业申报号",
 "addrL": "地址",
 "phoneL": "电话",
-"proTrust": "14 天内无理由全额退款 · 可随时取消"
+"proTrust": "14 天内无理由全额退款 · 可随时取消",
+"codeOk": "兑换成功，Pro 永久可用！",
+"codeUsed": "此兑换码已被使用",
+"codeBad": "无法识别该兑换码，请检查后重试"
 },
 "es": {
 "appName": "PrompterCam",
@@ -847,8 +856,8 @@
 "copy": "Copiar",
 "copied": "Copiada",
 "manage": "Gestionar suscripción",
-"restoreTitle": "Restaurar compra",
-"keyPh": "Clave de licencia (PCAM-…)",
+"restoreTitle": "Restaurar compra · Código Pro",
+"keyPh": "Clave de licencia (PCAM-…) o código Pro (PROMO-…)",
 "restoreBtn": "Restaurar",
 "thanks": "Pago completado. ¡Pro está desbloqueado!",
 "restoreOk": "Pro restaurado",
@@ -885,7 +894,10 @@
 "mailOrderL": "N.º de registro de venta a distancia",
 "addrL": "Dirección",
 "phoneL": "Teléfono",
-"proTrust": "Reembolso completo en 14 días, sin preguntas · Cancela cuando quieras"
+"proTrust": "Reembolso completo en 14 días, sin preguntas · Cancela cuando quieras",
+"codeOk": "Código aplicado. ¡Pro es tuyo de por vida!",
+"codeUsed": "Este código ya se ha usado",
+"codeBad": "No reconocimos ese código. Revísalo"
 },
 "ar": {
 "appName": "PrompterCam",
@@ -1069,8 +1081,8 @@
 "copy": "نسخ",
 "copied": "تم النسخ",
 "manage": "إدارة الاشتراك",
-"restoreTitle": "استعادة الشراء",
-"keyPh": "مفتاح الترخيص (PCAM-…)",
+"restoreTitle": "استعادة الشراء · رمز Pro",
+"keyPh": "مفتاح الترخيص (PCAM-…) أو رمز Pro (PROMO-…)",
 "restoreBtn": "استعادة",
 "thanks": "اكتمل الدفع. تم فتح Pro!",
 "restoreOk": "تمت استعادة Pro",
@@ -1107,7 +1119,10 @@
 "mailOrderL": "رقم تسجيل البيع عن بُعد",
 "addrL": "العنوان",
 "phoneL": "الهاتف",
-"proTrust": "استرداد كامل خلال 14 يومًا دون أسئلة · ألغِ في أي وقت"
+"proTrust": "استرداد كامل خلال 14 يومًا دون أسئلة · ألغِ في أي وقت",
+"codeOk": "تم تطبيق الرمز. أصبح Pro لك مدى الحياة!",
+"codeUsed": "تم استخدام هذا الرمز من قبل",
+"codeBad": "تعذّر التعرّف على الرمز. يُرجى التحقق منه"
 },
 "id": {
 "appName": "PrompterCam",
@@ -1291,8 +1306,8 @@
 "copy": "Salin",
 "copied": "Tersalin",
 "manage": "Kelola langganan",
-"restoreTitle": "Pulihkan pembelian",
-"keyPh": "Kunci lisensi (PCAM-…)",
+"restoreTitle": "Pulihkan pembelian · Kode Pro",
+"keyPh": "Kunci lisensi (PCAM-…) atau kode Pro (PROMO-…)",
 "restoreBtn": "Pulihkan",
 "thanks": "Pembayaran selesai. Pro sudah aktif!",
 "restoreOk": "Pro dipulihkan",
@@ -1329,7 +1344,10 @@
 "mailOrderL": "No. registrasi penjualan jarak jauh",
 "addrL": "Alamat",
 "phoneL": "Telepon",
-"proTrust": "Uang kembali penuh dalam 14 hari tanpa alasan · Batalkan kapan saja"
+"proTrust": "Uang kembali penuh dalam 14 hari tanpa alasan · Batalkan kapan saja",
+"codeOk": "Kode berhasil dipakai. Pro jadi milikmu selamanya!",
+"codeUsed": "Kode ini sudah dipakai",
+"codeBad": "Kode tidak dikenali. Coba periksa lagi"
 },
 "pt": {
 "appName": "PrompterCam",
@@ -1513,8 +1531,8 @@
 "copy": "Copiar",
 "copied": "Copiada",
 "manage": "Gerenciar assinatura",
-"restoreTitle": "Restaurar compra",
-"keyPh": "Chave de licença (PCAM-…)",
+"restoreTitle": "Restaurar compra · Código Pro",
+"keyPh": "Chave de licença (PCAM-…) ou código Pro (PROMO-…)",
 "restoreBtn": "Restaurar",
 "thanks": "Pagamento concluído. O Pro foi liberado!",
 "restoreOk": "Pro restaurado",
@@ -1551,7 +1569,10 @@
 "mailOrderL": "Nº de registro de venda a distância",
 "addrL": "Endereço",
 "phoneL": "Telefone",
-"proTrust": "Reembolso total em até 14 dias, sem perguntas · Cancele quando quiser"
+"proTrust": "Reembolso total em até 14 dias, sem perguntas · Cancele quando quiser",
+"codeOk": "Código aplicado. O Pro é seu para sempre!",
+"codeUsed": "Este código já foi usado",
+"codeBad": "Não reconhecemos esse código. Confira-o"
 },
 "fr": {
 "appName": "PrompterCam",
@@ -1735,8 +1756,8 @@
 "copy": "Copier",
 "copied": "Copiée",
 "manage": "Gérer l’abonnement",
-"restoreTitle": "Restaurer un achat",
-"keyPh": "Clé de licence (PCAM-…)",
+"restoreTitle": "Restaurer un achat · Code Pro",
+"keyPh": "Clé de licence (PCAM-…) ou code Pro (PROMO-…)",
 "restoreBtn": "Restaurer",
 "thanks": "Paiement effectué. Pro est débloqué !",
 "restoreOk": "Pro restauré",
@@ -1773,7 +1794,10 @@
 "mailOrderL": "N° de déclaration de vente à distance",
 "addrL": "Adresse",
 "phoneL": "Téléphone",
-"proTrust": "Remboursement intégral sous 14 jours, sans justification · Résiliable à tout moment"
+"proTrust": "Remboursement intégral sous 14 jours, sans justification · Résiliable à tout moment",
+"codeOk": "Code appliqué. Pro est à vous à vie !",
+"codeUsed": "Ce code a déjà été utilisé",
+"codeBad": "Ce code n’a pas été reconnu. Vérifiez-le"
 },
 "ja": {
 "appName": "PrompterCam",
@@ -1957,8 +1981,8 @@
 "copy": "コピー",
 "copied": "コピーしました",
 "manage": "サブスクリプションを管理",
-"restoreTitle": "購入を復元",
-"keyPh": "ライセンスキー（PCAM-…）",
+"restoreTitle": "購入の復元・Pro コード",
+"keyPh": "ライセンスキー（PCAM-…）または Pro コード（PROMO-…）",
 "restoreBtn": "復元",
 "thanks": "お支払いが完了しました。Pro が使えるようになりました！",
 "restoreOk": "Pro を復元しました",
@@ -1995,7 +2019,10 @@
 "mailOrderL": "通信販売業届出番号",
 "addrL": "住所",
 "phoneL": "電話",
-"proTrust": "14 日以内なら理由を問わず全額返金・いつでも解約できます"
+"proTrust": "14 日以内なら理由を問わず全額返金・いつでも解約できます",
+"codeOk": "コードを適用しました。Pro をずっと使えます！",
+"codeUsed": "このコードはすでに使われています",
+"codeBad": "コードを確認できませんでした。もう一度ご確認ください"
 },
 "ru": {
 "appName": "PrompterCam",
@@ -2179,8 +2206,8 @@
 "copy": "Копировать",
 "copied": "Скопировано",
 "manage": "Управление подпиской",
-"restoreTitle": "Восстановить покупку",
-"keyPh": "Лицензионный ключ (PCAM-…)",
+"restoreTitle": "Восстановить покупку · Код Pro",
+"keyPh": "Лицензионный ключ (PCAM-…) или код Pro (PROMO-…)",
 "restoreBtn": "Восстановить",
 "thanks": "Оплата прошла. Pro открыт!",
 "restoreOk": "Pro восстановлен",
@@ -2217,6 +2244,9 @@
 "mailOrderL": "Номер регистрации дистанционной торговли",
 "addrL": "Адрес",
 "phoneL": "Телефон",
-"proTrust": "Полный возврат в течение 14 дней без объяснений · Отмена в любой момент"
+"proTrust": "Полный возврат в течение 14 дней без объяснений · Отмена в любой момент",
+"codeOk": "Код применён. Pro теперь ваш навсегда!",
+"codeUsed": "Этот код уже использован",
+"codeBad": "Код не распознан. Проверьте его"
 }
 }

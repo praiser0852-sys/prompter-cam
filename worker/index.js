@@ -58,6 +58,15 @@ const SCHEMA = [
      n INTEGER NOT NULL,
      window_start INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS customers_email ON customers(email)`,
+  // Pro codes the owner hands out (free lifetime Pro, single use). Only a SHA-256 hash of the
+  // normalized code (PROMO-XXXX-XXXX-XXXX) is stored, never the code itself.
+  `CREATE TABLE IF NOT EXISTS pro_codes (
+     code_hash TEXT PRIMARY KEY,
+     plan TEXT NOT NULL DEFAULT 'lifetime',
+     note TEXT,
+     created_at INTEGER NOT NULL,
+     redeemed_at INTEGER,
+     customer_id TEXT)`,
 ];
 
 class HttpError extends Error {
@@ -137,6 +146,7 @@ async function route(request, env, url, ctx) {
   if (p === '/api/claim' && m === 'POST') return claim(request, env);
   if (p === '/api/me' && m === 'GET') return me(request, env);
   if (p === '/api/restore' && m === 'POST') return restore(request, env);
+  if (p === '/api/redeem' && m === 'POST') return redeem(request, env);
   if (p === '/api/restore/start' && m === 'POST') return restoreStart(request, env, ctx);
   if (p === '/api/restore/verify' && m === 'POST') return restoreVerify(request, env);
   if (p === '/api/portal' && m === 'POST') return portal(request, env);
@@ -242,6 +252,13 @@ function newLicenseKey() {
   let s = '';
   for (const x of b) s += KEY_ALPHABET[x & 31];
   return 'PCAM-' + s.match(/.{4}/g).join('-');
+}
+// Pro codes: PROMO- + 12 Crockford base32 characters (60 random bits). Case, spaces and dashes are
+// ignored, and O/I/L read as 0/1, like license keys.
+function normalizeProCode(c) {
+  const s = String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^PROMO/, '')
+    .replace(/O/g, '0').replace(/[IL]/g, '1');
+  return /^[0-9A-HJKMNP-TV-Z]{12}$/.test(s) ? 'PROMO-' + s.match(/.{4}/g).join('-') : null;
 }
 function normalizeKey(k) {
   const s = String(k || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^PCAM/, '')
@@ -480,6 +497,44 @@ async function restore(request, env) {
   return json(await account(env, customer, token));
 }
 
+// Redeem a single-use Pro code: creates a customer with a license key and a lifetime entitlement,
+// signs this device in, and marks the code used — all in one D1 transaction, so a code can only
+// ever be used once even if two people try at the same moment.
+const IP_REDEEM_PER_HOUR = 20;
+// One log line per attempt (Workers Logs), so used / failed redemptions can be counted. No code or key in it.
+const logRedeem = (ok, reason) => console.log(JSON.stringify({ evt: 'pro_code_redeem', ok, reason }));
+async function redeem(request, env) {
+  try {
+    const res = await redeemCode(request, env);
+    logRedeem(true, 'redeemed');
+    return res;
+  } catch (e) {
+    logRedeem(false, e instanceof HttpError ? e.code : 'server_error');
+    throw e;
+  }
+}
+async function redeemCode(request, env) {
+  const body = await readJson(request);
+  const code = normalizeProCode(body.code);
+  if (!code) throw new HttpError(400, 'bad_code');
+  if (await ipLimited(env, request, 'redeem', IP_REDEEM_PER_HOUR)) throw new HttpError(429, 'too_many');
+  const d = await db(env), hash = await sha256Hex(code), now = Date.now();
+  const row = await d.prepare('SELECT plan, redeemed_at FROM pro_codes WHERE code_hash = ?').bind(hash).first();
+  if (!row) throw new HttpError(404, 'unknown_code');
+  if (row.redeemed_at) throw new HttpError(409, 'code_used');
+  const id = 'code_' + hash.slice(0, 24), key = newLicenseKey();
+  const claimed = 'EXISTS (SELECT 1 FROM pro_codes WHERE code_hash = ? AND customer_id = ? AND redeemed_at = ?)';
+  const res = await d.batch([
+    d.prepare('UPDATE pro_codes SET redeemed_at = ?, customer_id = ? WHERE code_hash = ? AND redeemed_at IS NULL').bind(now, id, hash),
+    d.prepare(`INSERT INTO customers (id, email, license_key, created_at) SELECT ?, NULL, ?, ? WHERE ${claimed}`).bind(id, key, now, hash, id, now),
+    d.prepare(`INSERT INTO entitlements (id, customer_id, plan, status, period_end, updated_at) SELECT ?, ?, 'lifetime', 'active', NULL, ? WHERE ${claimed}`)
+      .bind(id, id, now, hash, id, now),
+  ]);
+  if (!res[0].meta || res[0].meta.changes !== 1) throw new HttpError(409, 'code_used');
+  const token = await newSession(env, id);
+  return json(await account(env, { id, email: null, license_key: key }, token));
+}
+
 async function portal(request, env) {
   const { customer } = await auth(request, env);
   const d = await db(env);
@@ -691,4 +746,4 @@ async function restoreVerify(request, env) {
 
 // exported for tests
 // For unit tests only. Not reachable over HTTP: only the default export's fetch() is served.
-export const _test = { verifySignature, normalizeKey, newLicenseKey, isActive, summary, publicConfig, hostAllowed, logMissing, normalizeEmail, mailProvider, mailContent };
+export const _test = { verifySignature, normalizeKey, normalizeProCode, newLicenseKey, isActive, summary, publicConfig, hostAllowed, logMissing, normalizeEmail, mailProvider, mailContent };

@@ -1042,11 +1042,15 @@ $('#proMine').addEventListener('click',async e=>{
  if(e.target.id==='copyKey'){try{await navigator.clipboard.writeText(ENT.key);toast(t('copied'))}catch(_){const r=document.createRange();r.selectNodeContents($('#myKey'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}}
  if(e.target.id==='manageSub'){e.target.disabled=true;try{const r=await api('portal',{method:'POST'});location.href=r.url}catch(_){toast(t('payFail'));e.target.disabled=false}}
 });
+// 같은 칸에 라이선스 키(PCAM-…)나 무료 Pro 코드(PROMO-…)를 넣어요
 $('#keyBtn').addEventListener('click',async()=>{
  const k=$('#keyIn').value.trim();if(!k)return;
+ const isCode=/^\s*promo/i.test(k);
  $('#keyBtn').disabled=true;
- try{saveAccount(await api('restore',{method:'POST',body:{licenseKey:k}}));$('#keyIn').value='';toast(t('restoreOk'))}
- catch(e){toast(t('restoreFail'))}
+ try{
+  if(isCode){saveAccount(await api('redeem',{method:'POST',body:{code:k}}));$('#keyIn').value='';toast(t('codeOk'),5000)}
+  else{saveAccount(await api('restore',{method:'POST',body:{licenseKey:k}}));$('#keyIn').value='';toast(t('restoreOk'))}
+ }catch(e){toast(e.status===429?t('tooMany'):isCode?(e.status===409?t('codeUsed'):t('codeBad')):t('restoreFail'))}
  $('#keyBtn').disabled=false;
 });
 $('#keyIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#keyBtn').click()}});
