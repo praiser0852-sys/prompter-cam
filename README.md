@@ -9,6 +9,7 @@ A teleprompter that runs in the browser. The script scrolls over the live selfie
 | | Free | Pro |
 |---|---|---|
 | Scrolling prompter over the camera, speed, reading guide, countdown | ✓ | ✓ |
+| Voice follow: the script moves only while you speak (mic button in the speed bar; sound level only, processed on the device) | ✓ | ✓ |
 | Open / save TXT scripts | ✓ | ✓ |
 | Recording without watermark, save / share | ✓ | ✓ |
 | Recording resolution | up to 1080p | up to 4K |
@@ -18,7 +19,7 @@ A teleprompter that runs in the browser. The script scrolls over the live selfie
 | Saved scripts | 3 | Unlimited |
 | Text colors | 7 presets | Any color |
 | Mirror text (beam-splitter rigs) | — | ✓ |
-| Voice-follow scrolling, phone remote, script sync | — | planned |
+| Phone remote, script sync | — | planned |
 
 Pricing: $4.99/month · $19.99/year · $49.99 lifetime; in Korea ₩5,900 · ₩19,900 · ₩49,900 (Paddle country price overrides for KR, which also unlock KakaoPay, Naver Pay, Samsung Pay and Korean local cards). Paddle localizes the rest at checkout.
 
