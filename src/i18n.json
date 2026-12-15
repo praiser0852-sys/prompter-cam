@@ -231,7 +231,15 @@
 "vPanelSub": "말할 때만 대본이 올라가요",
 "vSens": "감도",
 "vHold": "멈춤 지연",
-"vHint": "속도 줄의 마이크 버튼으로 켜고 꺼요. 말할 때는 막대가 노란 선을 넘고, 조용할 때는 선 아래에 있으면 알맞아요."
+"vHint": "속도 줄의 마이크 버튼으로 켜고 꺼요. 말할 때는 막대가 노란 선을 넘고, 조용할 때는 선 아래에 있으면 알맞아요.",
+"wBtn": "단어 따라가기",
+"wOn": "단어 따라가기 켜짐 · 읽은 문장을 찾아 따라가요",
+"wOff": "단어 따라가기 꺼짐",
+"wNote": "단어 따라가기 켜짐 · 말을 글자로 바꾸려고 브라우저 음성 인식(크롬은 구글, 사파리는 애플)으로 소리를 보내요",
+"wNoSupport": "이 브라우저는 단어 인식을 지원하지 않아 소리 크기 따라가기로 켰어요",
+"wFail": "단어 인식을 쓸 수 없어 소리 크기 따라가기로 바꿨어요",
+"wRecNo": "녹화 중에는 단어 따라가기를 켤 수 없어요",
+"wRecVoice": "녹화 중에는 소리 크기로 따라가요"
 },
 "en": {
 "appName": "PrompterCam",
@@ -465,7 +473,15 @@
 "vPanelSub": "The script moves only while you speak",
 "vSens": "Sensitivity",
 "vHold": "Stop delay",
-"vHint": "Turn it on or off with the mic button in the speed bar. It is set right when the bar crosses the yellow line as you speak and stays below it when you are quiet."
+"vHint": "Turn it on or off with the mic button in the speed bar. It is set right when the bar crosses the yellow line as you speak and stays below it when you are quiet.",
+"wBtn": "Word follow",
+"wOn": "Word follow on · it finds the line you are reading",
+"wOff": "Word follow off",
+"wNote": "Word follow on · to turn speech into text, audio is sent to your browser's speech recognition (Google in Chrome, Apple in Safari)",
+"wNoSupport": "This browser has no speech recognition, so voice follow (sound level) is on instead",
+"wFail": "Speech recognition stopped working, so it switched to voice follow (sound level)",
+"wRecNo": "Word follow can't be turned on while recording",
+"wRecVoice": "While recording, it follows your voice level"
 },
 "zh": {
 "appName": "PrompterCam",
@@ -699,7 +715,15 @@
 "vPanelSub": "只在说话时滚动台词",
 "vSens": "灵敏度",
 "vHold": "停止延迟",
-"vHint": "用速度栏里的麦克风按钮开启或关闭。说话时音量条越过黄线、安静时低于黄线，就是合适的设置。"
+"vHint": "用速度栏里的麦克风按钮开启或关闭。说话时音量条越过黄线、安静时低于黄线，就是合适的设置。",
+"wBtn": "逐字跟随",
+"wOn": "逐字跟随已开启 · 会找到你正在读的句子",
+"wOff": "逐字跟随已关闭",
+"wNote": "逐字跟随已开启 · 为了把语音转成文字，声音会发送到浏览器的语音识别服务（Chrome 为 Google，Safari 为 Apple）",
+"wNoSupport": "此浏览器不支持语音识别，已改为开启语音跟随（音量）",
+"wFail": "语音识别无法使用，已切换为语音跟随（音量）",
+"wRecNo": "录制时无法开启逐字跟随",
+"wRecVoice": "录制时按音量跟随"
 },
 "es": {
 "appName": "PrompterCam",
@@ -933,7 +957,15 @@
 "vPanelSub": "El guion solo avanza mientras hablas",
 "vSens": "Sensibilidad",
 "vHold": "Retraso al parar",
-"vHint": "Actívalo o desactívalo con el botón del micrófono en la barra de velocidad. Está bien ajustado si la barra pasa la línea amarilla al hablar y queda por debajo en silencio."
+"vHint": "Actívalo o desactívalo con el botón del micrófono en la barra de velocidad. Está bien ajustado si la barra pasa la línea amarilla al hablar y queda por debajo en silencio.",
+"wBtn": "Seguir palabras",
+"wOn": "Seguir palabras activado · busca la línea que estás leyendo",
+"wOff": "Seguir palabras desactivado",
+"wNote": "Seguir palabras activado · para pasar la voz a texto, el audio se envía al reconocimiento de voz del navegador (Google en Chrome, Apple en Safari)",
+"wNoSupport": "Este navegador no tiene reconocimiento de voz; se activó seguir la voz (volumen)",
+"wFail": "El reconocimiento de voz dejó de funcionar; se cambió a seguir la voz (volumen)",
+"wRecNo": "No se puede activar seguir palabras mientras grabas",
+"wRecVoice": "Mientras grabas, sigue el volumen de tu voz"
 },
 "ar": {
 "appName": "PrompterCam",
@@ -1167,7 +1199,15 @@
 "vPanelSub": "يتحرك النص فقط أثناء الكلام",
 "vSens": "الحساسية",
 "vHold": "مهلة التوقف",
-"vHint": "شغّلها أو أوقفها بزر الميكروفون في شريط السرعة. الضبط مناسب عندما يتجاوز الشريط الخط الأصفر أثناء الكلام ويبقى تحته عند الصمت."
+"vHint": "شغّلها أو أوقفها بزر الميكروفون في شريط السرعة. الضبط مناسب عندما يتجاوز الشريط الخط الأصفر أثناء الكلام ويبقى تحته عند الصمت.",
+"wBtn": "متابعة الكلمات",
+"wOn": "تم تشغيل متابعة الكلمات · يجد السطر الذي تقرأه",
+"wOff": "تم إيقاف متابعة الكلمات",
+"wNote": "تم تشغيل متابعة الكلمات · لتحويل الكلام إلى نص يُرسل الصوت إلى خدمة التعرّف على الكلام في المتصفح (Google في Chrome وApple في Safari)",
+"wNoSupport": "لا يدعم هذا المتصفح التعرّف على الكلام، لذلك شُغّلت متابعة الصوت (مستوى الصوت)",
+"wFail": "توقّف التعرّف على الكلام، فتم التحويل إلى متابعة الصوت (مستوى الصوت)",
+"wRecNo": "لا يمكن تشغيل متابعة الكلمات أثناء التسجيل",
+"wRecVoice": "أثناء التسجيل تتم المتابعة حسب مستوى صوتك"
 },
 "id": {
 "appName": "PrompterCam",
@@ -1401,7 +1441,15 @@
 "vPanelSub": "Naskah hanya bergerak saat kamu bicara",
 "vSens": "Sensitivitas",
 "vHold": "Jeda berhenti",
-"vHint": "Nyalakan atau matikan dengan tombol mikrofon di bilah kecepatan. Pengaturan pas jika bilah melewati garis kuning saat bicara dan tetap di bawahnya saat diam."
+"vHint": "Nyalakan atau matikan dengan tombol mikrofon di bilah kecepatan. Pengaturan pas jika bilah melewati garis kuning saat bicara dan tetap di bawahnya saat diam.",
+"wBtn": "Ikuti kata",
+"wOn": "Ikuti kata aktif · mencari baris yang sedang kamu baca",
+"wOff": "Ikuti kata nonaktif",
+"wNote": "Ikuti kata aktif · untuk mengubah ucapan jadi teks, audio dikirim ke pengenal suara browser (Google di Chrome, Apple di Safari)",
+"wNoSupport": "Browser ini tidak punya pengenal suara, jadi ikuti suara (volume) yang dinyalakan",
+"wFail": "Pengenal suara berhenti, jadi beralih ke ikuti suara (volume)",
+"wRecNo": "Ikuti kata tidak bisa dinyalakan saat merekam",
+"wRecVoice": "Saat merekam, mengikuti volume suaramu"
 },
 "pt": {
 "appName": "PrompterCam",
@@ -1635,7 +1683,15 @@
 "vPanelSub": "O roteiro só avança enquanto você fala",
 "vSens": "Sensibilidade",
 "vHold": "Atraso para parar",
-"vHint": "Ative ou desative com o botão do microfone na barra de velocidade. Está bem ajustado quando a barra passa a linha amarela ao falar e fica abaixo dela em silêncio."
+"vHint": "Ative ou desative com o botão do microfone na barra de velocidade. Está bem ajustado quando a barra passa a linha amarela ao falar e fica abaixo dela em silêncio.",
+"wBtn": "Seguir palavras",
+"wOn": "Seguir palavras ativado · encontra a linha que você está lendo",
+"wOff": "Seguir palavras desativado",
+"wNote": "Seguir palavras ativado · para transformar a fala em texto, o áudio é enviado ao reconhecimento de voz do navegador (Google no Chrome, Apple no Safari)",
+"wNoSupport": "Este navegador não tem reconhecimento de voz; seguir a voz (volume) foi ativado",
+"wFail": "O reconhecimento de voz parou; mudou para seguir a voz (volume)",
+"wRecNo": "Não é possível ativar seguir palavras durante a gravação",
+"wRecVoice": "Durante a gravação, segue o volume da sua voz"
 },
 "fr": {
 "appName": "PrompterCam",
@@ -1869,7 +1925,15 @@
 "vPanelSub": "Le texte avance seulement quand vous parlez",
 "vSens": "Sensibilité",
 "vHold": "Délai d'arrêt",
-"vHint": "Activez-le ou désactivez-le avec le bouton micro de la barre de vitesse. Le réglage est bon si la barre dépasse la ligne jaune quand vous parlez et reste en dessous dans le silence."
+"vHint": "Activez-le ou désactivez-le avec le bouton micro de la barre de vitesse. Le réglage est bon si la barre dépasse la ligne jaune quand vous parlez et reste en dessous dans le silence.",
+"wBtn": "Suivi des mots",
+"wOn": "Suivi des mots activé · il retrouve la ligne que vous lisez",
+"wOff": "Suivi des mots désactivé",
+"wNote": "Suivi des mots activé · pour transcrire la parole, le son est envoyé à la reconnaissance vocale du navigateur (Google dans Chrome, Apple dans Safari)",
+"wNoSupport": "Ce navigateur n’a pas de reconnaissance vocale : le suivi de la voix (volume) est activé à la place",
+"wFail": "La reconnaissance vocale ne fonctionne plus : passage au suivi de la voix (volume)",
+"wRecNo": "Impossible d’activer le suivi des mots pendant l’enregistrement",
+"wRecVoice": "Pendant l’enregistrement, il suit le volume de votre voix"
 },
 "ja": {
 "appName": "PrompterCam",
@@ -2103,7 +2167,15 @@
 "vPanelSub": "話している間だけ台本が進みます",
 "vSens": "感度",
 "vHold": "停止までの時間",
-"vHint": "速度バーのマイクボタンでオン・オフします。話すとバーが黄色い線を超え、静かなときは線より下にあればちょうどよい設定です。"
+"vHint": "速度バーのマイクボタンでオン・オフします。話すとバーが黄色い線を超え、静かなときは線より下にあればちょうどよい設定です。",
+"wBtn": "単語追従",
+"wOn": "単語追従オン · 読んでいる行を見つけて追いかけます",
+"wOff": "単語追従オフ",
+"wNote": "単語追従オン · 話した言葉を文字にするため、音声をブラウザの音声認識（ChromeはGoogle、SafariはApple）に送ります",
+"wNoSupport": "このブラウザは音声認識に対応していないため、音声追従（音量）をオンにしました",
+"wFail": "音声認識が使えなくなったため、音声追従（音量）に切り替えました",
+"wRecNo": "録画中は単語追従をオンにできません",
+"wRecVoice": "録画中は声の大きさで追従します"
 },
 "ru": {
 "appName": "PrompterCam",
@@ -2337,6 +2409,14 @@
 "vPanelSub": "Текст движется, только пока вы говорите",
 "vSens": "Чувствительность",
 "vHold": "Задержка остановки",
-"vHint": "Включайте и выключайте кнопкой микрофона на панели скорости. Настройка подходит, если полоса заходит за жёлтую линию, когда вы говорите, и остаётся ниже неё в тишине."
+"vHint": "Включайте и выключайте кнопкой микрофона на панели скорости. Настройка подходит, если полоса заходит за жёлтую линию, когда вы говорите, и остаётся ниже неё в тишине.",
+"wBtn": "Следовать за словами",
+"wOn": "Следование за словами включено · находит строку, которую вы читаете",
+"wOff": "Следование за словами выключено",
+"wNote": "Следование за словами включено · чтобы превратить речь в текст, звук отправляется в распознавание речи браузера (Google в Chrome, Apple в Safari)",
+"wNoSupport": "В этом браузере нет распознавания речи, поэтому включено следование за голосом (по громкости)",
+"wFail": "Распознавание речи перестало работать, включено следование за голосом (по громкости)",
+"wRecNo": "Нельзя включить следование за словами во время записи",
+"wRecVoice": "Во время записи текст следует за громкостью голоса"
 }
 }

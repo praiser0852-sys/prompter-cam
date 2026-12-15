@@ -16,6 +16,7 @@ A teleprompter that runs in the browser. The script scrolls over the live selfie
 | Frame rate | 24 / 30 fps | up to 60 fps |
 | Quality | Standard, High | + Max |
 | Exact-size recording (aspect ratio, burned-in text, mirrored output) | — | ✓ |
+| Word follow: speech recognition finds the line you are reading (not while recording; audio goes to the browser's speech service) | — | ✓ |
 | Saved scripts | 3 | Unlimited |
 | Text colors | 7 presets | Any color |
 | Mirror text (beam-splitter rigs) | — | ✓ |
