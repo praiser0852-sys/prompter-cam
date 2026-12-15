@@ -222,7 +222,16 @@
 "proTrust": "14일 안에는 이유 없이 전액 환불 · 언제든 해지할 수 있어요",
 "codeOk": "코드가 적용됐어요. Pro를 평생 쓸 수 있어요!",
 "codeUsed": "이미 사용된 코드예요",
-"codeBad": "코드를 확인할 수 없어요. 다시 확인해 주세요"
+"codeBad": "코드를 확인할 수 없어요. 다시 확인해 주세요",
+"vBtn": "음성 따라가기",
+"vOn": "음성 따라가기 켜짐 · 말하면 대본이 올라가요",
+"vOff": "음성 따라가기 꺼짐",
+"vNoMic": "마이크를 쓸 수 없어 음성 따라가기를 켤 수 없어요. 마이크 권한을 확인해 주세요",
+"vPanel": "음성 따라가기 조정",
+"vPanelSub": "말할 때만 대본이 올라가요",
+"vSens": "감도",
+"vHold": "멈춤 지연",
+"vHint": "속도 줄의 마이크 버튼으로 켜고 꺼요. 말할 때는 막대가 노란 선을 넘고, 조용할 때는 선 아래에 있으면 알맞아요."
 },
 "en": {
 "appName": "PrompterCam",
@@ -447,7 +456,16 @@
 "proTrust": "Full refund within 14 days, no questions asked · Cancel anytime",
 "codeOk": "Code applied. Pro is yours for life!",
 "codeUsed": "This code has already been used",
-"codeBad": "That code wasn't recognized. Please check it"
+"codeBad": "That code wasn't recognized. Please check it",
+"vBtn": "Voice follow",
+"vOn": "Voice follow on · the script moves while you speak",
+"vOff": "Voice follow off",
+"vNoMic": "Can't turn on voice follow without a microphone. Please check microphone permission",
+"vPanel": "Voice follow settings",
+"vPanelSub": "The script moves only while you speak",
+"vSens": "Sensitivity",
+"vHold": "Stop delay",
+"vHint": "Turn it on or off with the mic button in the speed bar. It is set right when the bar crosses the yellow line as you speak and stays below it when you are quiet."
 },
 "zh": {
 "appName": "PrompterCam",
@@ -672,7 +690,16 @@
 "proTrust": "14 天内无理由全额退款 · 可随时取消",
 "codeOk": "兑换成功，Pro 永久可用！",
 "codeUsed": "此兑换码已被使用",
-"codeBad": "无法识别该兑换码，请检查后重试"
+"codeBad": "无法识别该兑换码，请检查后重试",
+"vBtn": "语音跟随",
+"vOn": "语音跟随已开启 · 说话时台词才会滚动",
+"vOff": "语音跟随已关闭",
+"vNoMic": "没有可用的麦克风，无法开启语音跟随。请检查麦克风权限",
+"vPanel": "语音跟随设置",
+"vPanelSub": "只在说话时滚动台词",
+"vSens": "灵敏度",
+"vHold": "停止延迟",
+"vHint": "用速度栏里的麦克风按钮开启或关闭。说话时音量条越过黄线、安静时低于黄线，就是合适的设置。"
 },
 "es": {
 "appName": "PrompterCam",
@@ -897,7 +924,16 @@
 "proTrust": "Reembolso completo en 14 días, sin preguntas · Cancela cuando quieras",
 "codeOk": "Código aplicado. ¡Pro es tuyo de por vida!",
 "codeUsed": "Este código ya se ha usado",
-"codeBad": "No reconocimos ese código. Revísalo"
+"codeBad": "No reconocimos ese código. Revísalo",
+"vBtn": "Seguir la voz",
+"vOn": "Seguir la voz activado · el guion avanza mientras hablas",
+"vOff": "Seguir la voz desactivado",
+"vNoMic": "No se puede activar sin micrófono. Revisa el permiso del micrófono",
+"vPanel": "Ajustes de seguir la voz",
+"vPanelSub": "El guion solo avanza mientras hablas",
+"vSens": "Sensibilidad",
+"vHold": "Retraso al parar",
+"vHint": "Actívalo o desactívalo con el botón del micrófono en la barra de velocidad. Está bien ajustado si la barra pasa la línea amarilla al hablar y queda por debajo en silencio."
 },
 "ar": {
 "appName": "PrompterCam",
@@ -1122,7 +1158,16 @@
 "proTrust": "استرداد كامل خلال 14 يومًا دون أسئلة · ألغِ في أي وقت",
 "codeOk": "تم تطبيق الرمز. أصبح Pro لك مدى الحياة!",
 "codeUsed": "تم استخدام هذا الرمز من قبل",
-"codeBad": "تعذّر التعرّف على الرمز. يُرجى التحقق منه"
+"codeBad": "تعذّر التعرّف على الرمز. يُرجى التحقق منه",
+"vBtn": "متابعة الصوت",
+"vOn": "تم تشغيل متابعة الصوت · يتحرك النص أثناء كلامك",
+"vOff": "تم إيقاف متابعة الصوت",
+"vNoMic": "لا يمكن تشغيل متابعة الصوت بدون ميكروفون. تحقق من إذن الميكروفون",
+"vPanel": "إعدادات متابعة الصوت",
+"vPanelSub": "يتحرك النص فقط أثناء الكلام",
+"vSens": "الحساسية",
+"vHold": "مهلة التوقف",
+"vHint": "شغّلها أو أوقفها بزر الميكروفون في شريط السرعة. الضبط مناسب عندما يتجاوز الشريط الخط الأصفر أثناء الكلام ويبقى تحته عند الصمت."
 },
 "id": {
 "appName": "PrompterCam",
@@ -1347,7 +1392,16 @@
 "proTrust": "Uang kembali penuh dalam 14 hari tanpa alasan · Batalkan kapan saja",
 "codeOk": "Kode berhasil dipakai. Pro jadi milikmu selamanya!",
 "codeUsed": "Kode ini sudah dipakai",
-"codeBad": "Kode tidak dikenali. Coba periksa lagi"
+"codeBad": "Kode tidak dikenali. Coba periksa lagi",
+"vBtn": "Ikuti suara",
+"vOn": "Ikuti suara aktif · naskah bergerak saat kamu bicara",
+"vOff": "Ikuti suara nonaktif",
+"vNoMic": "Ikuti suara tidak bisa aktif tanpa mikrofon. Periksa izin mikrofon",
+"vPanel": "Pengaturan ikuti suara",
+"vPanelSub": "Naskah hanya bergerak saat kamu bicara",
+"vSens": "Sensitivitas",
+"vHold": "Jeda berhenti",
+"vHint": "Nyalakan atau matikan dengan tombol mikrofon di bilah kecepatan. Pengaturan pas jika bilah melewati garis kuning saat bicara dan tetap di bawahnya saat diam."
 },
 "pt": {
 "appName": "PrompterCam",
@@ -1572,7 +1626,16 @@
 "proTrust": "Reembolso total em até 14 dias, sem perguntas · Cancele quando quiser",
 "codeOk": "Código aplicado. O Pro é seu para sempre!",
 "codeUsed": "Este código já foi usado",
-"codeBad": "Não reconhecemos esse código. Confira-o"
+"codeBad": "Não reconhecemos esse código. Confira-o",
+"vBtn": "Seguir a voz",
+"vOn": "Seguir a voz ativado · o roteiro avança enquanto você fala",
+"vOff": "Seguir a voz desativado",
+"vNoMic": "Não é possível ativar sem microfone. Verifique a permissão do microfone",
+"vPanel": "Ajustes de seguir a voz",
+"vPanelSub": "O roteiro só avança enquanto você fala",
+"vSens": "Sensibilidade",
+"vHold": "Atraso para parar",
+"vHint": "Ative ou desative com o botão do microfone na barra de velocidade. Está bem ajustado quando a barra passa a linha amarela ao falar e fica abaixo dela em silêncio."
 },
 "fr": {
 "appName": "PrompterCam",
@@ -1797,7 +1860,16 @@
 "proTrust": "Remboursement intégral sous 14 jours, sans justification · Résiliable à tout moment",
 "codeOk": "Code appliqué. Pro est à vous à vie !",
 "codeUsed": "Ce code a déjà été utilisé",
-"codeBad": "Ce code n’a pas été reconnu. Vérifiez-le"
+"codeBad": "Ce code n’a pas été reconnu. Vérifiez-le",
+"vBtn": "Suivi de la voix",
+"vOn": "Suivi de la voix activé · le texte avance quand vous parlez",
+"vOff": "Suivi de la voix désactivé",
+"vNoMic": "Impossible d'activer le suivi sans micro. Vérifiez l'autorisation du micro",
+"vPanel": "Réglages du suivi de la voix",
+"vPanelSub": "Le texte avance seulement quand vous parlez",
+"vSens": "Sensibilité",
+"vHold": "Délai d'arrêt",
+"vHint": "Activez-le ou désactivez-le avec le bouton micro de la barre de vitesse. Le réglage est bon si la barre dépasse la ligne jaune quand vous parlez et reste en dessous dans le silence."
 },
 "ja": {
 "appName": "PrompterCam",
@@ -2022,7 +2094,16 @@
 "proTrust": "14 日以内なら理由を問わず全額返金・いつでも解約できます",
 "codeOk": "コードを適用しました。Pro をずっと使えます！",
 "codeUsed": "このコードはすでに使われています",
-"codeBad": "コードを確認できませんでした。もう一度ご確認ください"
+"codeBad": "コードを確認できませんでした。もう一度ご確認ください",
+"vBtn": "音声追従",
+"vOn": "音声追従オン · 話している間だけ台本が進みます",
+"vOff": "音声追従オフ",
+"vNoMic": "マイクが使えないため音声追従をオンにできません。マイクの許可を確認してください",
+"vPanel": "音声追従の調整",
+"vPanelSub": "話している間だけ台本が進みます",
+"vSens": "感度",
+"vHold": "停止までの時間",
+"vHint": "速度バーのマイクボタンでオン・オフします。話すとバーが黄色い線を超え、静かなときは線より下にあればちょうどよい設定です。"
 },
 "ru": {
 "appName": "PrompterCam",
@@ -2247,6 +2328,15 @@
 "proTrust": "Полный возврат в течение 14 дней без объяснений · Отмена в любой момент",
 "codeOk": "Код применён. Pro теперь ваш навсегда!",
 "codeUsed": "Этот код уже использован",
-"codeBad": "Код не распознан. Проверьте его"
+"codeBad": "Код не распознан. Проверьте его",
+"vBtn": "Следовать за голосом",
+"vOn": "Следование за голосом включено · текст движется, пока вы говорите",
+"vOff": "Следование за голосом выключено",
+"vNoMic": "Без микрофона включить нельзя. Проверьте доступ к микрофону",
+"vPanel": "Настройки следования за голосом",
+"vPanelSub": "Текст движется, только пока вы говорите",
+"vSens": "Чувствительность",
+"vHold": "Задержка остановки",
+"vHint": "Включайте и выключайте кнопкой микрофона на панели скорости. Настройка подходит, если полоса заходит за жёлтую линию, когда вы говорите, и остаётся ниже неё в тишине."
 }
 }

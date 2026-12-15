@@ -151,6 +151,12 @@ button.rec{width:78px;height:78px;border-radius:50%;border:4px solid #fff;displa
 .rec>i{display:block;width:60px;height:60px;border-radius:30px;background:var(--rec);transition:width .25s,height .25s,border-radius .25s}
 body.is-rec .rec>i{width:28px;height:28px;border-radius:7px}
 .rec.cd>i{animation:blink .45s ease-in-out infinite alternate}
+/* 음성 따라가기 버튼: 켜짐=노랑, 말하는 중=초록 테두리 */
+.spdbar #vBtn.on{background:var(--acc);color:#141414}
+.spdbar #vBtn.on.hear{box-shadow:0 0 0 3px #34C759}
+.spdbar #vBtn:disabled{opacity:.5}
+#meter.vo{border-color:rgba(255,210,63,.75)}
+#meter.vo.hear{box-shadow:0 0 0 2px #34C759}
 /* 재생 중에는 조작부를 줄임 — 화면을 누르면 다시 보임 */
 body.calm #dock{background:none;padding-top:8px;gap:0}
 body.calm .spdbar,body.calm .side,body.calm #bFlip{display:none}
@@ -164,7 +170,7 @@ body.calm.is-rec button.rec>i{width:22px;height:22px;border-radius:6px}
  :root{--dockw:calc(150px + var(--sar))}
  #dock{left:auto;top:calc(var(--sat) + 62px);width:var(--dockw);flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;padding:6px calc(10px + var(--sar)) calc(6px + var(--sab)) 8px;background:linear-gradient(270deg,rgba(0,0,0,.62),rgba(0,0,0,.4) 70%,transparent)}
  .spdbar{flex-direction:column;height:auto;width:52px;padding:4px 0;border-radius:26px}
- #spdUp{order:1}.spd{order:2;flex-direction:column;align-items:center;gap:0;min-width:0}#spdDn{order:3}.spdbar .bar{order:4;width:24px;height:1px;margin:4px 0}#remain{order:5}#toStart{order:6}
+ #spdUp{order:1}.spd{order:2;flex-direction:column;align-items:center;gap:0;min-width:0}#spdDn{order:3}.spdbar .bar{order:4;width:24px;height:1px;margin:4px 0}#remain{order:5}#toStart{order:6}#vBtn{order:7}
  .spd small{font-size:12px}.spd b{font-size:16px}
  #remain{min-width:0;width:50px;white-space:normal;font-size:12px;line-height:1.25;padding:2px 0}
  .btns{display:flex;flex-direction:column;width:auto;gap:6px}
@@ -183,6 +189,7 @@ body.calm.is-rec button.rec>i{width:22px;height:22px;border-radius:6px}
   <span class="bar"></span>
   <span id="remain"></span>
   <button id="toStart" data-ta="toStart" aria-label="%%t:toStart%%"><svg><use href="#i-start"/></svg></button>
+  <button id="vBtn" data-ta="vBtn" data-tt="vBtn" aria-label="%%t:vBtn%%" title="%%t:vBtn%%" aria-pressed="false"><svg><use href="#i-mic"/></svg></button>
  </div>
  <div class="btns">
   <button id="bScript" class="side"><svg><use href="#i-doc"/></svg><span data-t="script">%%t:script%%</span></button>
@@ -230,6 +237,17 @@ input[type=range]{flex:1 1 130px;max-width:220px;accent-color:var(--acc);height:
 .sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 select{height:44px;max-width:62%;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
 .hint{font-size:14px;color:var(--mute);margin:8px 0 2px;line-height:1.55}
+.vpanel{border-bottom:1px solid var(--line)}
+.vpanel>summary{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:6px 0;padding-inline-end:30px;cursor:pointer;list-style:none}
+.vpanel>summary::-webkit-details-marker{display:none}
+.vpanel>summary::after{content:"";position:absolute;inset-inline-end:8px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.vpanel[open]>summary::after{transform:translateY(-25%) rotate(-135deg)}
+.vpanel>summary small{font-size:14px;color:var(--mute)}
+.vpanel .row:last-of-type{border-bottom:0}
+.vmeter{position:relative;height:10px;border-radius:5px;background:#2c2c33;margin:8px 0 4px}
+.vmeter i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:5px;background:#8e8e93;transform-origin:0 50%;transform:scaleX(0)}
+.vmeter i.hot{background:#34C759}
+.vmeter b{position:absolute;top:-3px;bottom:-3px;left:0;width:3px;border-radius:2px;background:var(--acc)}
 .locked{opacity:.4;pointer-events:none}
 .btn{min-height:44px;padding:0 15px;border-radius:12px;background:var(--panel2);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 .btn svg{width:19px;height:19px}
@@ -379,6 +397,13 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
   <label class="row tg"><span data-t="guideShow">%%t:guideShow%%</span><input type="checkbox" data-k="showGuide"></label>
   <div class="row"><span data-t="guidePos">%%t:guidePos%%</span><input type="range" data-k="guide" min="10" max="70" step="1" data-ta="guidePos" aria-label="%%t:guidePos%%"><output data-o="guide"></output></div>
   <p class="hint ka" data-t="guideHint">%%t:guideHint%%</p>
+  <details class="vpanel" id="vPanel">
+   <summary><span data-t="vPanel">%%t:vPanel%%</span><small data-t="vPanelSub">%%t:vPanelSub%%</small></summary>
+   <div class="vmeter" dir="ltr" aria-hidden="true"><i id="vLvl"></i><b id="vMark"></b></div>
+   <div class="row"><span data-t="vSens">%%t:vSens%%</span><input type="range" data-k="vSens" min="1" max="10" step="1" data-ta="vSens" aria-label="%%t:vSens%%"><output data-o="vSens"></output></div>
+   <div class="row"><span data-t="vHold">%%t:vHold%%</span><input type="range" data-k="vHold" min="0.3" max="2" step="0.1" data-ta="vHold" aria-label="%%t:vHold%%"><output data-o="vHold"></output></div>
+   <p class="hint ka" data-t="vHint">%%t:vHint%%</p>
+  </details>
 
   <h3 data-t="secRec">%%t:secRec%%</h3>
   <div class="row camk"><span data-t="res">%%t:res%%</span><div class="seg" data-k="res"><button data-val="720">720p</button><button data-val="1080">1080p</button><button data-val="1440" class="pro">1440p</button><button data-val="2160" class="pro">4K</button></div></div>
@@ -533,6 +558,7 @@ const kDur=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s=sec%60;return 
 const DEF={speed:4,fs:48,lh:1.5,color:'#FFFFFF',font:'sans',weight:800,align:'center',width:88,shadow:true,mirrorText:false,
  dim:35,showGuide:true,guide:28,grid:false,mirrorCam:true,
  res:1080,fps:30,quality:'high',mode:'direct',aspect:'auto',burnText:false,mirrorOut:false,countdown:3,autoScroll:true,autoStop:false,
+ voice:false,vSens:5,vHold:.7,
  mic:true,micId:'',camId:'',facing:'user'};
 DEF.fs=clamp(Math.round(Math.min(innerWidth,innerHeight*1.2)/11/2)*2,28,64);
 let S=Object.assign({},DEF,LS.get('pc.settings',{}));
@@ -541,7 +567,7 @@ const saveS=()=>LS.set('pc.settings',S);
 const SERIF={ko:'"Noto Serif KR","AppleMyungjo",Batang,serif',ja:'"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif',zh:'"Songti SC",SimSun,"Noto Serif SC",serif',ar:'"Noto Naskh Arabic","Times New Roman",serif',_:'Georgia,"Times New Roman","Noto Serif",serif'};
 const FONTS={sans:'var(--ui)',get serif(){return SERIF[LANG]||SERIF._},system:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'};
 const FONTS_CANVAS={get sans(){return getComputedStyle(root).getPropertyValue('--ui').trim()||'sans-serif'},get serif(){return FONTS.serif},get system(){return FONTS.system}};
-const FMT={fs:v=>v+'px',lh:v=>(+v).toFixed(2),width:v=>v+'%',speed:v=>(+v).toFixed(1),guide:v=>v+'%',dim:v=>v+'%'};
+const FMT={fs:v=>v+'px',lh:v=>(+v).toFixed(2),width:v=>v+'%',speed:v=>(+v).toFixed(1),guide:v=>v+'%',dim:v=>v+'%',vSens:v=>String(v),vHold:v=>t('secN',{n:(+v).toFixed(1)})};
 const RESTART=['res','fps','camId','micId','mic'],LOCK=[...RESTART,'aspect','mode','quality','burnText','mirrorOut'];
 const RELAYOUT=['fs','lh','font','weight','width','guide','align'];
 const Q={std:.07,high:.12,max:.2};
@@ -655,6 +681,7 @@ function setPlay(on){
  if(on&&!textOf(cur()).trim()){toast(t('tEmpty'));on=false}
  if(on&&pos>=maxPos-.5){pos=0;jumpT=null;render(true)}
  playing=on;wake();
+ if(on&&S.voice&&!an)voiceMic().then(ok=>{if(!ok&&S.voice){S.voice=false;saveS();vReset();setPlay(false);toast(t('vNoMic'),4500)}});
  playUse.setAttribute('href',on?'#i-pause':'#i-play');
  bPlay.setAttribute('aria-label',on?t('pause'):t('play'));
 }
@@ -727,13 +754,65 @@ let actx=null,an=null,asrc=null,abuf=null;
 function setupMeter(){
  try{asrc&&asrc.disconnect()}catch(e){}
  asrc=null;an=null;
- const at=ms&&ms.getAudioTracks()[0];
+ let at=ms&&ms.getAudioTracks()[0];
+ if(at)stopVms();else at=vms&&vms.getAudioTracks()[0];
  if(!at){meter.hidden=true;return}
+ at.addEventListener('ended',()=>{if(S.voice&&playing){setPlay(false);toast(t('vNoMic'),4500)}},{once:true});
  try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state!=='running')actx.resume().catch(()=>{});
   asrc=actx.createMediaStreamSource(new MediaStream([at]));an=actx.createAnalyser();an.fftSize=512;abuf=new Uint8Array(an.fftSize);asrc.connect(an);meter.hidden=false;
  }catch(e){meter.hidden=true}
+}
+
+/* ---------- 음성 따라가기: 말할 때만 스크롤 ---------- */
+// 마이크 소리 크기만 본다(음성 인식 없음, 소리는 기기 밖으로 나가지 않음).
+// 주변 소음 바닥값(vFloor)을 따라 문턱을 올리고, 말이 끊겨도 S.vHold초 동안은 말하는 중으로 본다.
+let vms=null,vLv=0,vFloor=.02,vHits=0,vLast=-1e9,vTalk=false,vBusy=false;
+const vBtn=$('#vBtn'),vLvl=$('#vLvl'),vMark=$('#vMark'),vPanel=$('#vPanel');
+const vThr=()=>.4*Math.pow(.75,clamp(Math.round(+S.vSens||5),1,10)-1);   // 감도 1 → 0.40 … 10 → 0.03
+const vThrEff=()=>Math.max(vThr(),vFloor*2+.02);
+const vHoldMs=()=>clamp(+S.vHold||.7,.3,2)*1000;
+function stopVms(){if(vms){vms.getTracks().forEach(x=>x.stop());vms=null}}
+// 카메라 스트림의 마이크를 쓰고, 없으면(녹화 마이크 끔·카메라 없이 시작) 감지 전용으로 마이크만 연다
+async function voiceMic(){
+ const live=x=>!!x&&x.readyState==='live';
+ if(an&&(live(ms&&ms.getAudioTracks()[0])||live(vms&&vms.getAudioTracks()[0])))return true;
+ if(live(ms&&ms.getAudioTracks()[0])){setupMeter();return !!an}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
+ try{stopVms();vms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(S.micId?{deviceId:S.micId}:{})},video:false})}catch(e){vms=null;return false}
+ setupMeter();return !!an;
+}
+function vReset(){vHits=0;vLast=-1e9;if(vTalk){vTalk=false}uiVoice()}
+function uiVoice(){
+ const on=!!S.voice,h=on&&vTalk;
+ vBtn.classList.toggle('on',on);vBtn.setAttribute('aria-pressed',String(on));vBtn.classList.toggle('hear',h);
+ meter.classList.toggle('vo',on);meter.classList.toggle('hear',h);
+}
+async function setVoice(on){
+ if(vBusy)return;
+ if(!on){S.voice=false;saveS();vReset();setPlay(false);toast(t('vOff'));if(vms){stopVms();setupMeter()}return}
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume().catch(()=>{})}catch(e){}
+ vBusy=true;vBtn.disabled=true;
+ const ok=await voiceMic();
+ vBusy=false;vBtn.disabled=false;
+ if(!ok){toast(t('vNoMic'),4500);return}
+ S.voice=true;saveS();vReset();toast(t('vOn'),3500);setPlay(true);
+}
+vBtn.addEventListener('click',()=>setVoice(!S.voice));
+// 소리 크기 하나(0~1)를 받아 말하는 중인지 갱신. 두 번 연속(약 80ms) 문턱을 넘어야 시작해서 톡 치는 소리는 무시
+function vStep(lv,now){
+ vLv=lv;
+ vFloor+=(lv-vFloor)*(lv<vFloor?0.3:vTalk?0.002:0.01);
+ if(lv>vThrEff()){if(++vHits>=2)vLast=now}else vHits=0;
+ const talk=now-vLast<vHoldMs();
+ if(talk!==vTalk){vTalk=talk;uiVoice()}
+}
+// 설정 > 음성 따라가기 조정: 지금 소리 크기와 문턱(노란 선)
+function vPanelUI(){
+ const thr=S.voice?vThrEff():vThr();
+ vLvl.style.transform=`scaleX(${vLv.toFixed(3)})`;vLvl.classList.toggle('hot',vLv>thr);
+ vMark.style.left=`calc(${(Math.min(1,thr)*100).toFixed(1)}% - 1px)`;
 }
 
 /* ---------- 녹화 ---------- */
@@ -1340,6 +1419,7 @@ addEventListener('keydown',e=>{
   case 'PageUp':e.preventDefault();jump(-3);break;
   case 'Home':e.preventDefault();toStart();break;
   case 'KeyR':toggleRec();break;
+  case 'KeyV':setVoice(!S.voice);break;
  }
 });
 document.addEventListener('pointerdown',e=>{if(actx&&actx.state!=='running')actx.resume().catch(()=>{});if(e.target.closest('#dock,#top'))wake()},{passive:true});
@@ -1384,16 +1464,21 @@ addEventListener('beforeunload',e=>{if(recording||takes.some(x=>!x.saved)){e.pre
 let last=performance.now(),lastMeter=0;
 function tick(now){
  const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
- vel+=((playing?pps():0)-vel)*Math.min(1,dt*4);
+ const go=playing&&(!S.voice||(vTalk&&!counting));    // 음성 따라가기: 말하는 동안만 진행
+ const vStop=S.voice&&!go;                              // 말이 멈추면 조금 더 빨리 서고, 아주 느려지면 바로 멈춤
+ vel+=((go?pps():0)-vel)*Math.min(1,dt*(vStop?6:4));
+ if(vStop&&vel<.5)vel=0;
  if(!dragging){
   if(jumpT!=null){pos+=(jumpT-pos)*Math.min(1,dt*10);if(Math.abs(jumpT-pos)<.5){pos=jumpT;jumpT=null}render()}
   else if(vel>.02){pos+=vel*dt;if(pos>=maxPos){pos=maxPos;vel=0;if(playing)reachedEnd()}render()}
  }
  if(recording&&now-lastRecUI>250){lastRecUI=now;recTime.textContent=clock((now-recStart)/1000)}
- if(an&&now-lastMeter>70){
+ if(an&&now-lastMeter>40){
   lastMeter=now;an.getByteTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++){const x=(abuf[i]-128)/128;s+=x*x}
   const lv=Math.min(1,Math.sqrt(s/abuf.length)*5);meterI.style.transform=`scaleX(${lv.toFixed(2)})`;meterI.style.background=lv>.9?'#FF453A':'#34C759';
- }
+  vStep(lv,now);
+  if(openId==='sSet'&&vPanel.open)vPanelUI();
+ }else if(!an&&vTalk){vTalk=false;uiVoice()}
  requestAnimationFrame(tick);
 }
 
@@ -1414,7 +1499,7 @@ gCam.addEventListener('click',async()=>{
 $('#gNo').addEventListener('click',()=>{gate.hidden=true;if(!isSecureContext)showCamMsg(camErr(null));keepAwake(true);relayoutKeep()});
 
 $$('link[href]').forEach(l=>{try{l.href=l.href}catch(e){}}); // 언어 경로로 주소가 바뀌어도 아이콘·매니페스트 경로 유지
-fillLangSelects();applyLang();applyStyle();syncUI();layout();setPlay(false);
+fillLangSelects();applyLang();applyStyle();syncUI();layout();setPlay(false);uiVoice();
 if(__DEV__&&proPreviewJustOn)setTimeout(()=>toast(t('proPreviewOn')),700);
 loadAccount();
 if(document.fonts)document.fonts.ready.then(relayoutKeep);
