@@ -56,6 +56,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-words" viewBox="0 0 24 24"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M7.5 9.5h9M7.5 13h6"/></symbol>
  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol>
  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
@@ -155,6 +156,12 @@ body.is-rec .rec>i{width:28px;height:28px;border-radius:7px}
 .spdbar #vBtn.on{background:var(--acc);color:#141414}
 .spdbar #vBtn.on.hear{box-shadow:0 0 0 3px #34C759}
 .spdbar #vBtn:disabled{opacity:.5}
+.spdbar #wBtn{position:relative}
+.spdbar #wBtn.on{background:var(--acc);color:#141414}
+.spdbar #wBtn.on.hear{box-shadow:0 0 0 3px #34C759}
+body:not(.is-pro) .spdbar #wBtn::after{content:"PRO";position:absolute;top:1px;inset-inline-end:-2px;font-size:8px;font-weight:800;letter-spacing:.03em;line-height:1;padding:2px 3px;border-radius:4px;background:var(--acc);color:#141414}
+/* 좁은 화면: 버튼 두 개가 들어가도록 '속도' 글자는 숨기고 숫자만 */
+@media (max-width:420px){.spd small{display:none}.spd{min-width:38px}#remain{min-width:58px}.spdbar .bar{margin:0 3px}}
 #meter.vo{border-color:rgba(255,210,63,.75)}
 #meter.vo.hear{box-shadow:0 0 0 2px #34C759}
 /* 재생 중에는 조작부를 줄임 — 화면을 누르면 다시 보임 */
@@ -170,8 +177,8 @@ body.calm.is-rec button.rec>i{width:22px;height:22px;border-radius:6px}
  :root{--dockw:calc(150px + var(--sar))}
  #dock{left:auto;top:calc(var(--sat) + 62px);width:var(--dockw);flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;padding:6px calc(10px + var(--sar)) calc(6px + var(--sab)) 8px;background:linear-gradient(270deg,rgba(0,0,0,.62),rgba(0,0,0,.4) 70%,transparent)}
  .spdbar{flex-direction:column;height:auto;width:52px;padding:4px 0;border-radius:26px}
- #spdUp{order:1}.spd{order:2;flex-direction:column;align-items:center;gap:0;min-width:0}#spdDn{order:3}.spdbar .bar{order:4;width:24px;height:1px;margin:4px 0}#remain{order:5}#toStart{order:6}#vBtn{order:7}
- .spd small{font-size:12px}.spd b{font-size:16px}
+ #spdUp{order:1}.spd{order:2;flex-direction:column;align-items:center;gap:0;min-width:0}#spdDn{order:3}.spdbar .bar{order:4;width:24px;height:1px;margin:4px 0}#remain{order:5}#toStart{order:6}#vBtn{order:7}#wBtn{order:8}
+ .spd small{display:none}.spd b{font-size:16px}.spdbar .bar{display:none}
  #remain{min-width:0;width:50px;white-space:normal;font-size:12px;line-height:1.25;padding:2px 0}
  .btns{display:flex;flex-direction:column;width:auto;gap:6px}
  .side{min-height:46px;min-width:60px;font-size:12px}.side svg{width:22px;height:22px}
@@ -190,6 +197,7 @@ body.calm.is-rec button.rec>i{width:22px;height:22px;border-radius:6px}
   <span id="remain"></span>
   <button id="toStart" data-ta="toStart" aria-label="%%t:toStart%%"><svg><use href="#i-start"/></svg></button>
   <button id="vBtn" data-ta="vBtn" data-tt="vBtn" aria-label="%%t:vBtn%%" title="%%t:vBtn%%" aria-pressed="false"><svg><use href="#i-mic"/></svg></button>
+  <button id="wBtn" data-ta="wBtn" data-tt="wBtn" aria-label="%%t:wBtn%%" title="%%t:wBtn%%" aria-pressed="false"><svg><use href="#i-words"/></svg></button>
  </div>
  <div class="btns">
   <button id="bScript" class="side"><svg><use href="#i-doc"/></svg><span data-t="script">%%t:script%%</span></button>
@@ -695,7 +703,7 @@ function reachedEnd(){
  if(S.autoStop&&recording) setTimeout(()=>{if(recording)stopRec()},1500);
 }
 const jump=n=>{jumpT=clamp((jumpT??pos)+n*lineH,0,maxPos)};
-function toStart(){jumpT=null;vel=0;pos=0;setPlay(false);render(true)}
+function toStart(){jumpT=null;vel=0;pos=0;wIdx=0;wTarget=null;setPlay(false);render(true)}
 
 /* ---------- 카메라 ---------- */
 let ms=null,camOn=false,camReq=0;
@@ -792,6 +800,7 @@ function uiVoice(){
 async function setVoice(on){
  if(vBusy)return;
  if(!on){S.voice=false;saveS();vReset();setPlay(false);toast(t('vOff'));if(vms){stopVms();setupMeter()}return}
+ if(wOn){wOn=false;wStop();uiWords()}
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume().catch(()=>{})}catch(e){}
  vBusy=true;vBtn.disabled=true;
  const ok=await voiceMic();
@@ -813,6 +822,104 @@ function vPanelUI(){
  const thr=S.voice?vThrEff():vThr();
  vLvl.style.transform=`scaleX(${vLv.toFixed(3)})`;vLvl.classList.toggle('hot',vLv>thr);
  vMark.style.left=`calc(${(Math.min(1,thr)*100).toFixed(1)}% - 1px)`;
+}
+
+/* ---------- 단어 따라가기 (Pro): 읽은 문장을 대본에서 찾아 그 줄로 ---------- */
+// 브라우저 음성 인식(크롬=구글, 사파리=애플)으로 소리를 글자로 바꾸고, 마지막 몇 글자를 대본의 현재 위치 근처에서
+// 오타를 허용해 찾는다(근사 부분 문자열 일치). 녹화 중에는 쓰지 않고 소리 크기 따라가기로 대신한다.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let wOn=false,wRec=null,wSusp=false,wIdx=0,wNorm=[],wMap=[],wSrc=null,wLangC='',wTarget=null,wT0=0,wQuick=0,wHearT=0;
+const wBtn=$('#wBtn'),W_CH=/[\p{L}\p{N}]/u;
+const wCjk=()=>/^(ko|ja|zh)/.test(wLangC);
+function wLang(tx){
+ if(/[\uac00-\ud7a3]/.test(tx))return 'ko-KR';if(/[\u3040-\u30ff]/.test(tx))return 'ja-JP';if(/[\u4e00-\u9fff]/.test(tx))return 'zh-CN';
+ if(/[\u0600-\u06ff]/.test(tx))return 'ar-SA';if(/[\u0400-\u04ff]/.test(tx))return 'ru-RU';
+ return {es:'es-ES',pt:'pt-BR',fr:'fr-FR',id:'id-ID'}[LANG]||'en-US';
+}
+const wNormArr=tx=>{const o=[];for(const ch of tx.toLowerCase())if(W_CH.test(ch))o.push(ch);return o};
+function wIndex(){
+ const tx=textOf(cur());if(tx===wSrc)return;
+ wSrc=tx;wNorm=[];wMap=[];let i=0;
+ for(const ch of tx){if(W_CH.test(ch))for(const c of ch.toLowerCase()){wNorm.push(c);wMap.push(i)}i+=ch.length}
+ wIdx=Math.min(wIdx,wNorm.length);
+}
+// p가 대본 [a,b) 어디에서 끝나는지 찾기. 편집 거리가 가장 작은 끝 위치(같으면 현재 위치에 가까운 앞쪽)
+function wFind(p,a,b){
+ const m=p.length,n=b-a;if(n<=0||!m)return null;
+ let prev=new Uint16Array(n+1),cur=new Uint16Array(n+1);
+ for(let i=1;i<=m;i++){cur[0]=i;const pc=p[i-1];for(let j=1;j<=n;j++){const d=prev[j-1]+(pc===wNorm[a+j-1]?0:1),u=prev[j]+1,l=cur[j-1]+1;cur[j]=d<u?(d<l?d:l):(u<l?u:l)}const t2=prev;prev=cur;cur=t2}
+ let best=1e9,end=-1;
+ for(let j=1;j<=n;j++){const e=a+j,sc=prev[j]+(e<wIdx?.6:0)+Math.abs(e-wIdx)*.001;if(sc<best){best=sc;end=e}}
+ return {end,dist:prev[end-a]};
+}
+function wHear(tr){
+ wIndex();
+ const all=wNormArr(tr),cjk=wCjk(),L=cjk?14:30;if(all.length<(cjk?4:8))return;
+ const p=all.slice(-L);
+ let f=wFind(p,Math.max(0,wIdx-40),Math.min(wNorm.length,wIdx+400));
+ if(!f||f.dist>Math.floor(p.length*.34)){
+  if(p.length<(cjk?8:16))return;
+  const g=wFind(p,0,wNorm.length);                      // 멀리 건너뛴 경우: 대본 전체에서 더 엄격하게
+  if(!g||g.dist>Math.floor(p.length*.2))return;f=g;
+ }
+ wIdx=f.end;wHearT=performance.now();wAim();uiWords();
+}
+// 맞춘 글자가 있는 줄을 가이드 위치로
+function wAim(){
+ const n=txt.firstChild;if(!n||n.nodeType!==3||!wMap.length)return;
+ const off=Math.min(wMap[Math.max(0,wIdx-1)],n.length-1),r=document.createRange();
+ r.setStart(n,0);r.setEnd(n,1);const top0=r.getBoundingClientRect().top;
+ r.setStart(n,off);r.setEnd(n,off+1);const rs=r.getClientRects(),rc=rs[rs.length-1]||r.getBoundingClientRect();
+ wTarget=clamp(rc.top-top0,0,maxPos);
+}
+function wStart(){
+ if(!SR)return false;
+ wIndex();wLangC=wLang(wSrc||'');
+ let r;try{r=new SR()}catch(e){return false}
+ r.lang=wLangC;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+ r.onstart=()=>{wT0=performance.now()};
+ r.onresult=e=>{const res=e.results[e.results.length-1];if(res&&res[0])wHear(res[0].transcript)};
+ r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','network','language-not-supported'].includes(e.error))wFail()};
+ r.onend=()=>{
+  if(wRec!==r)return;
+  if(!wOn||wSusp){wRec=null;return}
+  wQuick=performance.now()-wT0<1500?wQuick+1:0;          // 계속 바로 끊기면 포기하고 소리 크기 방식으로
+  if(wQuick>4){wFail();return}
+  try{r.start()}catch(e){wFail()}
+ };
+ wRec=r;try{r.start();return true}catch(e){wRec=null;return false}
+}
+function wStop(){const r=wRec;wRec=null;if(r){r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(e){}}}
+function uiWords(){
+ wBtn.classList.toggle('on',wOn);wBtn.setAttribute('aria-pressed',String(wOn));
+ const h=wOn&&performance.now()-wHearT<900;wBtn.classList.toggle('hear',h);
+ if(h){clearTimeout(uiWords.t);uiWords.t=setTimeout(uiWords,950)}
+}
+function wFail(){
+ if(!wOn)return;wOn=false;wStop();uiWords();
+ wFallback('wFail');
+}
+// 단어 인식을 못 쓰면 소리 크기 따라가기로 바꾸고, 그 이유를 마지막에 보여 준다
+async function wFallback(msg){if(!S.voice)await setVoice(true);if(S.voice)toast(t(msg),5000)}
+async function setWords(on){
+ if(!on){if(!wOn)return;wOn=false;wStop();wTarget=null;uiWords();setPlay(false);toast(t('wOff'));return}
+ if(!isPro()){openPro({k:'words'});return}
+ if(recording||counting){toast(t('wRecNo'));return}
+ if(!SR||inApp){wFallback('wNoSupport');return}
+ if(S.voice){S.voice=false;saveS();vReset();if(vms){stopVms();setupMeter()}}
+ wIndex();wIdx=maxPos?Math.round(pos/maxPos*wNorm.length):0;wTarget=null;wQuick=0;
+ wOn=true;wSusp=false;
+ if(!wStart()){wOn=false;uiWords();wFallback('wNoSupport');return}
+ uiWords();
+ if(!LS.get('pc.wNote',false)){LS.set('pc.wNote',true);toast(t('wNote'),7000)}else toast(t('wOn'),3500);
+ setPlay(true);
+}
+wBtn.addEventListener('click',()=>setWords(!wOn));
+// 녹화가 시작되면 음성 인식을 멈추고(소리 크기로 대신 따라감), 끝나면 다시 켠다
+function wRecHook(rec){
+ if(!wOn)return;
+ if(rec){wSusp=true;wStop();toast(t('wRecVoice'),3500)}
+ else{wSusp=false;wIndex();wIdx=maxPos?Math.round(pos/maxPos*wNorm.length):0;wTarget=null;wQuick=0;if(!wStart())wFail()}
 }
 
 /* ---------- 녹화 ---------- */
@@ -888,12 +995,14 @@ function startRec(){
  rec.onerror=()=>{toast(t('tRecErr'));stopRec()};
  try{rec.start(1000)}catch(e){toast(t('tRecFail'));cancelAnimationFrame(drawRaf);return}
  recording=true;recStart=performance.now();uiRec();
+ wRecHook(true);
  if(S.autoScroll)setPlay(true);
  keepAwake(true);
 }
 function stopRec(){
  if(!recording)return;
  recDur=(performance.now()-recStart)/1000;recording=false;
+ wRecHook(false);
  try{if(rec&&rec.state!=='inactive')rec.stop()}catch(e){}
  setPlay(false);uiRec();
 }
@@ -1057,6 +1166,7 @@ function beginPrices(){
 function featName(f){
  if(!f)return '';const {k,v}=f;
  switch(k){
+  case 'words':return t('wBtn');
   case 'res':return `${t('res')} ${v>=2160?'4K':v+'p'}`;
   case 'fps':return `${t('fps')} ${v}fps`;
   case 'quality':return `${t('quality')} · ${t('qMax')}`;
@@ -1074,7 +1184,7 @@ function renderPro(){
  const pro=isPro();
  document.body.classList.toggle('is-pro',pro);
  const rows=[[`${t('res')} · ${t('fps')}`,'1080p · 30','4K · 60'],[t('rowScripts'),String(FREE.scripts),t('unlimited')],
-  [t('rowExact'),'—','✓'],[t('rowColor'),t('c7'),t('cAll')]];
+  [t('rowExact'),'—','✓'],[t('wBtn'),'—','✓'],[t('rowColor'),t('c7'),t('cAll')]];
  const fn=pro?'':featName(proFeat);
  $('#proTitle').textContent=fn||'PrompterCam';
  const cjk=LANG==='ja'||LANG==='zh',po=t('tProOnly'),poEnd=/[.。!！?？]$/.test(po)?po:po+(cjk?'。':'.');
@@ -1178,6 +1288,7 @@ function saveAccount(a){
 }
 function signOut(){TOK=null;ENT=null;LS.set('pc.tok',null);LS.set('pc.ent',null);proChanged()}
 function proChanged(){
+ if(!isPro()&&wOn)setWords(false);
  if(!isPro()){const before=JSON.stringify(S);clampFree();if(JSON.stringify(S)!==before){saveS();applyStyle();relayoutKeep();if(camOn)startCamera()}}
  syncUI();renderPro();updateInfo();
 }
@@ -1420,6 +1531,7 @@ addEventListener('keydown',e=>{
   case 'Home':e.preventDefault();toStart();break;
   case 'KeyR':toggleRec();break;
   case 'KeyV':setVoice(!S.voice);break;
+  case 'KeyW':setWords(!wOn);break;
  }
 });
 document.addEventListener('pointerdown',e=>{if(actx&&actx.state!=='running')actx.resume().catch(()=>{});if(e.target.closest('#dock,#top'))wake()},{passive:true});
@@ -1464,13 +1576,16 @@ addEventListener('beforeunload',e=>{if(recording||takes.some(x=>!x.saved)){e.pre
 let last=performance.now(),lastMeter=0;
 function tick(now){
  const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
- const go=playing&&(!S.voice||(vTalk&&!counting));    // 음성 따라가기: 말하는 동안만 진행
- const vStop=S.voice&&!go;                              // 말이 멈추면 조금 더 빨리 서고, 아주 느려지면 바로 멈춤
+ const wLive=wOn&&!wSusp;                               // 단어 따라가기: 일정 속도 대신 인식한 줄로 이동
+ const vMode=S.voice||(wOn&&wSusp&&!!an);               // 녹화 중 단어 따라가기는 소리 크기로 대신
+ const go=playing&&!wLive&&(!vMode||(vTalk&&!counting));    // 음성 따라가기: 말하는 동안만 진행
+ const vStop=vMode&&!go;                              // 말이 멈추면 조금 더 빨리 서고, 아주 느려지면 바로 멈춤
  vel+=((go?pps():0)-vel)*Math.min(1,dt*(vStop?6:4));
  if(vStop&&vel<.5)vel=0;
  if(!dragging){
   if(jumpT!=null){pos+=(jumpT-pos)*Math.min(1,dt*10);if(Math.abs(jumpT-pos)<.5){pos=jumpT;jumpT=null}render()}
   else if(vel>.02){pos+=vel*dt;if(pos>=maxPos){pos=maxPos;vel=0;if(playing)reachedEnd()}render()}
+  else if(wLive&&playing&&wTarget!=null&&Math.abs(wTarget-pos)>.5){pos+=(wTarget-pos)*Math.min(1,dt*5);render()}
  }
  if(recording&&now-lastRecUI>250){lastRecUI=now;recTime.textContent=clock((now-recStart)/1000)}
  if(an&&now-lastMeter>40){
@@ -1499,7 +1614,7 @@ gCam.addEventListener('click',async()=>{
 $('#gNo').addEventListener('click',()=>{gate.hidden=true;if(!isSecureContext)showCamMsg(camErr(null));keepAwake(true);relayoutKeep()});
 
 $$('link[href]').forEach(l=>{try{l.href=l.href}catch(e){}}); // 언어 경로로 주소가 바뀌어도 아이콘·매니페스트 경로 유지
-fillLangSelects();applyLang();applyStyle();syncUI();layout();setPlay(false);uiVoice();
+fillLangSelects();applyLang();applyStyle();syncUI();layout();setPlay(false);uiVoice();uiWords();
 if(__DEV__&&proPreviewJustOn)setTimeout(()=>toast(t('proPreviewOn')),700);
 loadAccount();
 if(document.fonts)document.fonts.ready.then(relayoutKeep);
