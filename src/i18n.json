@@ -239,7 +239,11 @@
 "wNoSupport": "이 브라우저는 단어 인식을 지원하지 않아 소리 크기 따라가기로 켰어요",
 "wFail": "단어 인식을 쓸 수 없어 소리 크기 따라가기로 바꿨어요",
 "wRecNo": "녹화 중에는 단어 따라가기를 켤 수 없어요",
-"wRecVoice": "녹화 중에는 소리 크기로 따라가요"
+"wRecVoice": "녹화 중에는 소리 크기로 따라가요",
+"camOffBtn": "카메라 끄기",
+"camOffDone": "카메라를 껐어요",
+"flipOff": "카메라가 꺼져 있어요. 켤 때 바꾼 쪽 카메라를 써요",
+"recCamOn": "녹화하려고 카메라를 켰어요"
 },
 "en": {
 "appName": "PrompterCam",
@@ -481,7 +485,11 @@
 "wNoSupport": "This browser has no speech recognition, so voice follow (sound level) is on instead",
 "wFail": "Speech recognition stopped working, so it switched to voice follow (sound level)",
 "wRecNo": "Word follow can't be turned on while recording",
-"wRecVoice": "While recording, it follows your voice level"
+"wRecVoice": "While recording, it follows your voice level",
+"camOffBtn": "Turn camera off",
+"camOffDone": "Camera turned off",
+"flipOff": "The camera is off. It will use the other side when you turn it on",
+"recCamOn": "Camera turned on to record"
 },
 "zh": {
 "appName": "PrompterCam",
@@ -723,7 +731,11 @@
 "wNoSupport": "此浏览器不支持语音识别，已改为开启语音跟随（音量）",
 "wFail": "语音识别无法使用，已切换为语音跟随（音量）",
 "wRecNo": "录制时无法开启逐字跟随",
-"wRecVoice": "录制时按音量跟随"
+"wRecVoice": "录制时按音量跟随",
+"camOffBtn": "关闭摄像头",
+"camOffDone": "摄像头已关闭",
+"flipOff": "摄像头已关闭。打开时会使用切换后的摄像头",
+"recCamOn": "为了录制，已打开摄像头"
 },
 "es": {
 "appName": "PrompterCam",
@@ -965,7 +977,11 @@
 "wNoSupport": "Este navegador no tiene reconocimiento de voz; se activó seguir la voz (volumen)",
 "wFail": "El reconocimiento de voz dejó de funcionar; se cambió a seguir la voz (volumen)",
 "wRecNo": "No se puede activar seguir palabras mientras grabas",
-"wRecVoice": "Mientras grabas, sigue el volumen de tu voz"
+"wRecVoice": "Mientras grabas, sigue el volumen de tu voz",
+"camOffBtn": "Apagar cámara",
+"camOffDone": "Cámara apagada",
+"flipOff": "La cámara está apagada. Al encenderla usará la otra cámara",
+"recCamOn": "Se encendió la cámara para grabar"
 },
 "ar": {
 "appName": "PrompterCam",
@@ -1207,7 +1223,11 @@
 "wNoSupport": "لا يدعم هذا المتصفح التعرّف على الكلام، لذلك شُغّلت متابعة الصوت (مستوى الصوت)",
 "wFail": "توقّف التعرّف على الكلام، فتم التحويل إلى متابعة الصوت (مستوى الصوت)",
 "wRecNo": "لا يمكن تشغيل متابعة الكلمات أثناء التسجيل",
-"wRecVoice": "أثناء التسجيل تتم المتابعة حسب مستوى صوتك"
+"wRecVoice": "أثناء التسجيل تتم المتابعة حسب مستوى صوتك",
+"camOffBtn": "إيقاف الكاميرا",
+"camOffDone": "تم إيقاف الكاميرا",
+"flipOff": "الكاميرا متوقفة. ستُستخدم الكاميرا الأخرى عند تشغيلها",
+"recCamOn": "تم تشغيل الكاميرا للتسجيل"
 },
 "id": {
 "appName": "PrompterCam",
@@ -1449,7 +1469,11 @@
 "wNoSupport": "Browser ini tidak punya pengenal suara, jadi ikuti suara (volume) yang dinyalakan",
 "wFail": "Pengenal suara berhenti, jadi beralih ke ikuti suara (volume)",
 "wRecNo": "Ikuti kata tidak bisa dinyalakan saat merekam",
-"wRecVoice": "Saat merekam, mengikuti volume suaramu"
+"wRecVoice": "Saat merekam, mengikuti volume suaramu",
+"camOffBtn": "Matikan kamera",
+"camOffDone": "Kamera dimatikan",
+"flipOff": "Kamera mati. Saat dinyalakan, kamera sisi lain yang dipakai",
+"recCamOn": "Kamera dinyalakan untuk merekam"
 },
 "pt": {
 "appName": "PrompterCam",
@@ -1691,7 +1715,11 @@
 "wNoSupport": "Este navegador não tem reconhecimento de voz; seguir a voz (volume) foi ativado",
 "wFail": "O reconhecimento de voz parou; mudou para seguir a voz (volume)",
 "wRecNo": "Não é possível ativar seguir palavras durante a gravação",
-"wRecVoice": "Durante a gravação, segue o volume da sua voz"
+"wRecVoice": "Durante a gravação, segue o volume da sua voz",
+"camOffBtn": "Desligar câmera",
+"camOffDone": "Câmera desligada",
+"flipOff": "A câmera está desligada. Ao ligar, usará a outra câmera",
+"recCamOn": "Câmera ligada para gravar"
 },
 "fr": {
 "appName": "PrompterCam",
@@ -1933,7 +1961,11 @@
 "wNoSupport": "Ce navigateur n’a pas de reconnaissance vocale : le suivi de la voix (volume) est activé à la place",
 "wFail": "La reconnaissance vocale ne fonctionne plus : passage au suivi de la voix (volume)",
 "wRecNo": "Impossible d’activer le suivi des mots pendant l’enregistrement",
-"wRecVoice": "Pendant l’enregistrement, il suit le volume de votre voix"
+"wRecVoice": "Pendant l’enregistrement, il suit le volume de votre voix",
+"camOffBtn": "Éteindre la caméra",
+"camOffDone": "Caméra éteinte",
+"flipOff": "La caméra est éteinte. Elle utilisera l’autre côté à l’allumage",
+"recCamOn": "Caméra allumée pour enregistrer"
 },
 "ja": {
 "appName": "PrompterCam",
@@ -2175,7 +2207,11 @@
 "wNoSupport": "このブラウザは音声認識に対応していないため、音声追従（音量）をオンにしました",
 "wFail": "音声認識が使えなくなったため、音声追従（音量）に切り替えました",
 "wRecNo": "録画中は単語追従をオンにできません",
-"wRecVoice": "録画中は声の大きさで追従します"
+"wRecVoice": "録画中は声の大きさで追従します",
+"camOffBtn": "カメラをオフ",
+"camOffDone": "カメラをオフにしました",
+"flipOff": "カメラはオフです。オンにすると切り替えた側のカメラを使います",
+"recCamOn": "録画のためカメラをオンにしました"
 },
 "ru": {
 "appName": "PrompterCam",
@@ -2417,6 +2453,10 @@
 "wNoSupport": "В этом браузере нет распознавания речи, поэтому включено следование за голосом (по громкости)",
 "wFail": "Распознавание речи перестало работать, включено следование за голосом (по громкости)",
 "wRecNo": "Нельзя включить следование за словами во время записи",
-"wRecVoice": "Во время записи текст следует за громкостью голоса"
+"wRecVoice": "Во время записи текст следует за громкостью голоса",
+"camOffBtn": "Выключить камеру",
+"camOffDone": "Камера выключена",
+"flipOff": "Камера выключена. При включении будет использована другая камера",
+"recCamOn": "Камера включена для записи"
 }
 }
