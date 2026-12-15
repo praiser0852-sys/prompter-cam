@@ -58,6 +58,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></symbol>
  <symbol id="i-words" viewBox="0 0 24 24"><path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M7.5 9.5h9M7.5 13h6"/></symbol>
  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+ <symbol id="i-camoff" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3M3 3.5l18 17"/></symbol>
  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol>
  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
 </svg>
@@ -128,6 +129,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <button id="takesBtn" class="pill" data-ta="takes" aria-label="%%t:takes%%" hidden><svg><use href="#i-film"/></svg><b id="takesN">0</b></button>
   <span id="meter" class="pill icon" data-tt="micLevel" title="%%t:micLevel%%" hidden><svg><use href="#i-mic"/></svg><i></i></span>
   <button id="badge" class="pill off"><svg class="camI"><use href="#i-cam"/></svg><span id="badgeTxt">%%t:camOn%%</span></button>
+  <button id="camOffBtn" class="pill icon" data-ta="camOffBtn" data-tt="camOffBtn" aria-label="%%t:camOffBtn%%" title="%%t:camOffBtn%%" hidden><svg><use href="#i-camoff"/></svg></button>
   <button id="fsBtn" class="pill icon" data-ta="fullscreen" aria-label="%%t:fullscreen%%"><svg><use href="#i-full"/></svg></button>
  </div>
 </header>
@@ -746,6 +748,14 @@ async function startCamera(){
  mirrorPreview();setupMeter();listDevices();updateInfo();
  return true;
 }
+// 카메라 끄기: 대본만 보기로 돌아감. 음성 따라가기를 쓰고 있으면 마이크만 다시 연다
+function stopCamera(){
+ if(recording||counting||!camOn)return;
+ camReq++;stopStream();camOn=false;cam.srcObject=null;nocam.hidden=false;showCamMsg('');
+ setupMeter();updateInfo();toast(t('camOffDone'));
+ if(S.voice)voiceMic().then(ok=>{if(!ok&&S.voice){S.voice=false;saveS();vReset();setPlay(false);toast(t('vNoMic'),4500)}});
+}
+$('#camOffBtn').addEventListener('click',stopCamera);
 let devCache=[];
 async function listDevices(){
  if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices){try{devCache=await navigator.mediaDevices.enumerateDevices()}catch(e){}}
@@ -867,7 +877,8 @@ function wHear(tr){
 // 맞춘 글자가 있는 줄을 가이드 위치로
 function wAim(){
  const n=txt.firstChild;if(!n||n.nodeType!==3||!wMap.length)return;
- const off=Math.min(wMap[Math.max(0,wIdx-1)],n.length-1),r=document.createRange();
+ const ahead=Math.min(wMap.length,wIdx+(wCjk()?6:12));            // 몇 글자 앞을 겨냥: 문장을 끝내면 다음 문장이 이미 가이드에
+ const off=Math.min(wMap[Math.max(0,ahead-1)],n.length-1),r=document.createRange();
  r.setStart(n,0);r.setEnd(n,1);const top0=r.getBoundingClientRect().top;
  r.setStart(n,off);r.setEnd(n,off+1);const rs=r.getClientRects(),rc=rs[rs.length-1]||r.getBoundingClientRect();
  wTarget=clamp(rc.top-top0,0,maxPos);
@@ -944,6 +955,7 @@ function plan(){
 const bitsFor=d=>clamp(Math.round(d.w*d.h*d.fps*Q[S.quality]),1.5e6,60e6);
 const badgeTxt=$('#badgeTxt');
 function updateInfo(){
+ $('#camOffBtn').hidden=!camOn||recording;
  modeHint.textContent=S.mode==='canvas'?t('hintCanvas'):t('hintDirect');
  badge.classList.toggle('off',!camOn);
  if(!camOn){badgeTxt.textContent=t('camOn');badge.setAttribute('aria-label',t('camOn'));badge.title='';recInfo.textContent=t('infoNoCam');return}
@@ -969,7 +981,7 @@ function endCd(ok){clearTimeout(cdTimer);counting=false;cd.hidden=true;bRec.clas
 async function toggleRec(){
  if(counting){endCd(false);return}
  if(recording){stopRec();return}
- if(!camOn&&!(await startCamera())) return;
+ if(!camOn){if(!(await startCamera()))return;toast(t('recCamOn'),3500)}
  if(pickMime()==null){toast(t('tNoRec'),4500);return}
  closeSheet();
  if(S.countdown>0&&!(await runCd(S.countdown))) return;
@@ -1017,6 +1029,7 @@ function finishRec(){
 }
 function uiRec(){
  document.body.classList.toggle('is-rec',recording);recPill.hidden=!recording;bFlip.disabled=recording;
+ $("#camOffBtn").hidden=!camOn||recording;
  bRec.setAttribute('aria-label',recording?t('recStop'):t('rec'));
  $$('#sSet .camk').forEach(el=>el.classList.toggle('locked',recording));
  if(recording)recTime.textContent='00:00';
@@ -1486,7 +1499,7 @@ hold($('#spdDn'),()=>bumpSpeed(-.5));hold($('#spdUp'),()=>bumpSpeed(.5));
 $('#toStart').addEventListener('click',toStart);
 bPlay.addEventListener('click',togglePlay);
 bRec.addEventListener('click',toggleRec);
-bFlip.addEventListener('click',async()=>{if(recording)return;S.facing=S.facing==='user'?'environment':'user';S.camId='';saveS();syncUI();await startCamera()});
+bFlip.addEventListener('click',async()=>{if(recording)return;S.facing=S.facing==='user'?'environment':'user';S.camId='';saveS();syncUI();if(!camOn){toast(t('flipOff'));return}await startCamera()});
 $('#bScript').addEventListener('click',()=>openSheet('sEdit'));
 $('#ttl').addEventListener('click',()=>openSheet('sEdit'));
 $('#bSet').addEventListener('click',()=>openId==='sSet'?closeSheet():openSheet('sSet'));
