@@ -248,6 +248,8 @@ input[type=range]{flex:1 1 130px;max-width:220px;accent-color:var(--acc);height:
 select{height:44px;max-width:62%;background:var(--panel2);color:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
 .hint{font-size:14px;color:var(--mute);margin:8px 0 2px;line-height:1.55}
 .vpanel{border-bottom:1px solid var(--line)}
+.rmrow .rmbtns{display:flex;gap:8px;flex-shrink:0}
+.rmrow #rmBtn.pri{background:var(--acc);color:#141414}
 .vpanel>summary{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:6px 0;padding-inline-end:30px;cursor:pointer;list-style:none}
 .vpanel>summary::-webkit-details-marker{display:none}
 .vpanel>summary::after{content:"";position:absolute;inset-inline-end:8px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
@@ -414,6 +416,8 @@ body.is-pro #proChip{background:var(--panel2);color:var(--acc)}
    <div class="row"><span data-t="vHold">%%t:vHold%%</span><input type="range" data-k="vHold" min="0.3" max="2" step="0.1" data-ta="vHold" aria-label="%%t:vHold%%"><output data-o="vHold"></output></div>
    <p class="hint ka" data-t="vHint">%%t:vHint%%</p>
   </details>
+  <div class="row rmrow"><span data-t="remote">%%t:remote%%</span><span class="rmbtns"><button class="btn" id="rmClr" type="button" data-t="remoteClear" hidden>%%t:remoteClear%%</button><button class="btn" id="rmBtn" type="button">%%t:remoteSet%%</button></span></div>
+  <p class="hint ka" data-t="remoteHint">%%t:remoteHint%%</p>
 
   <h3 data-t="secRec">%%t:secRec%%</h3>
   <div class="row camk"><span data-t="res">%%t:res%%</span><div class="seg" data-k="res"><button data-val="720">720p</button><button data-val="1080">1080p</button><button data-val="1440" class="pro">1440p</button><button data-val="2160" class="pro">4K</button></div></div>
@@ -568,7 +572,7 @@ const kDur=sec=>{sec=Math.round(sec);const m=Math.floor(sec/60),s=sec%60;return 
 const DEF={speed:4,fs:48,lh:1.5,color:'#FFFFFF',font:'sans',weight:800,align:'center',width:88,shadow:true,mirrorText:false,
  dim:35,showGuide:true,guide:28,grid:false,mirrorCam:true,
  res:1080,fps:30,quality:'high',mode:'direct',aspect:'auto',burnText:false,mirrorOut:false,countdown:3,autoScroll:true,autoStop:false,
- voice:false,vSens:5,vHold:.7,
+ voice:false,vSens:5,vHold:.7,remoteKey:'',
  mic:true,micId:'',camId:'',facing:'user'};
 DEF.fs=clamp(Math.round(Math.min(innerWidth,innerHeight*1.2)/11/2)*2,28,64);
 let S=Object.assign({},DEF,LS.get('pc.settings',{}));
@@ -1439,6 +1443,7 @@ function fillLangSelects(){
  $$('.langSel').forEach(sel=>{sel.innerHTML=LANGS.map(([c,n])=>`<option value="${c}" lang="${HTML_LANG[c]}">${esc(n)}</option>`).join('');sel.value=LANG});
 }
 function applyLang(){
+ queueMicrotask(()=>{try{uiRemote()}catch(e){}});            // 리모컨 버튼 글자도 언어에 맞게
  root.lang=HTML_LANG[LANG];root.dir=LANG==='ar'?'rtl':'ltr';
  $$('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
  $$('[data-ta]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.ta)));
@@ -1529,12 +1534,41 @@ twoTap($('#resetS'),'tReset',()=>{
 const fsBtn=$('#fsBtn');
 if(!document.documentElement.requestFullscreen)fsBtn.hidden=true;
 fsBtn.addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen().catch(()=>toast(t('tNoFs')))});
+/* ---------- 리모컨: 등록한 버튼 하나로 재생/정지 ---------- */
+let rmLearn=false;
+const rmBtn=$('#rmBtn'),rmClr=$('#rmClr');
+const keyName=c=>({Space:'Space',Enter:'Enter',NumpadEnter:'Enter',PageDown:'Page Down',PageUp:'Page Up',ArrowRight:'→',ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',
+ MediaPlayPause:'⏯',MediaPlay:'▶',MediaPause:'⏸',MediaTrackNext:'⏭',MediaTrackPrevious:'⏮',AudioVolumeUp:'Vol +',AudioVolumeDown:'Vol −',AudioVolumeMute:'Mute'}[c]||String(c).replace(/^Key|^Digit/,''));
+function uiRemote(){
+ rmBtn.textContent=rmLearn?t('remoteWait'):S.remoteKey?keyName(S.remoteKey):t('remoteSet');
+ rmBtn.classList.toggle('pri',rmLearn);rmClr.hidden=rmLearn||!S.remoteKey;
+}
+rmBtn.addEventListener('click',()=>{rmLearn=!rmLearn;uiRemote()});
+rmClr.addEventListener('click',()=>{S.remoteKey='';saveS();uiRemote()});
+// 등록 대기 중에는 다음에 눌린 키를 가로채서 저장(Esc는 취소)
+addEventListener('keydown',e=>{
+ if(!rmLearn||['Shift','Control','Alt','Meta','CapsLock','Tab'].includes(e.key))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ rmLearn=false;
+ if(e.key!=='Escape'){S.remoteKey=e.code||e.key;saveS();toast(t('remoteSaved',{k:keyName(S.remoteKey)}),4000)}
+ uiRemote();
+},true);
+// 미디어 키가 키 이벤트 대신 미디어 세션으로 오는 기기
+try{if('mediaSession' in navigator){const ms2=navigator.mediaSession;
+ ms2.setActionHandler('play',()=>setPlay(true));ms2.setActionHandler('pause',()=>setPlay(false));
+ ms2.setActionHandler('nexttrack',()=>jump(1));ms2.setActionHandler('previoustrack',()=>jump(-1))}}catch(e){}
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(counting)endCd(false);else closeSheet();return}
  if(!gate.hidden||openId||e.target.closest('input,textarea,select'))return;
+ const kc=e.code||e.key;
+ if(S.remoteKey&&kc===S.remoteKey){e.preventDefault();if(!e.repeat)togglePlay();return}   // 등록한 리모컨 버튼이 우선
  if((e.code==='Space'||e.key==='Enter')&&e.target.closest('button'))return;
+ if(['MediaPlayPause','MediaPlay','MediaPause'].includes(e.key)){e.preventDefault();if(e.key==='MediaPlay')setPlay(true);else if(e.key==='MediaPause')setPlay(false);else togglePlay();return}
  switch(e.code){
-  case 'Space':e.preventDefault();togglePlay();break;
+  case 'Space':e.preventDefault();if(!e.repeat)togglePlay();break;
+  case 'Enter':case 'NumpadEnter':e.preventDefault();if(!e.repeat)togglePlay();break;
+  case 'MediaTrackNext':e.preventDefault();jump(1);break;
+  case 'MediaTrackPrevious':e.preventDefault();jump(-1);break;
   case 'ArrowUp':e.preventDefault();bumpSpeed(.5);break;
   case 'ArrowDown':e.preventDefault();bumpSpeed(-.5);break;
   case 'ArrowRight':e.preventDefault();jump(1);break;
@@ -1627,7 +1661,7 @@ gCam.addEventListener('click',async()=>{
 $('#gNo').addEventListener('click',()=>{gate.hidden=true;if(!isSecureContext)showCamMsg(camErr(null));keepAwake(true);relayoutKeep()});
 
 $$('link[href]').forEach(l=>{try{l.href=l.href}catch(e){}}); // 언어 경로로 주소가 바뀌어도 아이콘·매니페스트 경로 유지
-fillLangSelects();applyLang();applyStyle();syncUI();layout();setPlay(false);uiVoice();uiWords();
+fillLangSelects();applyLang();applyStyle();syncUI();layout();setPlay(false);uiVoice();uiWords();uiRemote();
 if(__DEV__&&proPreviewJustOn)setTimeout(()=>toast(t('proPreviewOn')),700);
 loadAccount();
 if(document.fonts)document.fonts.ready.then(relayoutKeep);
