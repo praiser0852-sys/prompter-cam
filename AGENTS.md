@@ -14,3 +14,8 @@
 ## 저장소 사실
 - `build.py`가 소스를 빌드해 해시가 붙은 번들(`site/app.<hash>.js` 등)을 다시 만들고 `site/sw.js`의 캐시 버전(`VER`)을 갱신합니다. 소스를 고친 뒤에는 `build.py`를 실행해 결과를 함께 반영하세요. `build.py`가 PNG를 바이트만 다르게 다시 쓰기도 하므로, PNG 변경은 의도한 경우에만 커밋합니다.
 - Cloudflare Worker `prompter-cam`은 `main` 브랜치에서 배포됩니다. main에 병합·푸시하면 운영 사이트에 반영되므로 Hamicho 승인 후에만 합니다.
+
+## 원칙 문서와 검증 (2026-12-31 추가)
+- 작업 전에 `docs/PRODUCT.md`(제품 원칙·사실), `docs/DESIGN.md`(경험·화면 기준), `docs/SECURITY.md`(하지 말 것·해도 되는 것)를 읽는다. 세 문서와 이 파일이 다르면 이 파일과 `docs/solo-app-rules.md`를 따른다.
+- 일을 맡길 때는 단계보다 숫자 목표와 확인 방법을 준다. 틀은 `docs/goal-prompts.md`.
+- 완료라고 보고하기 전에 `.claude/skills/verify-release/SKILL.md` 절차를 돈다. 직접 확인하지 못한 항목은 "미검증"으로 적는다.
